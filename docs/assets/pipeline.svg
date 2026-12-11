@@ -1,113 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="830" viewBox="0 0 1160 830" role="img" aria-labelledby="title description">
-  <title id="title">从假设到归档：量化研究角色与工序</title>
-  <desc id="description">决策者冻结决策单；执行者进行数据验收、公式计算、候选统计、统计确认、因子分桶、策略组装和交易审计，提交回执后由决策者决定去向。检查失败返回决策，机械错误返回执行。独立审核者属于待接入设计，使用虚线表示可选抽检、签发与驳回。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850" role="img" aria-labelledby="title description">
+  <title id="title">因子研究与策略研发：两套独立系统，按需对接</title>
+  <desc id="description">左侧因子研究系统从独立假设开始，完成数据检查、公式计算、筛验、因子资产与因子结论；右侧策略研发系统从自己的策略假设和自备信号或规则开始，完成预检、四层设计、回测审计、策略资产与策略结论。两边各有决策者、执行者和待接入的可选审核者，各自回流。跨边虚线仅表示可选因子资产或预测交接，以及策略归因反馈或请求，不是开工依赖。</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#526171"/>
-    </marker>
-    <marker id="failure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#bc4451"/>
-    </marker>
-    <marker id="review" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#bd752c"/>
-    </marker>
+    <marker id="factor-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#44866e"/></marker>
+    <marker id="strategy-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5a7fae"/></marker>
+    <marker id="optional-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ac782e"/></marker>
+    <marker id="failure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#b94e58"/></marker>
     <style>
-      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #243446; }
-      .heading { font-size: 30px; font-weight: 700; }
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #263748; }
+      .title { font-size: 30px; font-weight: 700; }
       .subtitle { font-size: 17px; fill: #617184; }
-      .role { font-size: 23px; font-weight: 700; }
+      .system { font-size: 25px; font-weight: 700; }
+      .roles { font-size: 18px; }
       .label { font-size: 21px; font-weight: 600; }
-      .detail { font-size: 16px; fill: #526171; }
-      .small { font-size: 15px; fill: #617184; }
-      .line { fill: none; stroke: #526171; stroke-width: 2.2; marker-end: url(#arrow); }
-      .fail { fill: none; stroke: #bc4451; stroke-width: 2; marker-end: url(#failure); }
-      .branch { fill: none; stroke: #bc4451; stroke-width: 2; }
-      .proposed { fill: none; stroke: #bd752c; stroke-width: 2; stroke-dasharray: 6 5; marker-end: url(#review); }
+      .detail { font-size: 16px; fill: #566777; }
+      .small { font-size: 15px; fill: #657687; }
+      .f-line { fill: none; stroke: #44866e; stroke-width: 2.2; marker-end: url(#factor-arrow); }
+      .s-line { fill: none; stroke: #5a7fae; stroke-width: 2.2; marker-end: url(#strategy-arrow); }
+      .optional { fill: none; stroke: #ac782e; stroke-width: 2; stroke-dasharray: 7 5; marker-end: url(#optional-arrow); }
+      .failure { fill: none; stroke: #b94e58; stroke-width: 2; marker-end: url(#failure-arrow); }
     </style>
   </defs>
+  <rect width="1200" height="850" rx="18" fill="#ffffff"/>
+  <text x="30" y="48" class="title">两套独立系统，按需对接</text>
+  <text x="30" y="79" class="subtitle">因子端与策略端分别启动、分别研究、分别验收</text>
 
-  <rect width="1160" height="830" rx="18" fill="#ffffff"/>
-  <text x="32" y="48" class="heading">从假设到归档</text>
-  <text x="32" y="78" class="subtitle">用文件交接，让方向、执行、审阅与证据各有归属</text>
+  <rect x="30" y="106" width="480" height="684" rx="18" fill="#eef8f3" stroke="#add4c3"/>
+  <rect x="690" y="106" width="480" height="684" rx="18" fill="#eef4ff" stroke="#b5c9e7"/>
+  <text x="80" y="145" class="system" style="fill:#287258">因子研究系统</text>
+  <text x="740" y="145" class="system" style="fill:#3e639a">策略研发系统</text>
+  <text x="80" y="175" class="roles">本系统：决策者 · 执行者</text>
+  <text x="740" y="175" class="roles">本系统：决策者 · 执行者</text>
+  <rect x="76" y="186" width="300" height="26" rx="6" fill="#fff8ed" stroke="#d7b587" stroke-dasharray="5 4"/>
+  <rect x="736" y="186" width="300" height="26" rx="6" fill="#fff8ed" stroke="#d7b587" stroke-dasharray="5 4"/>
+  <text x="88" y="204" class="detail" style="fill:#98682c">可选因子审核者（待接入）</text>
+  <text x="748" y="204" class="detail" style="fill:#98682c">可选策略审核者（待接入）</text>
 
-  <rect x="30" y="106" width="235" height="674" rx="16" fill="#f2f3ff" stroke="#c7c9ee"/>
-  <rect x="295" y="106" width="530" height="674" rx="16" fill="#eff9f5" stroke="#b9ddd0"/>
-  <rect x="855" y="106" width="275" height="674" rx="16" fill="#fff8ee" stroke="#dfba88" stroke-dasharray="7 5"/>
-  <text x="55" y="143" class="role" fill="#514aa0">决策者</text>
-  <text x="340" y="143" class="role" fill="#23785f">执行者</text>
-  <text x="880" y="143" class="role" fill="#9b6222">审核者</text>
-  <text x="880" y="172" class="detail" fill="#9b6222">待接入设计 · 无自动调度</text>
+  <path class="f-line" d="M270 300 V330"/>
+  <path class="f-line" d="M270 395 V425"/>
+  <path class="f-line" d="M270 490 V520"/>
+  <path class="f-line" d="M270 585 V615"/>
+  <path class="f-line" d="M270 680 V710"/>
+  <path class="s-line" d="M930 300 V330"/>
+  <path class="s-line" d="M930 395 V425"/>
+  <path class="s-line" d="M930 490 V520"/>
+  <path class="s-line" d="M930 585 V615"/>
+  <path class="s-line" d="M930 680 V710"/>
 
-  <path class="line" d="M 240 195 H 340"/>
-  <text x="268" y="184" class="small">决策单</text>
-  <path class="line" d="M 550 230 V 265"/>
-  <path class="line" d="M 550 335 V 370"/>
-  <path class="line" d="M 550 440 V 475"/>
-  <path class="line" d="M 550 545 V 580"/>
-  <path class="line" d="M 340 612 H 240"/>
-  <path class="line" d="M 145 580 V 270"/>
-  <rect x="74" y="404" width="143" height="35" rx="7" fill="#f2f3ff"/>
-  <text x="145" y="427" text-anchor="middle" class="detail">继续 / 改向 / 停止</text>
-  <path class="line" d="M 150 645 V 722 H 340"/>
-  <text x="262" y="711" class="small">放行</text>
+  <path class="f-line" d="M80 742 H55 V266 H80"/>
+  <path class="s-line" d="M1120 742 H1145 V266 H1120"/>
+  <path class="failure" d="M80 362 H55"/>
+  <path class="failure" d="M80 552 H55"/>
+  <path class="failure" d="M1120 362 H1145"/>
+  <path class="failure" d="M1120 552 H1145"/>
+  <text x="47" y="507" text-anchor="middle" transform="rotate(-90 47 507)" class="small">本系统判定与回流</text>
+  <text x="1158" y="507" text-anchor="middle" transform="rotate(90 1158 507)" class="small">本系统判定与回流</text>
 
-  <path class="branch" d="M 340 214 H 315 V 565 H 220"/>
-  <path class="branch" d="M 340 319 H 315"/>
-  <path class="branch" d="M 340 424 H 315"/>
-  <path class="fail" d="M 220 565 V 580"/>
-  <rect x="267" y="548" width="112" height="24" rx="5" fill="#ffffff"/>
-  <text x="323" y="565" text-anchor="middle" class="small" style="fill:#bc4451">检查失败回设计</text>
-  <path class="fail" d="M 760 494 H 798 V 533 H 760"/>
-  <text x="756" y="464" text-anchor="end" class="small" style="fill:#bc4451">机械错误：执行返工</text>
+  <text x="600" y="232" text-anchor="middle" class="roles" style="fill:#98682c">按需对接</text>
+  <text x="600" y="258" text-anchor="middle" class="small">默认无开工依赖</text>
+  <path class="optional" d="M460 645 H525 V362 H740"/>
+  <text x="545" y="424" class="small" style="fill:#98682c">可选资产交接</text>
+  <text x="545" y="448" class="small" style="fill:#98682c">因子 / 预测工件</text>
+  <text x="545" y="472" class="small">接收方自行验收</text>
+  <path class="optional" d="M740 744 H460"/>
+  <text x="600" y="714" text-anchor="middle" class="small" style="fill:#98682c">可选归因反馈</text>
+  <text x="600" y="735" text-anchor="middle" class="small" style="fill:#98682c">或研究请求</text>
 
-  <path class="proposed" d="M 760 612 H 840 V 378 H 880"/>
-  <text x="873" y="599" class="small" style="fill:#9b6222">执行回执</text>
-  <path class="proposed" d="M 995 445 V 722 H 760"/>
-  <rect x="957" y="574" width="77" height="30" rx="6" fill="#fff8ee"/>
-  <text x="995" y="595" text-anchor="middle" class="detail" style="fill:#9b6222">签发单</text>
-  <text x="898" y="746" text-anchor="middle" class="small" style="fill:#9b6222">拟议审核通过后归档</text>
-  <path class="proposed" d="M 880 420 H 850 V 660 H 220 V 645"/>
-  <rect x="465" y="648" width="173" height="24" rx="5" fill="#ffffff"/>
-  <text x="551" y="665" text-anchor="middle" class="small" style="fill:#9b6222">驳回：返回决策者</text>
+  <rect x="80" y="230" width="380" height="70" rx="12" fill="#ffffff" stroke="#8abfa9"/>
+  <text x="100" y="259" class="label">因子假设与独立决策单</text>
+  <text x="100" y="284" class="detail">自己的方向、切分、预算与停止条件</text>
+  <rect x="80" y="330" width="380" height="65" rx="12" fill="#ffffff" stroke="#8abfa9"/>
+  <text x="100" y="358" class="label">因子数据检查</text>
+  <text x="100" y="383" class="detail">字段 · 日期 · 可知时点 · 指纹</text>
+  <rect x="80" y="425" width="380" height="65" rx="12" fill="#ffffff" stroke="#8abfa9"/>
+  <text x="100" y="453" class="label">公式与候选计算</text>
+  <text x="100" y="478" class="detail">表达式 / AST · 算子 · 因子分数</text>
+  <rect x="80" y="520" width="380" height="65" rx="12" fill="#ffffff" stroke="#8abfa9"/>
+  <text x="100" y="548" class="label">快筛、精验与本系统判定</text>
+  <text x="100" y="573" class="detail">标签统计 · 反证 · 因子准入证据</text>
+  <rect x="80" y="615" width="380" height="65" rx="12" fill="#e0f1e8" stroke="#5a9f81"/>
+  <text x="100" y="643" class="label">因子资产</text>
+  <text x="100" y="668" class="detail">定义 · 用途 · 分桶聚类 · 评价档案</text>
+  <rect x="80" y="710" width="380" height="65" rx="12" fill="#ffffff" stroke="#8abfa9"/>
+  <text x="100" y="738" class="label">因子回执、结论与阶段去向</text>
+  <text x="100" y="763" class="detail">本系统结案 / 继续 / 改向 / 停止</text>
 
-  <rect x="55" y="160" width="185" height="110" rx="12" fill="#ffffff" stroke="#aaa8dc"/>
-  <text x="147" y="190" text-anchor="middle" class="label">假设与冻结</text>
-  <text x="147" y="217" text-anchor="middle" class="detail">方向 · 切分 · 预算</text>
-  <text x="147" y="243" text-anchor="middle" class="detail">验收与停止条件</text>
+  <rect x="740" y="230" width="380" height="70" rx="12" fill="#ffffff" stroke="#9ab6db"/>
+  <text x="760" y="259" class="label">策略假设与独立决策单</text>
+  <text x="760" y="284" class="detail">从自备信号或规则出发，独立切分</text>
+  <rect x="740" y="330" width="380" height="65" rx="12" fill="#ffffff" stroke="#9ab6db"/>
+  <text x="760" y="358" class="label">策略数据预检</text>
+  <text x="760" y="383" class="detail">行情 · 状态 · 基准 · 执行条件</text>
+  <rect x="740" y="425" width="380" height="65" rx="12" fill="#ffffff" stroke="#9ab6db"/>
+  <text x="760" y="453" class="label">策略四层设计与实现</text>
+  <text x="760" y="478" class="detail">选池 / 入场 / 离场 / 独立风控</text>
+  <rect x="740" y="520" width="380" height="65" rx="12" fill="#ffffff" stroke="#9ab6db"/>
+  <text x="760" y="548" class="label">回测、对照与交易审计</text>
+  <text x="760" y="573" class="detail">账户账本 · 成本 · 稳健性 · 自有验收</text>
+  <rect x="740" y="615" width="380" height="65" rx="12" fill="#e1ebfa" stroke="#7a9ac8"/>
+  <text x="760" y="643" class="label">策略资产</text>
+  <text x="760" y="668" class="detail">规则 · 参数包 · 配置 · 审计证据</text>
+  <rect x="740" y="710" width="380" height="65" rx="12" fill="#ffffff" stroke="#9ab6db"/>
+  <text x="760" y="738" class="label">策略回执、结论与阶段去向</text>
+  <text x="760" y="763" class="detail">本系统结案 / 继续 / 改向 / 停止</text>
 
-  <rect x="340" y="160" width="420" height="70" rx="12" fill="#ffffff" stroke="#91c5b2"/>
-  <text x="362" y="188" class="label">01  数据验收</text>
-  <text x="362" y="214" class="detail">自备面板 · 字段、日期、文件指纹</text>
-
-  <rect x="340" y="265" width="420" height="70" rx="12" fill="#ffffff" stroke="#91c5b2"/>
-  <text x="362" y="293" class="label">02  公式计算与候选统计</text>
-  <text x="362" y="319" class="detail">表达式 / AST → 收益标签 → 因子指标</text>
-
-  <rect x="340" y="370" width="420" height="70" rx="12" fill="#ffffff" stroke="#91c5b2"/>
-  <text x="362" y="398" class="label">03  统计确认与因子资产</text>
-  <text x="362" y="424" class="detail">稳健性诊断 · 分桶、聚类与取池</text>
-
-  <rect x="340" y="475" width="420" height="70" rx="12" fill="#ffffff" stroke="#91c5b2"/>
-  <text x="362" y="503" class="label">04  策略组装与交易审计</text>
-  <text x="362" y="529" class="detail">选池 / 入场 / 离场 / 风控 · 账户账本</text>
-
-  <rect x="340" y="580" width="420" height="65" rx="12" fill="#ffffff" stroke="#91c5b2"/>
-  <text x="362" y="608" class="label">05  执行回执</text>
-  <text x="362" y="632" class="detail">实际执行 · 偏差与失败 · 产物指纹</text>
-
-  <rect x="55" y="580" width="185" height="65" rx="12" fill="#ffffff" stroke="#aaa8dc"/>
-  <text x="147" y="607" text-anchor="middle" class="label">阶段判断</text>
-  <text x="147" y="632" text-anchor="middle" class="detail">解释证据，决定去向</text>
-
-  <rect x="340" y="690" width="420" height="65" rx="12" fill="#dff2e9" stroke="#55a886" stroke-width="1.5"/>
-  <text x="362" y="718" class="label">06  归档与复推</text>
-  <text x="362" y="742" class="detail">训练折 · 模型包 · 配置与证据清单</text>
-
-  <rect x="880" y="310" width="230" height="135" rx="12" fill="#ffffff" stroke="#d6ab72" stroke-dasharray="6 4"/>
-  <text x="995" y="342" text-anchor="middle" class="label">可选独立抽检</text>
-  <text x="995" y="371" text-anchor="middle" class="detail">独立上下文 · 证据范围</text>
-  <text x="995" y="399" text-anchor="middle" class="detail">签发或驳回</text>
-  <text x="995" y="427" text-anchor="middle" class="detail">不新增方向，不放宽标准</text>
-
-  <text x="32" y="812" class="small">实线：已有工作流与组件关系　红线：失败回流　虚线：拟议的独立审阅交接；并非自动调度服务</text>
+  <text x="30" y="817" class="detail">两边分别管理任务、切分、回执与验收；共享组件或数据契约不构成统一控制与验收总线。</text>
+  <text x="30" y="839" class="small">实线：本系统闭环　红线：失败返回本系统　跨边虚线：可选交接　图为流程示意，具体实现范围见总览。</text>
 </svg>
