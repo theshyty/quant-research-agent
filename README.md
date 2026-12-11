@@ -2,6 +2,11 @@
 
 一套由多个 LLM 分角色协作的 A 股因子挖掘与策略研发流程，以及支撑研究、交易审计和归档的可复用工程组件。
 
+![研究流程：决策者冻结任务，执行者完成数据、因子、策略与审计，审核者作为待接入设计参与抽检](docs/assets/pipeline.svg)
+
+<details>
+<summary>查看 Mermaid 流程图源码</summary>
+
 ```mermaid
 flowchart LR
   subgraph D[决策者]
@@ -32,6 +37,8 @@ flowchart LR
   style E fill:#ecfdf5,stroke:#059669
   style R fill:#fff7ed,stroke:#ea580c,stroke-dasharray:5 5
 ```
+
+</details>
 
 | 角色 | 要解决的问题 | 当前状态 |
 | --- | --- | --- |
