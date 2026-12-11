@@ -1,0 +1,1439 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>v9 策略库看板</title>
+  <style>
+    :root {
+      --ink:#233b50; --paper:#f5f8fa; --green:#17794f; --red:#ba4b43; --blue:#336b87;
+      --gold:#966b18; --muted:#566e80; --line:#d9e3e9; --pale:#edf3f6; --white:#fff;
+      color-scheme:light;
+    }
+    * { box-sizing:border-box }
+    [hidden] { display:none !important }
+    body { margin:0; color:var(--ink); background:var(--paper); font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif; font-variant-numeric:tabular-nums }
+    button,input,select { font:inherit; font-variant-numeric:inherit; color:inherit }
+    button,select,summary { cursor:pointer }
+    button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--blue); outline-offset:3px }
+    .masthead { background:var(--ink); color:var(--white); border-bottom:3px solid #779caf }
+    .masthead-inner { width:min(100%,1536px); display:flex; align-items:end; justify-content:space-between; gap:20px; padding:24px 28px 22px; margin:auto }
+    .masthead h1 { margin:0; font-size:29px; line-height:1.25; letter-spacing:.035em }
+    .masthead p { margin:6px 0 0; color:#d6e5ec; font-size:13px }
+    .masthead .benchmark { text-align:right; color:#d6e5ec }
+    main { max-width:1536px; padding:22px 28px 32px; margin:auto }
+    h2,h3,h4,p { margin-top:0 }
+    h2 { font-size:20px; margin-bottom:0 }
+    h3 { font-size:17px; margin-bottom:0 }
+    h4 { font-size:14px; margin-bottom:8px }
+    .kpi-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px }
+    .kpi { min-width:0; padding:13px 15px; background:var(--white); border:1px solid var(--line); border-radius:8px }
+    .kpi-label,.kpi-note { display:block; color:var(--muted); font-size:12px }
+    .kpi-value { display:block; font-size:25px; line-height:1.45; white-space:nowrap; letter-spacing:-.025em }
+    .kpi-note { font-size:11px; line-height:1.5 }
+    .kpi-value.green,.positive { color:var(--green) }
+    .kpi-value.gold { color:var(--gold) }
+    .negative,.risk-high { color:var(--red) }
+    .risk-elevated { color:var(--gold) }
+    .correlation-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(210px,1fr); gap:18px; align-items:start; margin-top:8px }
+    .correlation-table table { min-width:440px; table-layout:fixed }
+    .correlation-table th,.correlation-table td { padding:7px 5px; text-align:center; border:2px solid white }
+    .correlation-table th { font:600 11px/1.45 Consolas,"Microsoft YaHei",monospace }
+    .correlation-table td { font-weight:650; border-radius:5px; background:#f1f5f7 }
+    .correlation-table td.diagonal { color:var(--muted) }
+    .correlation-table td.strong-color { color:#fff }
+    .correlation-context { padding:10px 0 0 }
+    .correlation-context .caption { margin:0 0 8px }
+    .prune-note { margin:0 0 11px; padding:8px 11px; border-left:3px solid var(--blue); background:var(--pale); color:var(--ink); font-size:12px }
+    .registry { margin-top:21px }
+    .heading-line { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:baseline; gap:6px 14px; margin-bottom:9px }
+    .heading-line .caption { margin:0 }
+    .muted,.caption { color:var(--muted) }
+    .caption { font-size:12px; margin:8px 0 0 }
+    .filters,.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+    .filters { margin-bottom:10px }
+    input[type=search],select,.outline-button { min-height:36px; padding:6px 10px; border:1px solid #c8d7e1; border-radius:6px; background:var(--white) }
+    .filters input[type=search] { flex:1; min-width:230px }
+    .outline-button:hover { background:var(--pale) }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:7px; background:var(--white) }
+    .registry .table-wrap { max-height:424px }
+    table { border-collapse:separate; border-spacing:0; width:100%; text-align:right; font-variant-numeric:tabular-nums }
+    th,td { padding:9px 10px; border-bottom:1px solid #e4ecf0; vertical-align:middle }
+    th { background:var(--pale); color:#446277; font-size:12px; font-weight:600; white-space:nowrap }
+    td { font-size:12px; white-space:nowrap }
+    th:first-child,td:first-child,.left { text-align:left }
+    tbody tr:last-child td { border-bottom:0 }
+    .registry th { position:sticky; top:0; z-index:1 }
+    .registry th,.registry td { padding-left:8px; padding-right:8px }
+    .registry td:first-child { min-width:204px; max-width:250px }
+    .registry td:nth-child(3),.registry td:nth-child(4) { min-width:83px; max-width:120px; white-space:normal }
+    .registry tr[data-strategy] { cursor:pointer }
+    .registry tr[data-strategy]:hover td,.registry tr[data-strategy]:focus-within td { background:#f0f6fa }
+    .registry tr.selected td,.detail-table tr.selected td { background:#eaf3f8 }
+    .registry tr.selected td:first-child { box-shadow:inset 3px 0 var(--blue) }
+    th button,.strategy-open { background:transparent; border:0; padding:0; text-align:inherit }
+    .strategy-open { display:block; width:100%; font-weight:650; color:var(--ink); white-space:normal }
+    .strategy-open:hover { color:var(--blue) }
+    .strategy-id,.code { font-family:Consolas,"Microsoft YaHei",monospace; letter-spacing:.01em }
+    .strategy-id { display:block; font-size:11px; color:var(--muted); font-weight:400 }
+    .sort-arrow { margin-left:3px; color:var(--blue) }
+    .badge { display:inline-block; padding:2px 7px; border-radius:4px; color:#35566d; background:#e9f1f5; font-size:11px; font-weight:600; white-space:nowrap }
+    .badge.active,.badge.archived,.badge.robust,.badge.both_robust,.badge.only_top20_robust,.badge.only_top10_robust { color:var(--green); background:#e3f2eb }
+    .badge.watch,.badge.waived,.badge.pending_small_check,.badge.insufficient_evidence { color:var(--gold); background:#fff1d5 }
+    .badge.threshold_not_met,.badge.not_robust { color:var(--red); background:#f9e9e6 }
+    .empty { margin:0; padding:28px 14px; color:var(--muted); text-align:center; background:#f4f8fa; border-radius:6px }
+    .detail { margin-top:25px; scroll-margin-top:15px }
+    .detail-header { padding:16px 18px; border:1px solid var(--line); border-top:3px solid var(--blue); border-radius:8px; background:var(--white) }
+    .detail-name { font-size:23px; line-height:1.35; margin:0 0 6px }
+    .badge-line { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+    .timeline { margin-top:14px }
+    .timeline-track { height:5px; position:relative; margin-bottom:8px; border-radius:3px; background:#e9f1f5; overflow:hidden }
+    .timeline-track span { position:absolute; height:100% }
+    .timeline-items { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px 10px; padding:0; margin:0; list-style:none }
+    .timeline-items li { min-width:0; padding:1px 0 1px 8px; border-left:2px solid var(--stage-color); font-size:11px }
+    .timeline-items strong { display:block; font-size:12px }
+    .timeline-items span { color:var(--muted) }
+    .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:13px 0 10px }
+    .tabs button,.segments button { min-height:35px; border:1px solid var(--line); border-radius:5px; background:var(--white); padding:5px 9px; font-size:12px; white-space:nowrap }
+    .tabs button:hover,.segments button:hover { background:var(--pale) }
+    .tabs button[aria-selected=true] { background:var(--ink); border-color:var(--ink); color:var(--white) }
+    .segments button[aria-pressed=true] { background:#e5f0f6; border-color:#a8c2d2; color:#233f56; font-weight:600 }
+    .detail-kpis .kpi-value { font-size:22px }
+    .detail-kpis .compact .kpi-value { font-size:17px; white-space:normal; letter-spacing:0 }
+    .panel-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px }
+    .top-charts { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) }
+    .panel { min-width:0; padding:15px 17px; border:1px solid var(--line); border-radius:8px; background:var(--white) }
+    .panel-stack { margin-top:12px }
+    .panel .controls { margin:8px 0 6px }
+    .panel .controls label { color:var(--muted); font-size:12px }
+    .panel select { min-height:32px; padding-top:4px; padding-bottom:4px; font-size:12px }
+    .segments { display:flex; gap:5px; flex-wrap:wrap }
+    .segments button { min-height:30px }
+    .chart { min-width:0; margin-top:6px }
+    .chart svg { display:block; width:100%; overflow:visible; font-family:inherit; font-variant-numeric:tabular-nums }
+    .chart text { fill:var(--muted); font-size:11px }
+    .chart text.value-label { fill:var(--ink); font-weight:650 }
+    .axis-grid { stroke:#e2ebf0; stroke-width:1 }
+    .axis-baseline { stroke:#9fb3c1; stroke-width:1 }
+    .nav-hit { cursor:crosshair; touch-action:pan-y }
+    .legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:7px; font-size:11px; color:var(--muted) }
+    .legend-item { display:inline-flex; align-items:center; gap:5px; white-space:nowrap }
+    .swatch { width:12px; height:7px; border-radius:2px; background:var(--swatch); display:inline-block; flex:none }
+    .swatch.dashed { background:transparent; border-bottom:2px dashed var(--swatch); border-radius:0; height:4px }
+    .swatch.missing { background:repeating-linear-gradient(135deg,#e2e8ee 0 3px,#bdcbd5 3px 4px) }
+    .tooltip { position:fixed; z-index:5; pointer-events:none; max-width:min(355px,calc(100% - 16px)); border:1px solid #c3d4df; background:#fff; padding:9px 11px; border-radius:6px; box-shadow:0 6px 20px #233b5028; color:var(--ink); font-size:12px }
+    .tooltip-title { font-size:13px; display:block; margin-bottom:4px }
+    .tooltip dl { display:grid; grid-template-columns:minmax(74px,1fr) minmax(0,auto); gap:2px 13px; margin:0 }
+    .tooltip dd { text-align:right; margin:0; font-weight:600; overflow-wrap:anywhere }
+    .tooltip dt { color:var(--muted) }
+    .heat-map table { min-width:570px; table-layout:fixed }
+    .heat-map th, .heat-map td { text-align:center; padding:4px 3px; font-size:11px; border:2px solid white; border-radius:4px }
+    .heat-map td { background:#f1f5f7; color:var(--muted) }
+    .heat-map td.has-value { color:#1a354a; cursor:help }
+    .heat-map td.strong-color { color:white }
+    .heat-key { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:7px 0 12px; font-size:11px; color:var(--muted) }
+    .heat-gradient { width:90px; height:7px; border-radius:4px; background:linear-gradient(90deg,var(--red),#f3f7f9,var(--green)) }
+    .detail-table { min-width:960px }
+    .detail-table td { padding:7px 9px }
+    .detail-table tr.first-window td { border-top:2px solid var(--line) }
+    .detail-table tr:first-child td { border-top:0 }
+    .detail-table .date-cell { min-width:145px }
+    .detail-table .unavailable { color:var(--muted) }
+    .appendix summary { font-weight:600; color:var(--blue); padding:10px 0 7px }
+    .appendix { margin-top:5px }
+    .architecture { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:11px }
+    .architecture article { background:#f3f7f9; padding:12px; border-radius:6px; min-width:0 }
+    .architecture dl,.sources dl { margin:0; display:grid; gap:6px }
+    .architecture dt,.sources dt { font-weight:650; font-size:12px; color:#3d5b72 }
+    .architecture dd,.sources dd { margin:0; font-size:12px; overflow-wrap:anywhere }
+    .audit-heading { margin-top:20px }
+    .audit-heading + .panel-grid { margin-top:0 }
+    .audit-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:7px; margin:10px 0 }
+    .audit-stats > div { min-width:0; padding:7px 9px; background:#f2f6f8; border-radius:5px }
+    .audit-stats dt { color:var(--muted); font-size:11px }
+    .audit-stats dd { margin:0; font-size:16px; font-weight:650; overflow-wrap:anywhere }
+    .audit-block + .audit-block { margin-top:12px }
+    .audit-block > h4 { margin:0 0 6px }
+    .audit-table { min-width:520px }
+    .audit-table td,.audit-table th { padding:7px 8px }
+    .audit-score td { text-align:left; white-space:normal; min-width:124px }
+    .audit-score td:nth-child(2) { min-width:210px; white-space:pre-line }
+    .audit-score td:last-child { min-width:70px }
+    .audit-stock td:nth-child(2) { text-align:left }
+    .audit-stock { min-width:890px }
+    .breakdown { margin:12px 0 0 }
+    .factor-controls { margin:8px 0; display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+    .factor-chips { display:flex; flex-wrap:wrap; gap:5px }
+    .factor-chip { font:12px/1.4 Consolas,"Microsoft YaHei",monospace; background:#edf4f8; border:1px solid #d4e1ea; border-radius:4px; padding:4px 6px; overflow-wrap:anywhere; text-align:left }
+    .factor-chip:hover { background:#dcecf4; border-color:#b7cbd9 }
+    .method-note { padding:10px 12px; background:var(--pale); border-radius:6px; font-size:12px; color:#405e72; margin:12px 0 0 }
+    .source-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px }
+    .foot { margin:17px 0 0; color:var(--muted); font-size:12px }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+    @media (max-width:1120px) {
+      .kpi-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+      .top-charts { grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .architecture { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    }
+    @media (max-width:780px) {
+      .masthead-inner { padding:19px 15px }
+      .masthead .benchmark { display:none }
+      main { padding:14px 13px 25px }
+      .panel-grid { grid-template-columns:minmax(0,1fr) }
+      .correlation-layout { grid-template-columns:minmax(0,1fr); gap:4px }
+      .correlation-context { padding-top:0 }
+      .panel { padding:13px }
+      .timeline-items { grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .filters input[type=search] { flex-basis:100%; min-width:0 }
+      .filters select { flex:1; min-width:0 }
+    }
+    @media (max-width:460px) {
+      .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .filters input[type=search] { grid-column:1/-1; width:100% }
+      .filters select { width:100% }
+      .detail-header { padding:13px }
+      .detail-name { font-size:20px }
+      .architecture,.source-grid { grid-template-columns:minmax(0,1fr) }
+      .kpi { padding:10px 11px }
+    }
+    @media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important } }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div><h1>v9 策略库看板</h1><p>冻结回测 · 费后收益 · 归零估值下界</p></div>
+      <p class="benchmark">全收益基准<br>中证1000 / 沪深300</p>
+    </div>
+  </header>
+  <main>
+    <section id="overview" class="kpi-grid" aria-label="策略库概况"></section>
+    <section id="bank-correlation" class="panel panel-stack" aria-labelledby="correlation-heading" hidden>
+      <div class="heading-line"><h2 id="correlation-heading">策略两两相关性</h2><span id="correlation-window" class="caption"></span></div>
+      <p id="prune-note" class="prune-note" hidden></p>
+      <div id="correlation-views" class="segments" role="group" aria-label="相关性口径">
+        <button type="button" data-correlation-view="raw" aria-controls="correlation-grid" aria-pressed="true">原始净值相关</button>
+        <button type="button" data-correlation-view="alpha" aria-controls="correlation-grid" aria-pressed="false">纯 Alpha 相关</button>
+      </div>
+      <div class="correlation-layout">
+        <div id="correlation-grid" class="correlation-table"></div>
+        <div class="correlation-context">
+          <p id="correlation-method" class="caption" aria-live="polite"></p>
+          <div class="heat-key"><span>−1</span><i class="heat-gradient" aria-hidden="true"></i><span>+1</span><span>中心为零</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="registry" aria-labelledby="registry-heading">
+      <div class="heading-line">
+        <h2 id="registry-heading">策略总表</h2>
+        <p class="caption" id="table-count" aria-live="polite"></p>
+      </div>
+      <div class="filters">
+        <input id="strategy-search" type="search" aria-label="搜索策略" placeholder="搜索策略名、ID、模型、因子 ID 或机制">
+        <select id="status-filter" aria-label="筛选入库状态"></select>
+        <select id="type-filter" aria-label="筛选策略类型"></select>
+        <select id="model-filter" aria-label="筛选模型族"></select>
+        <select id="robust-filter" aria-label="筛选小资金稳健性"></select>
+      </div>
+      <div class="table-wrap" id="strategy-table-wrap">
+        <table id="strategy-table" aria-label="策略总表，选择策略查看资金档位详情"><thead></thead><tbody></tbody></table>
+      </div>
+      <p id="no-strategies" class="empty" hidden>当前筛选下没有策略。可清除关键词或筛选条件。</p>
+    </section>
+    <section id="detail" class="detail" aria-labelledby="detail-name" hidden>
+      <header class="detail-header">
+        <h2 id="detail-name" class="detail-name" tabindex="-1"></h2>
+        <div id="detail-badges" class="badge-line"></div>
+        <div id="sample-timeline" class="timeline" aria-label="冻结样本切分"></div>
+      </header>
+      <div id="amount-tabs" class="tabs" role="tablist" aria-label="资金档位"></div>
+      <div id="amount-panel" role="tabpanel">
+        <div id="amount-kpis" class="kpi-grid detail-kpis" aria-label="所选金额核心指标"></div>
+        <div class="panel-grid top-charts">
+          <section class="panel" aria-labelledby="nav-heading">
+            <div class="heading-line"><h3 id="nav-heading">资金净值与回撤</h3><span id="nav-frequency" class="caption"></span></div>
+            <div id="nav-views" class="segments" role="group" aria-label="净值图口径">
+              <button type="button" data-nav-view="nav" aria-pressed="true">累计净值（含基准）</button>
+              <button type="button" data-nav-view="drawdown" aria-pressed="false">水下回撤曲线</button>
+              <button type="button" data-nav-view="relative" aria-pressed="false">相对中证1000净值比</button>
+            </div>
+            <div id="nav-chart" class="chart"></div>
+            <div id="nav-legend" class="legend"></div>
+            <p id="nav-note" class="caption"></p>
+          </section>
+          <section class="panel" aria-labelledby="metric-heading">
+            <h3 id="metric-heading">分金额核心指标</h3>
+            <div class="controls"><label for="metric-select">指标</label><select id="metric-select"></select></div>
+            <div id="metric-chart" class="chart"></div>
+            <p class="caption" id="metric-note"></p>
+          </section>
+        </div>
+        <div class="panel-grid">
+          <section class="panel" aria-labelledby="risk-heading">
+            <h3 id="risk-heading">收益–回撤迁移</h3>
+            <p class="caption">Full 同窗口对比。箭头依次连接 Top10、Top20、S1、S4，气泡随夏普增大。</p>
+            <div id="risk-chart" class="chart"></div>
+            <div id="risk-legend" class="legend"></div>
+          </section>
+          <section class="panel" aria-labelledby="fee-heading">
+            <h3 id="fee-heading">交易费用结构</h3>
+            <div class="controls"><label for="fee-scale">尺度</label><select id="fee-scale"><option value="share">占总费用比例</option><option value="amount">金额（元）</option></select></div>
+            <div id="fee-chart" class="chart"></div>
+            <div id="fee-legend" class="legend"></div>
+            <p id="fee-note" class="caption"></p>
+          </section>
+        </div>
+        <section class="panel panel-stack" aria-labelledby="heat-heading">
+          <h3 id="heat-heading">逐月收益与逐年业绩</h3>
+          <div class="controls">
+            <label for="heat-amount">资金档位</label><select id="heat-amount"></select>
+            <label for="heat-metric">热力图口径</label><select id="heat-metric">
+              <option value="return">策略月度收益</option><option value="excess1000">相对中证1000超额</option><option value="excess300">相对沪深300超额</option>
+            </select>
+          </div>
+          <div id="heat-map" class="heat-map"></div>
+          <div id="annual-table"></div>
+          <p class="caption" id="annual-note"></p>
+        </section>
+        <section id="deep-audit" aria-labelledby="audit-heading" hidden>
+          <div class="heading-line audit-heading">
+            <h3 id="audit-heading">主账户深度审计</h3><span id="audit-window" class="caption"></span>
+          </div>
+          <div class="panel-grid">
+            <section class="panel" aria-labelledby="audit-interval-heading">
+              <h4 id="audit-interval-heading">区间极值与风险</h4>
+              <div id="audit-intervals"></div>
+            </section>
+            <section class="panel" aria-labelledby="audit-delisted-heading">
+              <h4 id="audit-delisted-heading">退市股与 ST 排雷审计</h4>
+              <div id="audit-delisted"></div>
+            </section>
+          </div>
+          <section class="panel panel-stack" aria-labelledby="audit-stocks-heading">
+            <h4 id="audit-stocks-heading">个股极值盈亏榜</h4>
+            <div id="audit-stocks"></div>
+          </section>
+          <section class="panel panel-stack" aria-labelledby="audit-robustness-heading">
+            <h4 id="audit-robustness-heading">全维度稳健性检验</h4>
+            <div id="audit-robustness"></div>
+          </section>
+        </section>
+        <section class="panel panel-stack" aria-labelledby="detail-heading">
+          <div class="heading-line"><h3 id="detail-heading">分金额、分窗口明细</h3><span class="caption">点击日期查看数据来源</span></div>
+          <p class="caption">Full 为连续估值全段，连续 Test 继承账户状态，独立 Test 单独建账。— 表示归档未提供该项。</p>
+          <div id="window-details" class="breakdown"></div>
+          <details class="appendix"><summary>展开逐窗费用分项</summary><div id="fee-details"></div></details>
+          <details class="appendix" open><summary>小资金三窗稳健性逐项核查</summary><div id="robust-details"></div></details>
+        </section>
+        <section class="panel panel-stack" aria-labelledby="model-heading">
+          <h3 id="model-heading">策略架构、风控与因子</h3>
+          <div id="architecture" class="architecture"></div>
+          <div class="breakdown">
+            <h4>完整因子清单</h4><p id="factor-description" class="caption"></p>
+            <div class="factor-controls">
+              <input type="search" id="factor-search" aria-label="筛选当前策略因子 ID" placeholder="筛选因子 ID">
+              <button type="button" id="copy-factors" class="outline-button">复制当前清单</button>
+              <span class="caption" id="factor-feedback" aria-live="polite"></span>
+            </div>
+            <div id="factor-chips" class="factor-chips"></div>
+          </div>
+          <div id="strategy-note" class="method-note"></div>
+          <details class="appendix"><summary>展开归档溯源</summary><div id="sources" class="source-grid sources"></div></details>
+        </section>
+      </div>
+    </section>
+    <p class="foot">数据、样式与图表均内嵌，可断网打开。</p>
+    <noscript><p class="empty">请启用浏览器的 JavaScript 以查看交互图表。</p></noscript>
+  </main>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <script id="data" type="application/json">__STRATEGY_DATA__</script>
+  <script>
+  'use strict';
+
+  // 金额、窗口与数值显示沿用注册表口径，缺项在界面记为破折号。
+  const $ = id => document.getElementById(id);
+  const lastOf = list => list && list.length ? list[list.length - 1] : undefined;
+  const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  function showLoadNotice(title, detail) {
+    const host = $('overview') || document.body;
+    host.innerHTML = `<div class="kpi" style="grid-column:1/-1;border-left:4px solid var(--red)"><span class="kpi-label">${title}</span><strong class="kpi-value" style="font-size:15px;white-space:normal">${detail}</strong></div>`;
+  }
+  const rawJsonText = ($('data')?.textContent || '').trim();
+  if (!rawJsonText || rawJsonText === '__STRATEGY_DATA__') {
+    showLoadNotice('当前打开的是看板模板文件（未注入数据）', '请直接双击打开已生成的成品看板：v9/02_策略库/策略库看板.html 或 v9/04_正式交付/策略交付/v9_策略库看板.html');
+    throw new Error('Template opened without injected data');
+  }
+  const data = JSON.parse(rawJsonText);
+  const strategies = data.strategies;
+  const amountOrder = ['top10', 'top20', 'S1', 'S2', 'S3', 'S4', 'S5'];
+  const coreAmounts = ['top10', 'top20', 'S1', 'S4'];
+  const amountColors = {top10:'#966b18', top20:'#17794f', S1:'#336b87', S2:'#57669a', S3:'#24817f', S4:'#ba4b43', S5:'#885891'};
+  const windowNames = {full:'Full', dev:'Dev', test_cont:'连续 Test', test_standalone:'独立 Test'};
+  const statusNames = {active:'正式入库', watch:'储备观察', pending_small_check:'待小资金核查', archived_ref:'归档参考'};
+  const verdictNames = {
+    both_robust:'双臂稳健', only_top20_robust:'Top20 稳健', only_top10_robust:'Top10 稳健',
+    neither_robust:'两臂未达阈值', threshold_not_met:'未达阈值', insufficient_evidence:'证据不足', pending:'待核查',
+    robust:'通过', not_robust:'未通过', diagnostic_only:'诊断观察'
+  };
+  const measured = Number.isFinite;
+  const html = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const number = (value, places = 2) => measured(value) ? value.toLocaleString('zh-CN', {minimumFractionDigits:places, maximumFractionDigits:places}) : '—';
+  const percent = (value, places = 2) => measured(value) ? `${number(value * 100, places)}%` : '—';
+  const points = (value, places = 2) => measured(value) ? `${value > 0 ? '+' : ''}${number(value * 100, places)} pp` : '—';
+  const times = (value, places = 2) => measured(value) ? `${number(value, places)}×` : '—';
+  const count = value => number(value, 0);
+  const plain = value => value === null || value === undefined || value === '' ? '—' : html(value);
+  const signClass = value => !measured(value) || value === 0 ? '' : value > 0 ? 'positive' : 'negative';
+  const amountName = key => data.amounts[key]?.label || key;
+  const amountShort = key => data.amounts[key]?.short || amountName(key);
+  const windowData = (strategy, amount, window = 'full') => strategy.amounts?.[amount]?.windows?.[window] ?? {};
+  const amountKeys = strategy => amountOrder.filter(key => strategy.amounts?.[key]);
+  const robustVerdict = strategy => strategy.small_account_100w?.robustness?.verdict ?? 'pending';
+  const badge = (key, labels) => `<span class="badge ${html(key)}">${html(labels[key] ?? key)}</span>`;
+  const swatch = (label, color, style = '') => `<span class="legend-item"><i class="swatch ${style}" style="--swatch:${color}"></i>${html(label)}</span>`;
+  const empty = message => `<p class="empty">${html(message)}</p>`;
+  const sourceText = source => source?.file ? [source.file, ...Object.entries(source.selector ?? {}).map(([key,value]) => `${key}=${value}`)].join(' · ') : '';
+  const windowSpan = record => record?.window_start && record?.window_end ? `${record.window_start} 至 ${record.window_end}` : '—';
+  const option = (value, label) => `<option value="${html(value)}">${html(label)}</option>`;
+  const state = {selected:null, sort:'cagr', direction:-1, amount:'all', navView:'nav', heatAmount:null, correlationView:'raw'};
+  const metricSpecs = {
+    cagr:['4 年费后年化','full','cagr_lower',percent],
+    testCont:['连续盲测年化','test_cont','cagr_lower',percent],
+    testIsolated:['独立盲测年化','test_standalone','cagr_lower',percent],
+    excess:['相对中证1000超额','full','excess_h00852_lower',points],
+    sharpe:['4 年夏普比率','full','sharpe_lower',number],
+    maxDrawdown:['4 年最大回撤','full','max_drawdown_lower',percent],
+    turnover:['年单边换手','full','turnover_ann',times]
+  };
+  const chartAmountLabels = {top10:['Top10','100万'], top20:['Top20','100万'], S1:['1,000万','1×'], S2:['1,000万','2×'], S3:['5,000万','1×'], S4:['5,000万','2×'], S5:['1亿','1×']};
+
+  function kpi(label, value, note = '', tone = '', compact = false) {
+    return `<article class="kpi${compact ? ' compact' : ''}"><span class="kpi-label">${html(label)}</span>
+      <strong class="kpi-value ${tone}">${html(value)}</strong>${note ? `<span class="kpi-note">${html(note)}</span>` : ''}</article>`;
+  }
+
+  function renderOverview() {
+    const best = key => strategies.filter(s => measured(windowData(s,'S1')[key]))
+      .reduce((winner, s) => !winner || windowData(s,'S1')[key] > windowData(winner,'S1')[key] ? s : winner, null);
+    const cagrLeader = best('cagr_lower');
+    const sharpeLeader = best('sharpe_lower');
+    const statusCount = status => strategies.filter(s => s.status === status).length;
+    const robustCount = strategies.filter(s => ['both_robust','only_top20_robust'].includes(robustVerdict(s))).length;
+    $('overview').innerHTML = [
+      kpi('策略总数', strategies.length), kpi('正式入库', statusCount('active'), '', 'green'),
+      kpi('储备观察', statusCount('watch'), '', 'gold'), kpi('小资金稳健', robustCount, '双臂或 Top20 通过'),
+      kpi('最高 4 年年化', cagrLeader ? percent(windowData(cagrLeader,'S1').cagr_lower) : '—', cagrLeader?.strategy_id),
+      kpi('最高 4 年夏普', sharpeLeader ? number(windowData(sharpeLeader,'S1').sharpe_lower) : '—', sharpeLeader?.strategy_id)
+    ].join('');
+  }
+
+  function renderCorrelation() {
+    const matrix = data.correlation_matrix;
+    const ids = matrix?.strategy_ids ?? [];
+    const pruned = data.pruned_count ?? matrix?.pruned_count;
+    const note = $('prune-note');
+    $('bank-correlation').hidden = !ids.length && !(pruned > 0);
+    note.hidden = !(pruned > 0);
+    if (pruned > 0) note.textContent = `去重后库内保留 ${strategies.length} 支，累计移除 ${pruned} 支。移除原因记入去重审计。`;
+    if (!ids.length) return;
+    const view = state.correlationView;
+    const alpha = view === 'alpha';
+    $('correlation-views').querySelectorAll('[data-correlation-view]').forEach(button => {
+      button.setAttribute('aria-pressed',String(button.dataset.correlationView === view));
+    });
+    $('correlation-window').textContent = measured(matrix.common_days) && matrix.common_days > 0
+      ? `${matrix.start_date} 至 ${matrix.end_date} · 共同收益日 ${count(matrix.common_days)}` : '';
+    $('correlation-method').textContent = alpha
+      ? '各策略日收益对中证1000全收益日收益作含截距回归，再对残差计算 Pearson 相关。'
+      : '在共同交易日上，对 S1 归零下界净值的日收益计算 Pearson 相关。';
+    const host = $('correlation-grid');
+    const tips = [];
+    const rows = ids.map((id, row) => `<tr><th scope="row">${html(id)}</th>
+      ${ids.map((peer, column) => {
+        const value = matrix[view]?.[row]?.[column];
+        if (!measured(value)) return '<td>—</td>';
+        if (row === column) return `<td class="diagonal">${number(value,3)}</td>`;
+        const strength = Math.min(1,Math.abs(value));
+        const color = value >= 0 ? '24,85,61' : '152,50,45';
+        const fill = `rgba(${color},${.08 + .92*strength})`;
+        const text = `${id} / ${peer}`;
+        const label = alpha ? '纯 Alpha 相关' : '原始日收益相关';
+        const index = tips.push(tooltipText(text,[[label,number(value,6)]]))-1;
+        return `<td class="${strength>.67?'strong-color':''}" style="background:${fill}" data-tip="${index}" tabindex="0"
+          aria-label="${html(`${text} ${label} ${number(value,3)}`)}">${number(value,3)}</td>`;
+      }).join('')}</tr>`);
+    host.innerHTML = table(['策略 ID',...ids],rows,'',alpha ? '纯 Alpha 相关矩阵' : '原始净值日收益相关矩阵');
+    bindTips(host,tips);
+  }
+
+  const columns = [
+    ['name','策略名称 / ID',s=>s.strategy_name], ['status','状态',s=>statusNames[s.status] ?? s.status],
+    ['type','策略类型',s=>s.strategy_type], ['model','模型族',s=>s.model_family],
+    ['model-archive','模型参数存档',s=>s.model_archive_label], ['factors','因子数',s=>s.factor_count,count],
+    ['cagr','4 年年化',s=>windowData(s,'S1').cagr_lower,percent], ['excess','1000 超额',s=>windowData(s,'S1').excess_h00852_lower,points],
+    ['dd','最大回撤',s=>windowData(s,'S1').max_drawdown_lower,percent], ['sharpe','夏普',s=>windowData(s,'S1').sharpe_lower,number],
+    ['test','连续盲测',s=>windowData(s,'S1','test_cont').cagr_lower,percent], ['top20','100万 Top20',s=>windowData(s,'top20').cagr_lower,percent],
+    ['top10','100万 Top10',s=>windowData(s,'top10').cagr_lower,percent], ['stress','5,000万 + 2×',s=>windowData(s,'S4').cagr_lower,percent],
+    ['robust','小资金稳健',s=>verdictNames[robustVerdict(s)] ?? robustVerdict(s)]
+  ];
+  const searchText = strategy => [strategy.strategy_name, strategy.strategy_id, strategy.internal_code, strategy.strategy_type,
+    strategy.model_family, strategy.factor_summary, strategy.notes, ...strategy.factor_list,
+    ...Object.values(strategy.model_detail ?? {}), ...Object.values(strategy.trading_setup ?? {})].join(' ').normalize('NFKC').toLowerCase();
+  const searchIndex = new Map(strategies.map(s => [s.strategy_id, searchText(s)]));
+
+  function filterOptions(id, allLabel, values, labels = {}) {
+    $(id).innerHTML = option('', allLabel) + [...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b,'zh-CN'))
+      .map(value => option(value, labels[value] ?? value)).join('');
+  }
+
+  function visibleStrategies() {
+    const tokens = $('strategy-search').value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const status = $('status-filter').value, type = $('type-filter').value, model = $('model-filter').value, robust = $('robust-filter').value;
+    const compare = columns.find(column => column[0] === state.sort)[2];
+    return strategies.filter(s => (!status || s.status === status) && (!type || s.strategy_type === type)
+      && (!model || s.model_family === model) && (!robust || robustVerdict(s) === robust)
+      && tokens.every(token => searchIndex.get(s.strategy_id).includes(token)))
+      .sort((a,b) => {
+        const x = compare(a), y = compare(b);
+        if (x == null || y == null) return Number(x == null) - Number(y == null) || a.strategy_id.localeCompare(b.strategy_id);
+        const order = typeof x === 'number' ? x - y : x.localeCompare(y,'zh-CN');
+        return state.direction * order || a.strategy_id.localeCompare(b.strategy_id);
+      });
+  }
+
+  function registryCell(strategy, key, get, format) {
+    if (key === 'name') return `<button type="button" class="strategy-open" aria-controls="detail" aria-expanded="${state.selected === strategy}">
+      ${html(strategy.strategy_name)}<span class="strategy-id">${html(strategy.strategy_id)}</span></button>`;
+    if (key === 'status') return badge(strategy.status,statusNames);
+    if (key === 'robust') return badge(robustVerdict(strategy),verdictNames);
+    const value = get(strategy);
+    if (key === 'model-archive') return `<span class="badge ${html(strategy.model_artifacts?.status ?? '')}">${html(value)}</span>`;
+    const tone = ['cagr','excess','test','top20','top10','stress'].includes(key) ? signClass(value) : '';
+    return `<span class="${tone}">${format ? html(format(value)) : plain(value)}</span>`;
+  }
+
+  function renderRegistry(scroll = false) {
+    const shown = visibleStrategies();
+    if (!shown.includes(state.selected)) selectStrategy(shown[0] ?? null, false);
+    $('table-count').textContent = `显示 ${shown.length} / ${strategies.length} 条 · 点选任一策略查看详情`;
+    $('strategy-table-wrap').hidden = !shown.length;
+    $('no-strategies').hidden = Boolean(shown.length);
+    const table = $('strategy-table');
+    table.tHead.innerHTML = `<tr>${columns.map(([key,label]) => {
+      const selected = key === state.sort;
+      const direction = state.direction > 0 ? 'ascending' : 'descending';
+      return `<th scope="col"${selected ? ` aria-sort="${direction}"` : ''}><button type="button" data-sort="${key}">
+        ${label}<span class="sort-arrow" aria-hidden="true">${selected ? (state.direction > 0 ? '↑' : '↓') : '↕'}</span></button></th>`;
+    }).join('')}</tr>`;
+    table.tBodies[0].innerHTML = shown.map(s => `<tr data-strategy="${html(s.strategy_id)}"${s === state.selected ? ' class="selected"' : ''}>
+      ${columns.map(([key, ,get,format]) => `<td>${registryCell(s,key,get,format)}</td>`).join('')}</tr>`).join('');
+    if (scroll && state.selected) {
+      $('detail-name').focus({preventScroll:true});
+      $('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+    }
+  }
+
+  // 交易日与分窗用原始日期，短隔离期的视觉宽度仍按日数比例计算。
+  const dateMs = value => value ? Date.parse(value.length === 7 ? `${value}-01T00:00:00Z` : `${value}T00:00:00Z`) : NaN;
+  function renderTimeline(split) {
+    const intervals = [['train','Train 训练','#819cae'], ['dev','Dev 开发','#4d8b75'],
+      ['embargo','Embargo 隔离','#be943b'], ['test','Test 盲测','#336b87']].map(([key,label,color]) =>
+      ({label,color, start:split[`${key}_start`], end:split[`${key}_end`]}));
+    const origin = dateMs(split.train_start);
+    const duration = dateMs(split.test_end) - origin + 86400000;
+    const tracks = measured(duration) && duration > 0 ? intervals.filter(stage => stage.start && stage.end).map(stage => {
+      const start = dateMs(stage.start), end = dateMs(stage.end) + 86400000;
+      return `<span style="left:${(start-origin)/duration*100}%;width:${(end-start)/duration*100}%;background:${stage.color}"></span>`;
+    }).join('') : '';
+    $('sample-timeline').innerHTML = `<div class="timeline-track" aria-hidden="true">${tracks}</div><ol class="timeline-items">
+      ${intervals.map(stage => `<li style="--stage-color:${stage.color}"><strong>${stage.label}</strong><span>${stage.start && stage.end ? `${html(stage.start)} 至 ${html(stage.end)}` : '无独立切分日期'}</span></li>`).join('')}</ol>`;
+  }
+
+  function selectStrategy(strategy, show) {
+    state.selected = strategy;
+    $('detail').hidden = !strategy;
+    if (!strategy) return;
+    state.amount = 'all';
+    state.navView = 'nav';
+    state.heatAmount = null;
+    hideTooltip();
+    $('detail-name').textContent = strategy.strategy_name;
+    $('detail-badges').innerHTML = `<span class="strategy-id">${html(strategy.strategy_id)}</span>${badge(strategy.status,statusNames)}
+      <span class="badge">${html(strategy.tier_badge)}</span><span class="badge">${html(strategy.model_family)}</span>
+      <span class="badge">${count(strategy.factor_count)} 个因子</span>${badge(robustVerdict(strategy),verdictNames)}
+      ${strategy.small_account_100w?.diagnostic_only ? '<span class="badge watch">小账户仅供诊断</span>' : ''}`;
+    renderTimeline(strategy.split ?? {});
+    const tabKeys = ['all',...amountKeys(strategy)];
+    $('amount-tabs').innerHTML = tabKeys.map(key => {
+      const icon = key === 'all' ? '📊' : key.startsWith('top') ? '💰' : key === 'S4' ? '🏛️' : '🏦';
+      return `<button type="button" id="amount-${key}" role="tab" aria-controls="amount-panel" data-amount="${key}">
+        <span aria-hidden="true">${icon}</span> ${html(key === 'all' ? '全金额全景对比' : amountName(key))}</button>`;
+    }).join('');
+    $('factor-search').value = '';
+    renderArchitecture(strategy);
+    renderRobustness(strategy);
+    renderDeepAudit(strategy);
+    setAmount('all');
+    if (show) renderRegistry(true);
+  }
+
+  function setAmount(key) {
+    state.amount = key;
+    const strategy = state.selected;
+    [...$('amount-tabs').querySelectorAll('[data-amount]')].forEach(button => {
+      const active = button.dataset.amount === key;
+      button.setAttribute('aria-selected',active);
+      button.tabIndex = active ? 0 : -1;
+    });
+    $('amount-panel').setAttribute('aria-labelledby',`amount-${key}`);
+    const candidates = key === 'all' ? amountKeys(strategy) : [key];
+    const available = candidates.filter(id => strategy.amounts[id].monthly?.points?.length);
+    state.heatAmount = available.includes('S1') ? 'S1' : available[0] ?? null;
+    $('heat-amount').innerHTML = state.heatAmount ? available.map(id => option(id,amountName(id))).join('') : option('','暂无归档月表');
+    $('heat-amount').value = state.heatAmount ?? '';
+    $('heat-amount').disabled = available.length < 2;
+    $('heat-metric').disabled = !state.heatAmount;
+    hideTooltip();
+    renderAmountKpis(strategy);
+    renderCharts();
+    renderHeat(strategy);
+    renderWindows(strategy);
+  }
+
+  function renderAmountKpis(strategy) {
+    const windowKpi = (label, key, window='full') => {
+      const record = windowData(strategy,key,window);
+      return kpi(label,percent(record.cagr_lower),windowSpan(record),signClass(record.cagr_lower));
+    };
+    if (state.amount === 'all') {
+      $('amount-kpis').innerHTML = [windowKpi('主测 Full 年化','S1'), windowKpi('主测连续盲测年化','S1','test_cont'),
+        windowKpi('主测独立盲测年化','S1','test_standalone'),windowKpi('100万 Top20 年化','top20'),
+        windowKpi('100万 Top10 年化','top10'),windowKpi('5,000万 + 2× 年化','S4')].join('');
+      return;
+    }
+    const w = windowData(strategy,state.amount);
+    $('amount-kpis').innerHTML = [windowKpi('Full 费后年化',state.amount),
+      kpi('相对中证1000超额',points(w.excess_h00852_lower),'Full 年化收益差',signClass(w.excess_h00852_lower)),
+      kpi('最大回撤',percent(w.max_drawdown_lower),'Full 估值下界'),kpi('夏普比率',number(w.sharpe_lower),'Full 估值下界'),
+      kpi('连续 / 独立盲测年化',`${percent(windowData(strategy,state.amount,'test_cont').cagr_lower)} / ${percent(windowData(strategy,state.amount,'test_standalone').cagr_lower)}`,'两个窗口的费后年化','',true),
+      kpi('持股中位 / 年单边换手',`${number(w.avg_holdings_median ?? w.median_holdings,1)} 只 / ${times(w.turnover_ann)}`,
+        `未报价峰值 ${percent(w.unquoted_peak_ratio)}`,'',true)].join('');
+  }
+
+  // 图表统一使用有限数值、真实日期和浏览器坐标，文本与键盘提示共享一套取数逻辑。
+  const tooltip = $('tooltip');
+  const hideTooltip = () => { tooltip.hidden = true; };
+  const tooltipText = (title, rows) => `<strong class="tooltip-title">${html(title)}</strong><dl>${rows.map(([label,value]) =>
+    `<dt>${html(label)}</dt><dd>${html(value)}</dd>`).join('')}</dl>`;
+
+  function showTooltip(content, clientX, clientY) {
+    tooltip.innerHTML = content;
+    tooltip.hidden = false;
+    const width = tooltip.offsetWidth, height = tooltip.offsetHeight;
+    tooltip.style.left = `${Math.max(8, Math.min(clientX + 14, innerWidth - width - 8))}px`;
+    tooltip.style.top = `${Math.max(8, Math.min(clientY + 14, innerHeight - height - 8))}px`;
+  }
+
+  function bindTips(host, tips) {
+    host.querySelectorAll('[data-tip]').forEach(node => {
+      const content = tips[Number(node.dataset.tip)];
+      function tip(event) {
+        if (event.type === 'pointermove') {
+          showTooltip(content,event.clientX,event.clientY);
+        } else {
+          const rect = node.getBoundingClientRect();
+          showTooltip(content,rect.left + rect.width / 2,rect.top + rect.height / 2);
+        }
+      }
+      node.addEventListener('pointerenter',tip);
+      node.addEventListener('pointermove',tip);
+      node.addEventListener('pointerleave',hideTooltip);
+      node.addEventListener('focus',tip);
+      node.addEventListener('blur',hideTooltip);
+      node.addEventListener('click',tip);
+    });
+  }
+
+  const chartWidth = host => Math.max(250,Math.floor(host.getBoundingClientRect().width));
+  const svg = (width,height,name,content) => `<svg viewBox="0 0 ${width} ${height}" aria-label="${html(name)}" role="group">${content}</svg>`;
+  const coord = n => n.toFixed(3);
+  const scale = (min,max,start,end) => value => start + (value-min)/(max-min)*(end-start);
+  const axisText = (x,y,label,anchor='middle',className='') => `<text x="${coord(x)}" y="${coord(y)}" text-anchor="${anchor}" class="${className}">${html(label)}</text>`;
+  const axisLine = (x1,y1,x2,y2,className='axis-grid') => `<line x1="${coord(x1)}" y1="${coord(y1)}" x2="${coord(x2)}" y2="${coord(y2)}" class="${className}"/>`;
+
+  function axisScale(values, start, end, desiredTicks = 5) {
+    const finite = values.filter(measured);
+    let low = Math.min(...finite), high = Math.max(...finite);
+    if (low === high) { low -= .05; high += .05; }
+    const raw = (high-low)/desiredTicks;
+    const size = 10 ** Math.floor(Math.log10(raw));
+    const step = [1,2,2.5,5,10].find(unit => unit * size >= raw) * size;
+    const bottom = Math.floor(low/step + 1e-10), top = Math.ceil(high/step - 1e-10);
+    return {position:scale(bottom*step,top*step,start,end), ticks:Array.from({length:top-bottom+1},(_,i)=>(bottom+i)*step)};
+  }
+
+  function horizontalAxis(axis, left, right, formatter, baseline) {
+    return axis.ticks.map(tick => {
+      const y = axis.position(tick);
+      return axisLine(left,y,right,y,Math.abs(tick-baseline)<1e-10 ? 'axis-baseline' : 'axis-grid') + axisText(left-7,y+4,formatter(tick),'end');
+    }).join('');
+  }
+
+  function pointPath(values, x, y, maxGap) {
+    let previous = null;
+    return values.map(([date,value]) => {
+      if (!measured(value)) { previous = null; return ''; }
+      const timestamp = dateMs(date);
+      const command = previous === null || timestamp-previous > maxGap ? 'M' : 'L';
+      previous = timestamp;
+      return `${command}${coord(x(timestamp))},${coord(y(value))}`;
+    }).join('');
+  }
+
+  function navLines(series) {
+    const lines = series.map(({key,archive,daily}) => {
+      const rows = archive.points;
+      const benchmarkColumns = daily ? [2,3] : [7,8];
+      let peak = 1;
+      const values = rows.map(row => {
+        let value = row[1];
+        if (!measured(value)) return [row[0],null];
+        if (state.navView === 'drawdown') {
+          peak = Math.max(peak,value);
+          value = value/peak - 1;
+        } else if (state.navView === 'relative') {
+          const benchmark = row[benchmarkColumns[0]];
+          value = measured(benchmark) && benchmark > 0 ? value/benchmark : null;
+        }
+        return [row[0],value];
+      });
+      return {key,label:amountName(key),color:amountColors[key],archive,values,daily};
+    });
+    const reference = series.find(row => row.key === 'S1' && row.daily) || series.find(row => row.daily)
+      || series.find(row => row.key === 'S1') || series[0];
+    if (reference) {
+      const [h1000,h300] = reference.daily ? [2,3] : [7,8];
+      const labels = state.navView === 'relative' ? ['中证1000基线','沪深300 / 中证1000'] : ['中证1000 H00852','沪深300 H00300'];
+      [[h1000,'#647b8a'],[h300,'#8b7660']].forEach(([column,color],index) => {
+        let peak = 1;
+        const values = reference.archive.points.map(row => {
+          const value = row[column];
+          if (!measured(value)) return [row[0],null];
+          if (state.navView === 'nav') return [row[0],value];
+          if (state.navView === 'relative') return [row[0],measured(row[h1000]) && row[h1000] > 0 ? value/row[h1000] : null];
+          peak = Math.max(peak,value);
+          return [row[0],value/peak - 1];
+        });
+        if (values.some(([,value]) => measured(value))) {
+          lines.push({key:`benchmark${index}`,label:labels[index],color,values,daily:reference.daily,dashed:true});
+        }
+      });
+    }
+    if (state.amount !== 'all' && state.navView === 'nav' && reference) {
+      const upperColumn = reference.daily ? 6 : 9;
+      if (reference.archive.points.some(row => measured(row[upperColumn]) && row[upperColumn] !== row[1])) {
+        lines[0].label += ' 下界';
+        lines.push({key:`${reference.key}-upper`,label:`${amountName(reference.key)} 上界`,color:amountColors[reference.key],
+          values:reference.archive.points.map(row => [row[0],row[upperColumn]]),daily:reference.daily,dashed:true});
+      }
+    }
+    return lines;
+  }
+
+  function navDates(dates, tickCount, x, bottom) {
+    const count = Math.min(tickCount,dates.length);
+    return Array.from({length:count},(_,i) => dates[Math.round(i*(dates.length-1)/Math.max(1,count-1))]).map(date => {
+      const position = x(dateMs(date));
+      return axisLine(position,bottom,position,bottom+4,'axis-baseline') + axisText(position,bottom+18,date.slice(0,7));
+    }).join('');
+  }
+
+  function bindNavHover(host, dates, plotted, exposure, x, y, left, right, top, bottom, formatter) {
+    const hit = host.querySelector('.nav-hit'), chart = host.querySelector('svg'), hover = host.querySelector('.nav-hover');
+    const timestamps = dates.map(dateMs);
+    const yValues = plotted.map(line => new Map(line.values));
+    const exposures = new Map(exposure.map(row => [row[0],row.slice(4,6)]));
+    let current = dates.length-1;
+    function trace(index, clientX, clientY) {
+      current = index;
+      const date = dates[index], position = x(timestamps[index]);
+      const rows = [];
+      let dots = '';
+      plotted.forEach((line,i) => {
+        const value = yValues[i].get(date);
+        if (!measured(value)) return;
+        rows.push([line.label,formatter(value)]);
+        dots += `<circle cx="${coord(position)}" cy="${coord(y(value))}" r="3.3" fill="${line.color}" stroke="white" stroke-width="1.2"/>`;
+      });
+      const [stock,target] = exposures.get(date) ?? [];
+      if (measured(stock)) rows.push(['实际股票仓位',percent(stock,3)]);
+      if (measured(target)) rows.push(['目标仓位',percent(target,3)]);
+      hover.innerHTML = axisLine(position,top,position,bottom,'axis-baseline') + dots;
+      hit.setAttribute('aria-valuenow',String(index+1));
+      hit.setAttribute('aria-valuetext',`${date} ${rows.map(([label,value])=>`${label} ${value}`).join('，')}`);
+      showTooltip(tooltipText(date,rows),clientX,clientY);
+    }
+    function nearest(event) {
+      const box = chart.getBoundingClientRect();
+      const position = (event.clientX - box.left) * chart.viewBox.baseVal.width / box.width;
+      const requested = timestamps[0] + (Math.max(left,Math.min(right,position))-left)/(right-left)*(lastOf(timestamps)-timestamps[0]);
+      let l = 0, r = timestamps.length-1;
+      while (l < r) {
+        const middle = Math.floor((l+r)/2);
+        if (timestamps[middle] < requested) l = middle + 1;
+        else r = middle;
+      }
+      if (l > 0 && requested-timestamps[l-1] < timestamps[l]-requested) l--;
+      trace(l,event.clientX,event.clientY);
+    }
+    function keyboardTrace() {
+      const box = chart.getBoundingClientRect();
+      trace(current,box.left + x(timestamps[current])*box.width/chart.viewBox.baseVal.width,box.top+top);
+    }
+    const clear = () => { hideTooltip(); hover.textContent = ''; };
+    hit.addEventListener('pointermove',nearest);
+    hit.addEventListener('pointerleave',clear);
+    hit.addEventListener('click',nearest);
+    hit.addEventListener('focus',keyboardTrace);
+    hit.addEventListener('blur',clear);
+    hit.addEventListener('keydown',event => {
+      const offsets = {ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1, PageDown:-12, PageUp:12};
+      if (event.key === 'Escape') { clear(); return; }
+      if (event.key === 'Home') current = 0;
+      else if (event.key === 'End') current = dates.length-1;
+      else if (hasOwn(offsets,event.key)) current = Math.max(0,Math.min(dates.length-1,current+offsets[event.key]));
+      else return;
+      event.preventDefault();
+      keyboardTrace();
+    });
+  }
+
+  function renderNav(strategy) {
+    const host = $('nav-chart');
+    const keys = state.amount === 'all' ? amountKeys(strategy) : [state.amount];
+    const series = keys.map(key => {
+      const amount = strategy.amounts[key];
+      const daily = Boolean(amount.daily?.points?.length);
+      return {key,daily,archive:daily ? amount.daily : amount.monthly};
+    }).filter(row => row.archive?.points?.some(point => measured(point[1])));
+    const missing = keys.filter(key => !series.some(row => row.key === key));
+    const hasDaily = series.some(row => row.daily);
+    const mixed = hasDaily && series.some(row => !row.daily);
+    $('nav-views').querySelectorAll('[data-nav-view]').forEach(button => button.setAttribute('aria-pressed',button.dataset.navView === state.navView));
+    $('nav-frequency').textContent = series.length ? (mixed ? '日频及月末 · Full' : hasDaily ? '日频 · Full' : '月末 · Full') : '';
+    $('nav-legend').innerHTML = '';
+    $('nav-note').textContent = missing.length ? `${missing.map(amountShort).join('、')}暂无归档曲线，可查指标、费用及窗口明细。` : '';
+    if (!series.length) {
+      host.innerHTML = empty('所选档位暂无净值时间序列。');
+      return;
+    }
+    const lines = navLines(series);
+    const plotted = lines.filter(line => line.values.some(([,value]) => measured(value)));
+    const dates = [...new Set(plotted.flatMap(line=>line.values.filter(([,value])=>measured(value)).map(([date])=>date)))].sort();
+    if (!dates.length) {
+      host.innerHTML = empty('当前图表缺少同日的策略与基准观测。');
+      return;
+    }
+    const width = chartWidth(host), height = 275, left = 57, top = 19, bottom = height-27;
+    const dailyRows = state.amount !== 'all' && series[0].daily ? series[0].archive.points : [];
+    const exposure = dailyRows.filter(row => measured(row[4]));
+    const right = width - (exposure.length ? 44 : 22);
+    const start = dateMs(dates[0]), end = dateMs(lastOf(dates));
+    const x = start === end ? () => (left+right)/2 : scale(start,end,left,right);
+    const base = state.navView === 'drawdown' ? 0 : 1;
+    const y = axisScale([base,...plotted.flatMap(line=>line.values.map(([,value])=>value))],bottom,top,4);
+    const formatter = value => state.navView === 'drawdown' ? percent(value,4) : state.navView === 'relative' ? times(value,6) : number(value,6);
+    const axisFormat = value => state.navView === 'drawdown' ? percent(value,0) : state.navView === 'relative' ? times(value,2) : number(value,2);
+    const testStart = dateMs(strategy.split?.test_start);
+    const testEnd = dateMs(strategy.split?.test_end);
+    const testLeft = x(Math.max(start,testStart)), testRight = x(Math.min(end,testEnd));
+    const test = testRight > testLeft ? `<rect data-test-band x="${coord(testLeft)}" y="${top}" width="${coord(testRight-testLeft)}" height="${bottom-top}" fill="#dfedf7" opacity=".8"/>` : '';
+    let stockArea = '', stockAxis = '';
+    if (exposure.length) {
+      const yExposure = scale(0,1,bottom,top);
+      const path = pointPath(exposure.map(row=>[row[0],row[4]]),x,yExposure,Infinity);
+      stockArea = `<path data-exposure d="${path}L${coord(x(dateMs(lastOf(exposure)[0])))},${bottom}L${coord(x(dateMs(exposure[0][0])))},${bottom}Z" fill="#77baa5" opacity=".27"/>`;
+      stockAxis = [0,.5,1].map(value => axisText(right+4,yExposure(value)+4,percent(value,0),'start')).join('');
+    }
+    const paths = plotted.map(line => `<path data-series="${line.key}" d="${pointPath(line.values,x,y.position,(line.daily?20:47)*86400000)}"
+      fill="none" stroke="${line.color}" stroke-width="${line.dashed?'1.4':'1.9'}" stroke-linejoin="round" stroke-linecap="round"${line.dashed?' stroke-dasharray="5 4"':''}/>`).join('');
+    const hits = `<g class="nav-hover" aria-hidden="true" pointer-events="none"></g><rect class="nav-hit" x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="transparent" tabindex="0" role="slider" aria-label="按左右方向键浏览逐点数值" aria-valuemin="1" aria-valuemax="${dates.length}" aria-valuenow="${dates.length}"/>`;
+    host.innerHTML = svg(width,height,'净值时间序列',test + stockArea + horizontalAxis(y,left,right,axisFormat,base)
+      + stockAxis + navDates(dates,Math.max(2,Math.floor((right-left)/95)+1),x,bottom) + paths + hits);
+    $('nav-legend').innerHTML = plotted.map(line=>swatch(mixed && !line.daily ? `${line.label}（月末）` : line.label,line.color,line.dashed?'dashed':'')).join('')
+      + (test ? swatch('样本外 Test','#c4dbed') : '') + (exposure.length ? swatch('实际股票仓位（右轴）','#93bdaf') : '');
+    const viewNote = state.navView === 'drawdown' ? '回撤以各曲线的已见高点计算。' : state.navView === 'relative' ? '各曲线除以同日中证1000净值，1× 为持平。' : '策略净值以初始资金为 1。';
+    const firstNote = $('nav-note').textContent;
+    $('nav-note').textContent = [viewNote, firstNote].filter(Boolean).join(' ');
+    $('nav-note').title = plotted.filter(line=>line.archive).map(line=>`${line.label} ${sourceText(line.archive.source)}`).join('\n');
+    bindNavHover(host,dates,plotted,exposure,x,y.position,left,right,top,bottom,formatter);
+  }
+
+  function comparisonTip(key, record, window, metric, format, value) {
+    return tooltipText(amountName(key),[[metric,format(value,4)],['窗口',windowNames[window]],['估值日期',windowSpan(record)],
+      ['费后年化',percent(record.cagr_lower,4)],['相对中证1000',points(record.excess_h00852_lower,4)],
+      ['最大回撤',percent(record.max_drawdown_lower,4)],['夏普',number(record.sharpe_lower,4)],['年单边换手',times(record.turnover_ann,4)]]);
+  }
+
+  function renderMetric(strategy) {
+    const host = $('metric-chart');
+    const [label,window,field,format] = metricSpecs[$('metric-select').value];
+    const keys = coreAmounts.includes(state.amount) || state.amount === 'all' ? coreAmounts : [...coreAmounts,state.amount];
+    const records = keys.map(key=>windowData(strategy,key,window));
+    const readings = records.map(record=>record[field]);
+    $('metric-note').textContent = `${windowNames[window]} · 悬停或聚焦柱体查看同窗指标。`;
+    if (!readings.some(measured)) {
+      host.innerHTML = empty('该指标在各对照档位均暂无归档值。');
+      return;
+    }
+    const width = chartWidth(host), height = 275, left = 52, right = width-11, top = 18, bottom = height-42;
+    const y = axisScale([0,...readings],bottom,top,4);
+    const zero = y.position(0), groupWidth = (right-left)/keys.length;
+    const bars = keys.map((key,i) => {
+      const reading = readings[i], known = measured(reading), groupX = left + groupWidth*i, center = groupX + groupWidth/2;
+      const height = known ? Math.max(1,Math.abs(y.position(reading)-zero)) : 0;
+      const yTop = known ? Math.min(zero,y.position(reading)) : zero;
+      const barWidth = Math.min(52,groupWidth*.58);
+      const labelY = !known || reading >= 0 ? yTop-6 : Math.min(bottom+1,yTop+height+12);
+      const [name,detail] = chartAmountLabels[key];
+      const outline = key === state.amount ? ' stroke="#233b50" stroke-width="2"' : '';
+      return `<g tabindex="0" data-tip="${i}" aria-label="${html(`${amountName(key)} ${format(reading)}`)}">
+        <rect x="${coord(groupX)}" y="${top}" width="${coord(groupWidth)}" height="${bottom-top+39}" fill="transparent"/>
+        ${known ? `<rect x="${coord(center-barWidth/2)}" y="${coord(yTop)}" width="${coord(barWidth)}" height="${coord(height)}" rx="2" fill="${amountColors[key]}"${outline}/>` : ''}
+        ${axisText(center,labelY,format(reading,groupWidth > 80 ? 2 : 1),'middle','value-label')}
+        ${axisText(center,bottom+18,name)}${axisText(center,bottom+32,detail)}</g>`;
+    }).join('');
+    host.innerHTML = svg(width,height,label,horizontalAxis(y,left,right,value=>format(value,1),0) + bars);
+    bindTips(host,keys.map((key,i)=>comparisonTip(key,records[i],window,label,format,readings[i])));
+  }
+
+  function renderRisk(strategy) {
+    const host = $('risk-chart');
+    const cards = coreAmounts.map(key=>({key,record:windowData(strategy,key)}));
+    const available = cards.filter(({record})=>measured(record.max_drawdown_lower)&&measured(record.cagr_lower));
+    $('risk-legend').innerHTML = cards.map(({key})=>swatch(amountShort(key),amountColors[key])).join('');
+    if (!available.length) {
+      host.innerHTML = empty('暂无同窗年化收益与最大回撤配对数据。');
+      return;
+    }
+    const width = chartWidth(host), height = 241, left = 56, right = width-19, top = 17, bottom = height-41;
+    const x = axisScale([0,...available.map(({record})=>Math.abs(record.max_drawdown_lower)+.023)],left,right,5);
+    const rates = available.map(({record})=>record.cagr_lower);
+    const y = axisScale([0,...rates,Math.max(...rates)+.026,Math.min(...rates)-.018],bottom,top,4);
+    const sharpes = available.map(({record})=>record.sharpe_lower).filter(measured);
+    const small = Math.min(...sharpes), large = Math.max(...sharpes);
+    const plotted = available.map(({key,record})=>({key,record,x:x.position(Math.abs(record.max_drawdown_lower)),y:y.position(record.cagr_lower),
+      radius:measured(record.sharpe_lower) ? 6 + (large > small ? 7*Math.sqrt((record.sharpe_lower-small)/(large-small)) : 4) : 5}));
+    const positions = Object.fromEntries(plotted.map(point=>[point.key,point]));
+    const segments = coreAmounts.slice(1).map((key,i) => {
+      const a = positions[coreAmounts[i]], b = positions[key];
+      if (!a || !b) return '';
+      const dx = b.x-a.x, dy = b.y-a.y, length = Math.hypot(dx,dy);
+      if (length < a.radius+b.radius+5) {
+        return `<path d="M${coord(a.x)},${coord(a.y-a.radius)} Q${coord((a.x+b.x)/2+28)},${coord(Math.min(a.y,b.y)-32)} ${coord(b.x+b.radius)},${coord(b.y-2)}"
+          fill="none" stroke="#7290a4" stroke-width="1.5" marker-end="url(#risk-arrow)"/>`;
+      }
+      const start = (a.radius+2)/length, end = (b.radius+4)/length;
+      return `<path d="M${coord(a.x+dx*start)},${coord(a.y+dy*start)} L${coord(b.x-dx*end)},${coord(b.y-dy*end)}"
+        fill="none" stroke="#7290a4" stroke-width="1.5" marker-end="url(#risk-arrow)"/>`;
+    }).join('');
+    const xTicks = x.ticks.map(tick=>axisLine(x.position(tick),top,x.position(tick),bottom)
+      + axisText(x.position(tick),bottom+16,percent(tick,0))).join('');
+    const dots = plotted.map(({key,record,x,y,radius},i) => `<g tabindex="0" data-tip="${i}" aria-label="${html(`${amountName(key)} 年化 ${percent(record.cagr_lower)} 回撤 ${percent(record.max_drawdown_lower)}`)}">
+      <circle cx="${coord(x)}" cy="${coord(y)}" r="${coord(radius)}" fill="${amountColors[key]}" fill-opacity=".85" stroke="${state.amount===key?'#19354a':'white'}" stroke-width="${state.amount===key?'2.5':'1.4'}"/>
+      ${radius >= 7 ? `<text x="${coord(x)}" y="${coord(y+3.5)}" text-anchor="middle" style="fill:white;font-size:10px;font-weight:700">${coreAmounts.indexOf(key)+1}</text>` : ''}</g>`).join('');
+    host.innerHTML = svg(width,height,'收益与回撤迁移轨迹',`<defs><marker id="risk-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8z" fill="#7290a4"/></marker></defs>`
+      + horizontalAxis(y,left,right,value=>percent(value,0),0) + xTicks + axisText(left,10,'费后年化','start')
+      + axisText((left+right)/2,height-4,'最大回撤绝对值') + segments + dots);
+    bindTips(host,plotted.map(({key,record})=>comparisonTip(key,record,'full','最大回撤绝对值',percent,Math.abs(record.max_drawdown_lower))));
+  }
+
+  const feeComponents = [
+    ['commission_cny','佣金','#336b87'], ['min_commission_increment_cny','5元最低佣金补收','#c29740'],
+    ['stamp_duty_cny','印花税','#507d9f'], ['transfer_fee_cny','过户费','#7d6b9d'],
+    ['slippage_cny','滑点','#40836e'], ['impact_cny','市场冲击','#ba4b43'], ['p3_penalty_cny','P3 回退费','#b37b66']
+  ];
+
+  function renderFees(strategy) {
+    const host = $('fee-chart'), mode = $('fee-scale').value;
+    const keys = amountKeys(strategy), records = keys.map(key=>windowData(strategy,key));
+    if (!records.some(record=>measured(record.cost_cny))) {
+      host.innerHTML = empty('当前策略暂无 Full 交易费用数据。');
+      $('fee-legend').innerHTML = '';
+      $('fee-note').textContent = '';
+      return;
+    }
+    const width = chartWidth(host), top = 11, rowHeight = 27, height = top+keys.length*rowHeight+31;
+    const left = width > 425 ? 95 : 74, right = width > 425 ? width-112 : width-79;
+    const maxCost = Math.max(...records.map(record=>record.cost_cny ?? 0));
+    const x = mode === 'share' || maxCost === 0 ? {position:scale(0,1,left,right),ticks:[0,.25,.5,.75,1]} : axisScale([0,maxCost],left,right,3);
+    const ticks = x.ticks.map(tick=>axisLine(x.position(tick),top-4,x.position(tick),height-27)
+      + axisText(x.position(tick),height-10,mode==='share'?percent(tick,0):`${number(tick/10000,maxCost<40000?1:0)}万`)).join('');
+    const tips = [], present = new Set();
+    const bars = keys.map((key,i) => {
+      const record = records[i], total = record.cost_cny, progressY = top+i*rowHeight;
+      const commission = record.commission_cny, minimum = record.min_commission_increment_cny;
+      const separate = measured(commission) && measured(minimum) && minimum >= 0 && commission >= minimum;
+      const rows = feeComponents.map(([field,label,color]) => ({field,label,color,value:record[field]}));
+      if (separate) rows[0].value = commission-minimum;
+      // 补收属于实收佣金。只有能拆出补收时才在堆叠中单列。
+      if (!separate) rows[1].value = null;
+      const sum = rows.reduce((acc,row)=>acc+(measured(row.value)?row.value:0),0);
+      if (measured(total) && total-sum > .005) rows.push({field:'unallocated',label:'未分项余额',color:'url(#fee-missing)',value:total-sum});
+      let offset = 0;
+      const divisor = mode==='share' ? total : 1;
+      const rects = measured(total) && divisor > 0 ? rows.map(({field,color,value}) => {
+        if (!measured(value) || value <= 0) return '';
+        const start = x.position(offset/divisor);
+        const drawValue = Math.max(0,Math.min(value,total-offset));
+        offset += drawValue;
+        if (!drawValue) return '';
+        present.add(field);
+        return `<rect data-fee="${field}" x="${coord(start)}" y="${progressY}" width="${coord(x.position(offset/divisor)-start)}" height="16" fill="${color}"/>`;
+      }).join('') : '';
+      const feeValue = value => measured(value) ? `${number(value)} 元${total > 0 ? ` · ${percent(value/total)}` : ''}` : '—';
+      tips.push(tooltipText(amountName(key),[['Full 实收总费用',measured(total)?`${number(total)} 元`:'—'],
+        ...feeComponents.map(([field,label])=>[label,feeValue(record[field])]),
+        ...(lastOf(rows).field==='unallocated' ? [['未分项余额',feeValue(lastOf(rows).value)]] : [])]));
+      const shortTotal = width > 425 ? number(total) : number(total,0);
+      return `<g tabindex="0" data-tip="${i}" aria-label="${html(`${amountName(key)} 总费用 ${number(total)} 元`)}">
+        <rect x="0" y="${progressY-3}" width="${width}" height="23" fill="${state.amount===key?'#eff5fa':'transparent'}"/>
+        ${axisText(left-6,progressY+12,width>425 ? amountShort(key) : key.startsWith('top') ? chartAmountLabels[key][0] : `${chartAmountLabels[key][0]} ${chartAmountLabels[key][1]}`,'end')}
+        ${rects}${axisText(width-2,progressY+12,shortTotal,'end','value-label')}</g>`;
+    }).join('');
+    const pattern = '<defs><pattern id="fee-missing" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#e2e8ee"/><path d="M0 0V5" stroke="#acbdca" stroke-width="2"/></pattern></defs>';
+    host.innerHTML = svg(width,height,'Full 交易费用结构与总金额（元）',pattern+ticks+bars);
+    $('fee-legend').innerHTML = feeComponents.filter(([key])=>present.has(key)).map(([,label,color])=>swatch(label,color)).join('')
+      + (present.has('unallocated') ? swatch('未分项余额','#e2e8ee','missing') : '');
+    $('fee-note').textContent = `Full 窗口，右侧为总费用（元）。最低佣金补收含在实收佣金中。${present.has('unallocated')?' 斜纹区为总额扣除已知分项后的余额。':''}`;
+    bindTips(host,tips);
+  }
+
+  function renderCharts() {
+    const strategy = state.selected;
+    if (!strategy) return;
+    renderNav(strategy);
+    renderMetric(strategy);
+    renderRisk(strategy);
+    renderFees(strategy);
+  }
+
+  // 月度超额直接读取同月收益差，年度汇总沿用生成器的标签与回撤采样频率。
+  function table(headers, rows, css = '', label = '') {
+    return `<div class="table-wrap"><table class="${css}" aria-label="${html(label)}"><thead><tr>
+      ${headers.map(header=>`<th scope="col">${html(header)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  }
+
+  function renderHeat(strategy) {
+    const archive = strategy.amounts?.[state.heatAmount]?.monthly;
+    if (!archive?.points?.length) {
+      $('heat-map').innerHTML = empty('当前策略暂无归档月表。');
+      $('annual-table').innerHTML = '';
+      $('annual-note').textContent = '';
+      return;
+    }
+    const chart = $('heat-map');
+    const key = $('heat-metric').value;
+    const column = {return:2,excess1000:5,excess300:6}[key];
+    const format = key === 'return' ? percent : points;
+    const lookup = new Map(archive.points.map(row=>[row[0].slice(0,7),row]));
+    const years = [...new Set(archive.points.map(row=>row[0].slice(0,4)))].sort();
+    const extent = Math.max(...archive.points.map(row=>measured(row[column])?Math.abs(row[column]):0),.00001);
+    const tips = [];
+    const rows = years.map(year => {
+      const months = Array.from({length:12},(_,i) => {
+        const key = `${year}-${String(i+1).padStart(2,'0')}`;
+        const row = lookup.get(key), value = row?.[column];
+        if (!measured(value)) return '<td>—</td>';
+        const strength = Math.min(1,Math.abs(value)/extent);
+        const fill = value === 0 ? '#f1f5f7' : value > 0 ? `rgba(23,121,79,${.08+.87*strength})` : `rgba(186,75,67,${.08+.87*strength})`;
+        const index = tips.push(tooltipText(row[0],[['所选口径',format(value,4)],['策略月度收益',percent(row[2],4)],
+          ['中证1000月收益',percent(row[3],4)],['沪深300月收益',percent(row[4],4)],['相对中证1000',points(row[5],4)],['相对沪深300',points(row[6],4)]]))-1;
+        return `<td class="has-value${strength>.68?' strong-color':''}" style="background:${fill}" data-tip="${index}" tabindex="0" aria-label="${html(`${key} ${format(value,4)}`)}">${html(format(value,1))}</td>`;
+      }).join('');
+      return `<tr><th scope="row">${year}</th>${months}</tr>`;
+    });
+    chart.innerHTML = table(['年份',...Array.from({length:12},(_,i)=>`${i+1}月`)],rows,'','逐月收益热力图')
+      + `<div class="heat-key"><span>${html(format(-extent,1))}</span><i class="heat-gradient" aria-hidden="true"></i><span>${html(format(extent,1))}</span><span>中心为零</span></div>`;
+    bindTips(chart,tips);
+    const annual = archive.years ?? [];
+    $('annual-table').innerHTML = annual.length ? table(['年份','费后收益','中证1000','超额','沪深300','超额','年内回撤','回撤采样','截至'],annual.map(row=>
+      `<tr><td>${plain(row.year)}</td><td class="${signClass(row.return_lower)}">${percent(row.return_lower)}</td><td>${percent(row.benchmark_h00852)}</td>
+       <td class="${signClass(row.excess_h00852)}">${points(row.excess_h00852)}</td><td>${percent(row.benchmark_h00300)}</td>
+       <td class="${signClass(row.excess_h00300)}">${points(row.excess_h00300)}</td><td>${percent(row.max_drawdown_lower)}</td>
+       <td>${row.frequency==='daily'?'日频':row.frequency==='monthly'?'月末':'—'}</td><td>${plain(row.through)}</td></tr>`),'','逐年费后业绩') : '';
+    $('annual-note').textContent = `超额为同窗收益差。月末回撤使用年内月末观测，日频回撤使用已留存的逐日净值。${archive.source?.nav_method ? ` ${archive.source.nav_method}` : ''}`;
+    $('annual-note').title = sourceText(archive.source);
+  }
+
+  const detailedPercent = value => percent(value,4);
+  const detailedPoints = value => points(value,4);
+  const pctPeakClass = (peak, small) => !measured(peak) ? '' : peak > (small ? .15 : .05) ? 'risk-high' : peak > (small ? .05 : .02) ? 'risk-elevated' : 'positive';
+  const stStatus = value => measured(value) ? `<span class="${value===0?'positive':'negative'}">ST 买单 ${count(value)}</span>` : '—';
+  const windowFields = [
+    ['年化下界','cagr_lower',detailedPercent], ['年化上界','cagr_upper',detailedPercent],
+    ['1000 年化超额','excess_h00852_lower',detailedPoints], ['300 年化超额','excess_h00300_lower',detailedPoints],
+    ['最大回撤','max_drawdown_lower',detailedPercent], ['夏普','sharpe_lower',value=>number(value,4)],
+    ['平均持股','avg_holdings',value=>number(value,2)], ['持股中位','avg_holdings_median',value=>number(value,1)],
+    ['年单边换手','turnover_ann',value=>times(value,4)], ['未报价峰值','unquoted_peak_ratio',detailedPercent],
+    ['>5% 天数','days_over_5pct',count], ['>10% 天数','days_over_10pct',count], ['ST 买单','st_buys',stStatus],
+    ['总费用（元）','cost_cny',number], ['最低佣金占总费','min_commission_increment_share_of_fees',detailedPercent]
+  ];
+
+  function renderWindows(strategy) {
+    const tips = [];
+    const selectedClass = key => state.amount === key ? ' selected' : '';
+    const rows = [], feeRows = [];
+    amountKeys(strategy).forEach(key => Object.entries(windowNames).forEach(([window,label],index) => {
+      const record = windowData(strategy,key,window);
+      const date = windowSpan(record);
+      const small = key.startsWith('top');
+      const verdict = strategy.small_account_100w?.robustness?.[key]?.windows?.[window]?.verdict;
+      const source = sourceText(record.source);
+      const feesSource = sourceText(record.fee_source);
+      const minimumSource = sourceText(record.min_commission_source);
+      const hasSource = Boolean(source || feesSource || minimumSource);
+      const cls = `${index===0?'first-window':''}${selectedClass(key)}`;
+      const tip = hasSource ? tips.push(tooltipText(`${amountName(key)} · ${label}`, [['日期',date],
+        ['数据来源',source || '—'],...(feesSource && feesSource !== source ? [['费用来源',feesSource]] : []),
+        ...(minimumSource && minimumSource !== feesSource && minimumSource !== source ? [['最低佣金补收来源',minimumSource]] : [])]))-1 : -1;
+      const title = hasSource ? ` data-tip="${tip}" tabindex="0" aria-label="${html(`${date}，查看数据来源`)}"` : '';
+      rows.push(`<tr class="${cls}"><td>${html(amountName(key))}</td><th scope="row">${label}</th><td class="date-cell${date==='—'?' unavailable':''}"${title}>
+        ${html(date==='—'?'未见归档窗口':date)}</td><td>${verdict?badge(verdict,verdictNames):'—'}</td>
+        ${windowFields.map(([,field,format]) => `<td class="${field==='unquoted_peak_ratio'?pctPeakClass(record[field],small):''}">${format(record[field])}</td>`).join('')}</tr>`);
+      feeRows.push(`<tr class="${cls}"><td>${html(amountName(key))}</td><th scope="row">${label}</th><td>${number(record.cost_cny)}</td>
+        ${feeComponents.map(([field])=>`<td>${number(record[field])}</td>`).join('')}<td>${detailedPercent(record.min_commission_increment_share_of_fees)}</td>
+        <td class="left" title="${html(feesSource || source)}">${feesSource || source ? html(lastOf((record.fee_source?.file ?? record.source?.file).split('/'))) : '—'}</td></tr>`);
+    }));
+    $('window-details').innerHTML = table(['资金档位','窗口','估值日期','小资金稳健',...windowFields.map(([label])=>label)],rows,'detail-table','全金额分窗口核心数据和停牌风险');
+    $('fee-details').innerHTML = `<p class="caption">各分项以元计，实收佣金已含 5 元补收。</p>` + table(['资金档位','窗口','总额','实收佣金',
+      ...feeComponents.slice(1).map(([,label])=>label),'补收占总费','归档文件'],feeRows,'detail-table','全金额逐窗交易费用');
+    bindTips($('window-details'),tips);
+  }
+
+  function renderRobustness(strategy) {
+    const robustness = strategy.small_account_100w?.robustness;
+    const host = $('robust-details');
+    if (!robustness) {
+      host.innerHTML = empty('尚无已登记的小资金稳健性判定。');
+      return;
+    }
+    const checks = [
+      ['年化保留 ≥70%','cagr_retention',detailedPercent,v=>v>=.70],
+      ['夏普变化 ≥−0.25','sharpe_change',v=>number(v,4),v=>v>=-.25-1e-12],
+      ['回撤恶化 ≤5 pp','drawdown_deepening',detailedPoints,v=>v<=.05+1e-12],
+      ['换手增幅 ≤50%','turnover_increase',detailedPercent,v=>v<=.5],
+      ['补收占总费 ≤20%','min_commission_increment_share_of_fees',detailedPercent,v=>v>=0&&v<=.2],
+      ['未报价峰值 ≤15%','unquoted_peak_ratio',detailedPercent,v=>v>=0&&v<=.15],
+      ['ST 买单 = 0','st_buys',count,v=>v===0]
+    ];
+    const rows = ['top10','top20'].flatMap(key => Object.entries(robustness[key]?.windows ?? {}).map(([window,result]) => {
+      const values = {...result, st_buys:windowData(strategy,key,window).st_buys};
+      return `<tr><td>${html(amountName(key))}</td><th scope="row">${html(windowNames[window] ?? window)}</th>
+        ${checks.map(([,field,format,check]) => {
+          const value = values[field];
+          const tone = measured(value) ? check(value) ? 'positive' : 'negative' : '';
+          return `<td class="${tone}">${format(value)}</td>`;
+        }).join('')}<td>${badge(result.verdict,verdictNames)}</td></tr>`;
+    }));
+    host.innerHTML = `<div class="badge-line">${badge(robustVerdict(strategy),verdictNames)}
+      ${robustness.diagnostic_only?'<span class="badge watch">仅供诊断</span>':''}</div>
+      <p class="caption">对照同窗 1,000万 / 1× 主测。逐项阈值见列标题，行尾为注册表判定。</p>`
+      + table(['档位','窗口',...checks.map(([label])=>label),'窗口判定'],rows,'','小资金三窗稳健性阈值核查');
+  }
+
+  // 深度审计的 *_pct 与 *_pp 已按百分数和百分点存储，胜率仍以比例存储。
+  const auditPct = value => measured(value) ? `${number(value)}%` : '—';
+  const auditPp = value => measured(value) ? `${value > 0 ? '+' : ''}${number(value)} pp` : '—';
+  const auditSpan = (start,end) => start && end ? `${start} 至 ${end}` : '—';
+  const auditStats = fields => `<dl class="audit-stats">${fields.map(([label,value]) =>
+    `<div><dt>${html(label)}</dt><dd>${plain(value)}</dd></div>`).join('')}</dl>`;
+  const auditBlock = (label,body) => `<div class="audit-block"><h4>${html(label)}</h4>${body}</div>`;
+  const auditTable = (headers,rows,label,css = 'audit-table') => table(headers, rows.map(([label,...cells]) =>
+    `<tr><th scope="row">${plain(label)}</th>${cells.map(cell=>`<td>${plain(cell)}</td>`).join('')}</tr>`),css,label);
+  const auditDetails = (label,body) => `<details class="appendix"><summary>${html(label)}</summary>${body}</details>`;
+  const auditMoneyBounds = (lower,upper) => measured(upper) && Math.abs(upper-lower) >= .005
+    ? `${number(lower)} 至 ${number(upper)}` : number(lower);
+
+  function renderAuditIntervals(audit) {
+    const drawdown = audit.max_drawdown_interval ?? {}, gain = audit.max_gain_interval ?? {};
+    const benchmarks = row => [auditPct(row.H00852_ret_pct),auditPct(row.H00300_ret_pct)];
+    const extremes = [
+      ['最大回撤',auditSpan(drawdown.peak_date,drawdown.trough_date),auditPct(drawdown.drawdown_pct),...benchmarks(drawdown)],
+      ['最大盈利',auditSpan(gain.start_date,gain.end_date),auditPct(gain.gain_pct),...benchmarks(gain)],
+    ];
+    const monthDayRows = [['最佳','best'],['最差','worst']].flatMap(([label,key]) => {
+      const month = audit[`${key}_month`] ?? {}, day = audit[`${key}_day`] ?? {};
+      return [[`${label}月份`,month.month,auditPct(month.return_pct),auditPct(month.H00852_ret_pct)],
+        [`${label}单日`,day.date,auditPct(day.return_pct),'—']];
+    });
+    return auditTable(['区间','起止交易日','费后变动','中证1000','沪深300'],extremes,'最大回撤与盈利区间')
+      + auditStats([
+        ['回撤修复日',drawdown.peak_date ? drawdown.recovery_date ?? '未修复' : '—'],
+        ['峰至谷交易日',count(drawdown.decline_trading_days)],
+        ['谷至修复交易日',count(drawdown.recovery_trading_days)], ['水下交易日',count(drawdown.total_underwater_days)],
+        ['最大盈利区间交易日',count(gain.duration_trading_days)],
+      ])
+      + auditTable(['极值','年月 / 日期','费后收益','中证1000'],monthDayRows,'月度与日度极值')
+      + `<p class="caption">最长连涨 ${count(audit.longest_winning_months_streak)} 个月，最长连跌 ${count(audit.longest_losing_months_streak)} 个月。</p>`;
+  }
+
+  function renderDelistingAudit(audit) {
+    const held = audit.delisted_during_hold_list ?? [], former = audit.eventually_delisted_ever_bought_list ?? [];
+    const st = audit.sudden_st_held_list ?? [];
+    const delistHeaders = ['代码','行业','首买日','最后交易日','退市生效日','退出日','净盈亏（元）','收益率'];
+    const delistRow = row => [row.sid,row.industry,row.buy_date,row.last_trading_date,row.delisted_date,row.exit_date,
+      auditMoneyBounds(row.pnl_cny,row.pnl_upper_cny),auditPct(row.return_pct)];
+    return auditStats([
+      ['买入时退市股',count(audit.delisted_at_buy_count)], ['主动买入 ST 笔数',count(audit.st_buys)],
+      ['持有期退市股',count(audit.delisted_during_hold_count)],
+      ['卖出后退市股',count(audit.eventually_delisted_ever_bought_count)], ['持有期突转 ST 股',count(audit.sudden_st_held_count)],
+    ]) + `<p class="caption">卖出后退市股票买入 ${count(audit.eventually_delisted_ever_bought_buy_fills)} 笔，已实现盈亏 ${number(audit.eventually_delisted_ever_bought_realized_pnl_cny)} 元。
+      持有期突转 ST 波段净盈亏 ${auditMoneyBounds(audit.sudden_st_held_pnl_cny,audit.sudden_st_held_pnl_upper_cny)} 元。</p>`
+      + (held.length ? auditDetails('持有期退市明细',auditTable(delistHeaders,held.map(delistRow),'持有期退市股票')) : '')
+      + (former.length ? auditDetails('卖出后退市明细',auditTable([...delistHeaders,'买入笔数'],former.map(row =>
+        [...delistRow(row),count(row.buy_fills)]),'卖出后退市股票')) : '')
+      + (st.length ? auditDetails('持有期突转 ST 与 P0 退出明细',auditTable(
+        ['代码','行业','买入日','突转 ST 日','首次 P0 成交','首笔等待交易日','P0 清仓日','清仓等待交易日','净盈亏（元）','收益率'],
+        st.map(row => [row.sid,row.industry,row.buy_date,row.st_date,row.first_p0_fill_date,count(row.first_p0_fill_trading_days),
+          row.p0_exit_date,count(row.p0_exit_trading_days),auditMoneyBounds(row.pnl_cny,row.pnl_upper_cny),auditPct(row.return_pct)]),
+        '持有期突转 ST 与 P0 退出')) : '');
+  }
+
+  function renderStockAudit(audit) {
+    const headers = ['代码','行业','成交笔数','首买日','末卖 / 期末日','净盈亏（元）','投入成本收益率','初始净值影响','期末净值影响','风险事件'];
+    const stockRows = rows => (rows ?? []).map(row => {
+      const events = [row.ever_sudden_st ? '持有期 ST' : '',
+        row.ever_delisted_while_held ? '持有期退市' : row.ever_delisted_by_snapshot_end ? '卖出后退市' : ''].filter(Boolean);
+      return [row.sid,row.industry,count(row.trade_count),row.first_buy_date,row.last_sale_or_end_date,
+        auditMoneyBounds(row.pnl_cny,row.pnl_upper_cny),auditPct(row.return_pct),auditPp(row.initial_nav_impact_pp),
+        auditPp(row.period_end_nav_impact_pp),events.join(' · ')];
+    });
+    const ranking = (label,rows) => auditBlock(label,rows?.length
+      ? auditTable(headers,stockRows(rows),label,'audit-table audit-stock') : empty('该方向无股票成交净盈亏。'));
+    const worst = audit.worst_single_trade_cycle;
+    return auditStats([
+      ['成交股票数',count(audit.unique_stocks_traded)], ['闭合持仓波段',count(audit.closed_round_trips)],
+      ['个股胜率',percent(audit.stock_win_rate)], ['个股盈亏比',times(audit.profit_loss_ratio)],
+    ]) + '<p class="caption">按成交净额扣足费用并计入公司行动。期末未报价仓位用归零下界排序，若与末次可信价估值不同，同时列示两界。</p>'
+      + ranking('单票累计亏损 Top 5',audit.top5_loss_stocks)
+      + ranking('单票累计盈利 Top 5',audit.top5_gain_stocks)
+      + auditBlock('单次持仓波段最大亏损',worst ? auditTable(
+        ['代码','行业','建仓日','清仓日','持有交易日','净盈亏（元）','收益率'],
+        [[worst.sid,worst.industry,worst.buy_date,worst.exit_date,count(worst.holding_trading_days),
+          number(worst.pnl_cny),auditPct(worst.return_pct)]],'单次持仓波段最大亏损') : empty('无已闭合的亏损波段。'));
+  }
+
+  function renderRobustnessAudit(audit, correlation) {
+    const annual = audit.yearly_breakdown ?? {}, regimes = audit.regime_stress_breakdown ?? {};
+    const periodHeaders = ['区间','估值日期','策略收益','中证1000','沪深300','超额（中证1000）','夏普','最大回撤','月胜率'];
+    const periodRows = periods => Object.entries(periods).map(([key,row]) => [
+      key,auditSpan(row.start_date,row.end_date),auditPct(row.return_pct),auditPct(row.h00852_pct),auditPct(row.h00300_pct),
+      auditPp(row.excess_pct),number(row.sharpe),auditPct(row.max_dd_pct),percent(row.win_month_rate),
+    ]);
+    const monthly = audit.monthly_stability ?? {}, coupling = audit.market_coupling_and_convexity ?? {};
+    const capacity = audit.capital_tier_robustness ?? {}, score = audit.robustness_scorecard ?? {};
+    const tiers = coreAmounts.map(key => {
+      const row = capacity[key] ?? {};
+      const verdict = key === 'S4' ? row.passed == null ? '—' : row.passed ? '通过' : '未达标'
+        : Object.entries(row.window_verdicts ?? {}).map(([window,value]) =>
+          `${windowNames[window] ?? window} ${verdictNames[value] ?? value}`).join(' / ');
+      return [amountName(key),auditPct(row.annualized_return_pct),number(row.sharpe),auditPct(row.max_drawdown_pct),
+        auditPct(row.annual_retention_pct),verdict];
+    });
+    const observedText = row => {
+      const value = row.observed;
+      if (value == null) return '—';
+      if (typeof value === 'number') return percent(value);
+      if (typeof value === 'string') return verdictNames[value] ?? value;
+      if ('annual_retention_pct' in value) return [
+        `年化保留 ${auditPct(value.annual_retention_pct)} · 夏普降幅 ${number(value.sharpe_drop)}`,
+        `回撤增量 ${auditPp(value.drawdown_widen_pp)} · 未报价峰值 ${auditPct(value.unquoted_peak_pct)}`,
+        `ST 买单 ${count(value.st_buys)}`,
+      ].join('\n');
+      return Object.entries(value).map(([key,test]) =>
+        `${windowNames[key] ?? key} ${auditSpan(test.start_date,test.end_date)}\n年化 ${auditPct(test.annualized_return_pct)} · 超额 ${auditPp(test.annualized_excess_pp)}`).join('\n');
+    };
+    const scoreRows = (score.items ?? []).map(row => `<tr><th scope="row">${plain(row.dimension)}</th>
+      <td>${plain(observedText(row))}</td><td>${plain(row.criterion)}</td><td>${row.passed == null ? '证据不足'
+        : `<span class="${row.passed ? 'positive' : 'negative'}">${row.passed ? '达标' : '未达标'}</span>`}</td></tr>`);
+    const peer = record => measured(record?.value) ? `${number(record.value,3)} · ${record.strategy_id}` : '—';
+    return auditStats([
+      ['正收益年份',audit.positive_return_years], ['正超额年份（中证1000）',audit.positive_excess_years],
+      ['月度绝对胜率',percent(monthly.absolute_win_rate)], ['月胜率（中证1000）',percent(monthly.excess_win_rate_h00852)],
+      ['月胜率（沪深300）',percent(monthly.excess_win_rate_h00300)],
+      ['滚动 12 月正收益占比',percent(monthly.rolling_12m_positive_return_rate)],
+      ['滚动 12 月正超额占比',percent(monthly.rolling_12m_positive_excess_rate)],
+    ])
+      + auditBlock('分年度业绩',auditTable(periodHeaders,periodRows(annual),'分年度稳健性'))
+      + auditBlock('关键行情分段',auditTable(periodHeaders,periodRows(regimes),'关键行情分段稳健性'))
+      + auditBlock('市场相关性与上下行贝塔',auditStats([
+        ['中证1000 相关 / 贝塔',`${number(coupling.r1000,3)} / ${number(coupling.b1000,3)}`],
+        ['沪深300 相关 / 贝塔',`${number(coupling.r300,3)} / ${number(coupling.b300,3)}`],
+        ['中证1000 上行 / 下行贝塔',`${number(coupling.upside_beta_1000,3)} / ${number(coupling.downside_beta_1000,3)}`],
+        ['凸性比（上行 / 下行）',times(coupling.convexity_ratio)],
+        ['库内最大原始相关',peer(correlation?.max_raw_corr_in_bank)],
+        ['库内最大纯 Alpha 相关',peer(correlation?.max_alpha_corr_in_bank)],
+      ]))
+      + auditBlock('四档资金稳健性',auditTable(['资金档位','费后年化','夏普','最大回撤','年化保留率','实测判定'],tiers,'四档资金稳健性')
+        + (capacity.assessment?.comment ? `<p class="caption">${html(capacity.assessment.comment)}</p>` : ''))
+      + auditBlock(measured(score.total) ? `五维稳健性体检 · ${count(score.passed_count)} / ${count(score.total)} 达标` : '五维稳健性体检',
+        table(['维度','实测值','达标线','判定'],scoreRows,'audit-score','五维稳健性体检'));
+  }
+
+  function renderDeepAudit(strategy) {
+    const audit = strategy.analytics;
+    $('deep-audit').hidden = !audit;
+    if (!audit) return;
+    $('audit-window').textContent = `1,000万元 S1 · ${windowSpan(windowData(strategy,'S1'))} · 归零下界`;
+    $('audit-intervals').innerHTML = renderAuditIntervals(audit.interval_analytics ?? {});
+    $('audit-delisted').innerHTML = renderDelistingAudit(audit.delisted_audit ?? {});
+    $('audit-stocks').innerHTML = renderStockAudit(audit.stock_pnl_extremes ?? {});
+    $('audit-robustness').innerHTML = renderRobustnessAudit(audit.robustness_diagnostics ?? {},audit.correlation_audit);
+  }
+
+  function cardDetails(title, fields) {
+    const present = fields.filter(([,value])=>value!==undefined && value!==null && value!=='');
+    return `<article><h4>${html(title)}</h4><dl>${present.map(([label,value])=>`<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl></article>`;
+  }
+
+  function renderArchitecture(strategy) {
+    const m = strategy.model_detail ?? {}, t = strategy.trading_setup ?? {}, caps = t.caps ?? {}, fees = t.fee_model ?? {};
+    const capNames = {single_weight_limit:'单票上限', industry_weight_limit:'行业上限', sector_weight_limit:'行业上限', single_name_cap:'单票上限', industry_cap:'行业上限'};
+    const capRows = Object.entries(caps).map(([key,value])=>[capNames[key] ?? key, measured(value) ? percent(value,1) : value]);
+    $('architecture').innerHTML = [
+      cardDetails('模型结构', [['结构',m.architecture],['模型参数存档',strategy.model_archive_label],['标签',m.target_label],['重训',m.retrain_frequency],['隔离',m.embargo],
+        ['种子',m.seeds?.join?.('、') ?? m.seed_count],['种子适用范围',m.seed_scope]]),
+      cardDetails('股票池与组合', [['股票池',t.universe],['目标持股',t.target_holdings ?? t.target_holdings_rule],['实际持股中位',t.avg_holdings_median],
+        ['配权',t.weighting],['换仓缓冲',t.rebalance_rule],...capRows]),
+      cardDetails('退出与择时', [['退出',t.exit_rule],['仓位机制',t.regime_rule],['估值分级',t.valuation_tier],
+        ['主测未报价峰值',measured(t.unquoted_peak_ratio)?percent(t.unquoted_peak_ratio):null],['ST 买单',t.st_buys]]),
+      cardDetails('撮合与费率', [['时钟',t.execution_clock],['佣金',measured(fees.commission_rate)?`${percent(fees.commission_rate,3)}，最低 ${number(fees.min_commission_cny,0)} 元`:null],
+        ['印花税',fees.stamp_duty_sell],['过户费',fees.transfer_fee],['滑点与冲击',fees.slippage_and_impact],['回退费用',fees.p3_penalty]])
+    ].join('');
+    $('factor-description').textContent = [strategy.factor_source,strategy.factor_summary,'点击因子 ID 复制。'].filter(Boolean).join(' · ');
+    $('strategy-note').textContent = strategy.notes || 'PIT 状态以原始审计附表为准。';
+    const sourceNames = {batch_dir:'批次目录', results_csv:'原批次指标', report:'测试报告', summary:'开发汇总', audit:'工程与审计',
+      factor_pool:'因子池', strategy_conclusion:'策略结论', benchmark_csv:'基准', model_source:'模型', rules_source:'交易规则', fee_source:'费用模型'};
+    const recordSources = Object.entries(strategy.source_files ?? {}).map(([key,path])=>[sourceNames[key] ?? key,path]);
+    const seriesSources = amountKeys(strategy).flatMap(key => ['monthly','daily'].flatMap(period => {
+      const source = strategy.amounts[key][period]?.source;
+      if (!source?.file) return [];
+      const extra = [['年内回撤日频来源',source.yearly_drawdown_file],['交易日历',source.calendar_file],['基准来源',source.benchmark_file]];
+      return [[`${amountShort(key)} ${period==='monthly'?'月表／账本':'日表'}`,[sourceText(source),source.nav_method].filter(Boolean).join(' · ')],
+        ...extra.filter(([,path])=>path).map(([label,path])=>[`${amountShort(key)} ${label}`,path])];
+    }));
+    $('sources').innerHTML = [...recordSources,...seriesSources].map(([label,path])=>`<dl><div><dt>${html(label)}</dt><dd>${html(path)}</dd></div></dl>`).join('');
+    renderFactors();
+  }
+
+  function visibleFactors() {
+    const query = $('factor-search').value.trim().normalize('NFKC').toLowerCase();
+    return (state.selected?.factor_list ?? []).filter(id=>id.toLowerCase().includes(query));
+  }
+
+  function renderFactors() {
+    const list = visibleFactors();
+    $('factor-chips').innerHTML = list.map(id=>`<button type="button" class="factor-chip" data-copy-factor="${html(id)}" aria-label="复制 ${html(id)}">${html(id)}</button>`).join('');
+    $('factor-feedback').textContent = `${list.length} / ${state.selected?.factor_list?.length ?? 0} 个`;
+    $('copy-factors').disabled = list.length===0;
+  }
+
+  async function copyFactors(content, count) {
+    if (!content) return;
+    let copied = false;
+    try {
+      if (navigator.clipboard) { await navigator.clipboard.writeText(content); copied = true; }
+    } catch (err) { /* 本地文件权限可回退到浏览器复制命令。 */ }
+    if (!copied) {
+      const active = document.activeElement;
+      const text = document.createElement('textarea');
+      text.value = content;
+      text.className = 'sr-only';
+      document.body.append(text);
+      text.select();
+      try { copied = document.execCommand('copy'); } catch (err) { /* 保留可选中文本。 */ }
+      text.remove();
+      active?.focus();
+    }
+    $('factor-feedback').textContent = copied ? (count===1 ? `已复制 ${content}` : `已复制 ${count} 个因子 ID`) : '浏览器未授予剪贴板权限，可选中因子 ID 后手动复制。';
+  }
+
+  // 变更金额口径就地更新。切换策略时保留总表筛选，详情回到全金额。
+  filterOptions('status-filter','全部状态',strategies.map(s=>s.status),statusNames);
+  filterOptions('type-filter','全部策略类型',strategies.map(s=>s.strategy_type));
+  filterOptions('model-filter','全部模型族',strategies.map(s=>s.model_family));
+  filterOptions('robust-filter','全部稳健性',strategies.map(robustVerdict),verdictNames);
+  $('metric-select').innerHTML = Object.entries(metricSpecs).map(([key,[label]])=>option(key,label)).join('');
+  $('strategy-search').addEventListener('input',()=>renderRegistry());
+  ['status-filter','type-filter','model-filter','robust-filter'].forEach(id=>$(id).addEventListener('change',()=>renderRegistry()));
+  $('correlation-views').addEventListener('click',event => {
+    const button = event.target.closest('[data-correlation-view]');
+    if (!button) return;
+    state.correlationView = button.dataset.correlationView;
+    hideTooltip();
+    renderCorrelation();
+  });
+  $('strategy-table').addEventListener('click',event => {
+    const sorting = event.target.closest('[data-sort]');
+    if (sorting) {
+      const by = sorting.dataset.sort;
+      state.direction = state.sort===by ? -state.direction : -1;
+      state.sort = by;
+      renderRegistry();
+      $('strategy-table').querySelector(`[data-sort="${by}"]`).focus();
+      return;
+    }
+    const row = event.target.closest('[data-strategy]');
+    if (row) selectStrategy(strategies.find(s=>s.strategy_id===row.dataset.strategy),true);
+  });
+  $('amount-tabs').addEventListener('click',event => {
+    const button = event.target.closest('[data-amount]');
+    if (button) setAmount(button.dataset.amount);
+  });
+  $('amount-tabs').addEventListener('keydown',event => {
+    const tabs = [...$('amount-tabs').querySelectorAll('[data-amount]')];
+    const at = tabs.indexOf(event.target);
+    if (at<0) return;
+    const next = {ArrowLeft:(at+tabs.length-1)%tabs.length,ArrowRight:(at+1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+    if (next===undefined) return;
+    event.preventDefault();
+    setAmount(tabs[next].dataset.amount);
+    tabs[next].focus();
+  });
+  $('nav-views').addEventListener('click',event => {
+    const button = event.target.closest('[data-nav-view]');
+    if (!button) return;
+    state.navView = button.dataset.navView;
+    hideTooltip();
+    renderNav(state.selected);
+  });
+  $('metric-select').addEventListener('change',()=>{ hideTooltip(); renderMetric(state.selected); });
+  $('fee-scale').addEventListener('change',()=>{ hideTooltip(); renderFees(state.selected); });
+  $('heat-amount').addEventListener('change',()=>{ state.heatAmount=$('heat-amount').value; hideTooltip(); renderHeat(state.selected); });
+  $('heat-metric').addEventListener('change',()=>{ hideTooltip(); renderHeat(state.selected); });
+  $('factor-search').addEventListener('input',renderFactors);
+  $('factor-chips').addEventListener('click',event => {
+    const button = event.target.closest('[data-copy-factor]');
+    if (button) copyFactors(button.dataset.copyFactor,1);
+  });
+  $('copy-factors').addEventListener('click',()=>{ const list=visibleFactors(); copyFactors(list.join('\n'),list.length); });
+  document.addEventListener('keydown',event=>{ if (event.key==='Escape') hideTooltip(); });
+  document.addEventListener('scroll',hideTooltip,{capture:true,passive:true});
+  let resizeFrame = 0;
+  window.addEventListener('resize',()=>{
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(()=>{ hideTooltip(); renderCharts(); });
+  },{passive:true});
+  try {
+    renderOverview();
+    renderCorrelation();
+    renderRegistry();
+  } catch (err) {
+    showLoadNotice('看板脚本渲染异常', html(err && (err.stack || err.message) ? (err.stack || err.message) : String(err)));
+  }
+
+  </script>
+</body>
+</html>
