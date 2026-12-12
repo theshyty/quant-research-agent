@@ -4,25 +4,44 @@
 
 [中文操作指南](docs/README.md) · [English](README.en.md) · [因子研究规范 v9](specs/factor-research.md) · [策略研发规范 v9.2](specs/strategy-research.md)
 
-## 先跑一个例子
+## 下载后怎样运行
 
-在仓库根目录打开终端，使用 Python 3.11 或更高版本。第一行安装基本依赖，后面三行**任选一行**。示例只使用合成数据，普通 CPU 即可，无需数据库、显卡或模型密钥。
+[下载 main 分支 ZIP](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip)，解压后进入包含 `requirements.txt` 的目录。**普通 CPU、Python 3.11+ 即可跑示例**，推荐 64 位 Python 3.12。先看 [Windows / macOS / Linux 安装步骤](docs/08-environment.md)，在选好的环境运行 `python -m pip install -r requirements.txt`。示例使用合成数据，无需外接数据库、行情账号、模型密钥或 GPU。
+
+下面**任选一组**。每组第一行就能完成一轮回放，后两行把结果存入你自己的库并生成离线网页。只想登记现有资料，可以直接使用 [JSON 或 CSV](docs/personal-libraries.md)，只需 Python 标准库和浏览器。
+
+### 因子研究
 
 ```sh
-python -m pip install -r requirements.txt
-python -m engine.factor_eval demo --out runs/factor-demo
-python -m engine.strategy_eval demo --out runs/strategy-demo
-python -m engine.handoff demo --out runs/handoff-demo
+python -m engine.factor_replay demo --out runs/factor-replay
+python -m engine.factor_library init --library data/factors
+python -m engine.factor_library add --library data/factors --input runs/factor-replay/records.json
 ```
 
-| 想做什么 | 换成自己的文件 | 最先看什么 |
-| --- | --- | --- |
-| [评估因子](docs/README.md#factor) | 替换 `input.csv` 中的分数、标签和资格 | `daily_ic.csv` 中每日的 IC 和共同样本数 |
-| [诊断策略](docs/README.md#strategy) | 提供 `trials.csv`、`roles.json`，指定待审候选 | `report.json` 中有多少候选、实际用了哪些日期 |
-| [交换冻结信号](specs/research-handoff.md#exchange) | 提供 `predictions.csv` 和 `input_manifest.json` | 接收方核对文件指纹、信号时钟和已见样本 |
-| [使用自己的 Agent](docs/README.md#agent) | 选用对应系统的角色说明，复制空白决策单 | 每次执行的回执、偏差和待决事项 |
+打开 **`data/factors/dashboard.html`** 查看公式、IC、覆盖率和分组统计。示例特意安排一个候选的历史长度不足，`receipt.json` 记录一项成功和一项失败，只有可计算的记录进入清单。[替换行情和因子任务单](docs/factor-replay.md)
 
-示例会把输入样本和结果一起放到指定目录。每次运行请换一个新目录，避免覆盖旧结果。真实数据、连接凭证、模型权重与实测档案均留在使用者一侧。[研究流程和代码覆盖范围](docs/09-known-limitations.md)分别列明。
+### 策略研究
+
+```sh
+python -m engine.strategy_replay demo --out runs/strategy-replay
+python -m engine.strategy_library init --library data/strategies
+python -m engine.strategy_library add --library data/strategies --input runs/strategy-replay/records.json
+```
+
+打开 **`data/strategies/dashboard.html`** 查看规则、诊断和净值曲线。示例用同一段合成行情回放两个候选和一个基线，不读取因子库。逐笔执行和费后收益在 `orders.csv`、`trials.csv`。[替换行情、账户和目标权重](docs/strategy-replay.md)
+
+`init` 每个库只运行一次。`--out` 每次换新目录。库和网页均留在本机。[查询、校验、备份和恢复](docs/personal-libraries.md)可分别进行。工程通过或完成个人登记均不授予研究、交易或部署权限。
+
+## 我已经有自己的数据
+
+| 我手头有什么 | 直接用哪个入口 | 先检查哪里 |
+| --- | --- | --- |
+| 因子分数、成熟标签和资格 | [`factor_eval`](docs/README.md#factor) | `daily_ic.csv` 中每日 IC 和共同样本数 |
+| 费后收益矩阵、试验角色和待审候选 | [`strategy_eval`](docs/README.md#strategy) | `report.json` 中候选数和实际样本日期 |
+| 希望自愿交换冻结信号 | [`handoff`](specs/research-handoff.md#exchange) | 文件指纹、信号时钟和已见样本 |
+| 自己的决策者或外部 Agent | [任务单与执行回执](docs/README.md#agent) | `task.json` 约定本轮输入，`receipt.json` 记录执行结果和停止原因 |
+
+两套回放命令能执行**预先确定的一轮任务**。研究假设和下一轮决策由人或外部 Agent 提供。下图展示完整研究流程，其中还包括需要自行接入的环节。[代码覆盖范围](docs/09-known-limitations.md) · [可复用 Python 函数](engine/README.md)
 
 ## 两套系统怎样工作
 

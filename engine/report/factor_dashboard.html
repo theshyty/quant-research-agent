@@ -13,8 +13,19 @@
 <p class="foot">本页数据、样式与图形全部内嵌，可断网双击打开。完整数据与定义见同目录 catalog.json、逐月及期限表和 README.md。</p></main>
 <script id="data" type="application/json">__FACTOR_DATA__</script>
 <script>
+(() => {
 'use strict';
-const BANK=JSON.parse(document.getElementById('data').textContent);
+function showLoadNotice(title,message){
+  const host=document.getElementById('summary'),card=document.createElement('div');card.className='card';card.style.gridColumn='1 / -1';
+  const heading=document.createElement('strong'),detail=document.createElement('p');heading.textContent=title;heading.style.fontSize='18px';detail.textContent=message;card.append(heading,detail);host.replaceChildren(card);
+  document.querySelectorAll('.filters input,.filters select,.filters details').forEach(element=>{element.hidden=true;});document.getElementById('factor-table').hidden=true;document.getElementById('detail').hidden=true;document.getElementById('table-count').textContent='未展示研究指标';
+}
+const rawJsonText=(document.getElementById('data')?.textContent||'').trim();
+if(!rawJsonText||/^__\w+__$/.test(rawJsonText)){showLoadNotice('当前打开的是未填充的因子看板模板','请打开由自己的因子库导出的 dashboard.html。个人库可使用 python -m engine.factor_library export-dashboard --library my-factor-library 重新生成。');window.factorBankReady={count:null,offline:true,status:'template'};return;}
+let BANK;try{BANK=JSON.parse(rawJsonText);}catch{showLoadNotice('因子看板数据无法读取','嵌入的数据不是有效 JSON；请保留原文件并从自己的库重新导出。');return;}
+if(!BANK||!Array.isArray(BANK.factors)){showLoadNotice('因子看板数据不完整','此模板需要原有因子看板的数据结构。简版个人记录请由个人库导出，不要直接替换为其他格式。');return;}
+if(!BANK.factors.length){showLoadNotice('当前因子库没有记录','空库可以正常保存。登记自己的因子定义或评估后，再导出看板查看。');window.factorBankReady={count:0,offline:true,status:'empty'};return;}
+try{
 const factors=BANK.factors,index=new Map(factors.map((r,i)=>[r.factor_id,i]));
 const state={query:'',status:'all',bucket:'all',tags:new Set(),sort:'composite_score',ascending:false,selected:null,heat:'rank_ic'};
 const el=id=>document.getElementById(id);
@@ -42,4 +53,6 @@ document.addEventListener('click',event=>{const target=event.target.closest('[da
 el('search').addEventListener('input',e=>{state.query=e.target.value.trim().toLowerCase();renderTable()});el('status').addEventListener('change',e=>{state.status=e.target.value;renderTable()});el('bucket').addEventListener('change',e=>{state.bucket=e.target.value;renderTable()});el('tags').addEventListener('change',e=>{if(e.target.checked)state.tags.add(e.target.value);else state.tags.delete(e.target.value);renderTable()});
 state.selected=factors.slice().sort((a,b)=>b.composite_score-a.composite_score).find(r=>statusKey(r)==='active')?.factor_id??factors[0]?.factor_id;renderTable();renderDetail();
 window.factorBankReady={count:factors.length,clusters:BANK.clusters.length,offline:true};
+}catch(error){showLoadNotice('因子看板数据不完整','部分明细缺失或格式不匹配，请核对自己的导出文件。'+String(error?.message||''));}
+})();
 </script></body></html>

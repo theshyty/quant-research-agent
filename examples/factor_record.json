@@ -1,0 +1,15 @@
+{
+  "id": "example-factor",
+  "version": "1",
+  "name": "示例 · 一日反转定义",
+  "formula": "1 - close[t] / close[t-1]",
+  "direction": 1,
+  "horizon": 5,
+  "tags": [
+    "示例",
+    "量价"
+  ],
+  "source": "示例定义",
+  "notes": "仅用于演示个人登记，不含评估结果。",
+  "synthetic": true
+}

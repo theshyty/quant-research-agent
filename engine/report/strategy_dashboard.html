@@ -349,6 +349,7 @@
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
   <script id="data" type="application/json">__STRATEGY_DATA__</script>
   <script>
+  (() => {
   'use strict';
 
   // 金额、窗口与数值显示沿用注册表口径，缺项在界面记为破折号。
@@ -357,14 +358,21 @@
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   function showLoadNotice(title, detail) {
     const host = $('overview') || document.body;
-    host.innerHTML = `<div class="kpi" style="grid-column:1/-1;border-left:4px solid var(--red)"><span class="kpi-label">${title}</span><strong class="kpi-value" style="font-size:15px;white-space:normal">${detail}</strong></div>`;
+    const box = document.createElement('div'), label = document.createElement('span'), message = document.createElement('strong');
+    box.className='kpi'; box.style.gridColumn='1 / -1'; box.style.borderLeft='4px solid var(--red)'; label.className='kpi-label'; label.textContent=title;
+    message.className='kpi-value'; message.style.fontSize='15px'; message.style.whiteSpace='normal'; message.textContent=detail; box.append(label,message); host.replaceChildren(box);
+    document.querySelectorAll('main > section').forEach(section=>{ if(section!==host)section.hidden=true; });
   }
   const rawJsonText = ($('data')?.textContent || '').trim();
   if (!rawJsonText || rawJsonText === '__STRATEGY_DATA__') {
-    showLoadNotice('当前打开的是看板模板文件（未注入数据）', '请直接双击打开已生成的成品看板：v9/02_策略库/策略库看板.html 或 v9/04_正式交付/策略交付/v9_策略库看板.html');
-    throw new Error('Template opened without injected data');
+    showLoadNotice('当前打开的是未填充的策略看板模板', '请打开由自己的策略库导出的 dashboard.html。个人库可使用 python -m engine.strategy_library export-dashboard --library my-strategy-library 重新生成。');
+    window.strategyBankReady={count:null,offline:true,status:'template'};
+    return;
   }
-  const data = JSON.parse(rawJsonText);
+  let data;
+  try { data=JSON.parse(rawJsonText); } catch { showLoadNotice('策略看板数据无法读取','嵌入的数据不是有效 JSON；请保留原文件并从自己的库重新导出。'); return; }
+  if (!data || !Array.isArray(data.strategies)) { showLoadNotice('策略看板数据不完整','此模板需要原有策略看板的数据结构。简版个人记录请由个人库导出，不要直接替换为其他格式。'); return; }
+  if (!data.strategies.length) { showLoadNotice('当前策略库没有记录','空库可以正常保存。登记自己的策略规则、诊断或净值后，再导出看板查看。'); window.strategyBankReady={count:0,offline:true,status:'empty'}; return; }
   const strategies = data.strategies;
   const amountOrder = ['top10', 'top20', 'S1', 'S2', 'S3', 'S4', 'S5'];
   const coreAmounts = ['top10', 'top20', 'S1', 'S4'];
@@ -1431,9 +1439,10 @@
     renderCorrelation();
     renderRegistry();
   } catch (err) {
-    showLoadNotice('看板脚本渲染异常', html(err && (err.stack || err.message) ? (err.stack || err.message) : String(err)));
+    showLoadNotice('看板脚本渲染异常', err && (err.stack || err.message) ? (err.stack || err.message) : String(err));
   }
 
+  })();
   </script>
 </body>
 </html>

@@ -6,6 +6,9 @@
 
 | 直接运行 | 在自己的 Python 工程中复用 |
 | --- | --- |
+| [engine.factor_replay](factor_replay.py) | `demo`、`run_task` 计算预设候选，输出可登记记录与回执 |
+| [engine.strategy_replay](strategy_replay.py) | `execute` 单独运行多臂账户，按需读取冻结预测 |
+| [engine.factor_library](factor_library.py)、[engine.strategy_library](strategy_library.py) | 两端复用[个人登记逻辑](personal_library.py)和对应看板样式，各有独立目录与类型校验 |
 | [engine.factor_eval](factor_eval.py) | `read_input`、`evaluate_factor`、`write_result`，可拆开调用 |
 | [engine.strategy_eval](strategy_eval.py) | `diagnose` 核算试验，`assess` 可选核对证据。底层[统计函数](strategy_lib/statistics.py)可分别调用 |
 | [engine.handoff](handoff.py) | `pack` 生成冻结包，`verify` 返回报告，`read` 先校验再返回信号表 |
@@ -39,4 +42,4 @@
 
 双方选择协作时，按 [对接协议](../specs/research-handoff.md) 交换冻结工件与反馈。协议不是强制调用链，也不自动启动另一系统。
 
-两套系统各自的完整本地库登记 CLI、数据构建和批次调度没有发布。`strategy_lib` 不等同于统一四层策略插件框架；`screen` 也不包含完整快筛流程。实现状态与依赖见 [系统总览](../docs/01-pipeline-overview.md) 和 [环境](../docs/08-environment.md)。
+[个人库](../docs/personal-libraries.md)可以单独使用。完整生产准入、数据构建和批次调度仍由使用者管理。`strategy_lib` 不等同于统一四层策略插件框架；`screen` 也不包含完整快筛流程。实现状态与依赖见 [系统总览](../docs/01-pipeline-overview.md) 和 [环境](../docs/08-environment.md)。

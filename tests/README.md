@@ -1,9 +1,12 @@
 # 数据库无关测试
 
-本次在 Windows 上验证了 **174 项测试**，其中 **101 项**针对三个独立入口。全部通过，无跳过。测试使用合成输入和临时目录。
+测试使用合成输入和临时目录。Windows 验证结果见[运行环境](../docs/08-environment.md)。
 
 | 文件 | 覆盖范围 |
 | --- | --- |
+| [因子回放](test_factor_replay.py) | 冻结候选、成熟标签、因果时点、历史不足及原样重放 |
+| [策略回放](test_strategy_replay.py) | 账户和费用、角色、任务指纹、可选交接和样本冲突 |
+| [个人库](test_personal_library.py) | 空库、冲突回滚、快照迁移、证据和看板重建 |
 | [因子入口](test_factor_eval.py) | 长表、期限、分数方向、资格、标签缺失、分组及文件输出 |
 | [策略入口](test_strategy_eval.py) | 试验角色、样本切分、七项硬性检查、统计分级、红旗和部署条件 |
 | [预测接收](test_handoff.py) | 合成包、文件指纹、主键、时间与已见范围、接收端筛选 |
@@ -13,10 +16,10 @@
 | [test_overfitting.py](test_overfitting.py) | CSCV 对照计算、诊断接口、DSR、延迟/参数邻域及账户预设 |
 | [test_account_analytics.py](test_account_analytics.py) | 共同样本相关性、区间定位、合成账本费用与公司行动、ST 和退市检查 |
 
-只验证三个独立入口时，在安装[基础依赖](../requirements.txt)和 pytest 后，从仓库根目录运行以下命令。
+只验证基础命令时，在安装[基础依赖](../requirements.txt)和 pytest 后，从仓库根目录运行以下命令。
 
 ```sh
-python -m pytest -q tests/test_factor_eval.py tests/test_strategy_eval.py tests/test_handoff.py
+python -m pytest -q tests/test_factor_eval.py tests/test_strategy_eval.py tests/test_handoff.py tests/test_factor_replay.py tests/test_strategy_replay.py tests/test_personal_library.py
 ```
 
 完整测试还涉及 scikit-learn、PyTorch、LightGBM 等，按[环境说明](../docs/08-environment.md)准备。本次 Windows 验证先导入 PyTorch。

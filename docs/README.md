@@ -2,6 +2,17 @@
 
 **[因子评估](#factor) · [策略诊断](#strategy) · [可选信号交接](../specs/research-handoff.md#exchange) · [行情与交易规则](#market) · [模型包](#model) · [Agent 分工](#agent)**
 
+## 下载后选一条路径
+
+先按[运行环境](08-environment.md)核对 Python、浏览器和操作系统。只登记自己的资料可以跳过数值依赖。以下路径相互独立。
+
+| 起点 | 入口 | 预期产物 |
+| --- | --- | --- |
+| 有行情，想从预设候选算因子 | [因子回放](factor-replay.md) | 逐候选统计、失败原因、可登记记录 |
+| 有行情和目标权重，想做账户回放 | [策略回放](strategy-replay.md) | 成交、净值、试验角色和诊断 |
+| 有现成公式、规则或评估报告 | [个人库](personal-libraries.md) | 各自的 SQLite 文件、离线看板与可迁移快照 |
+| 有现成分数或收益 | [因子评估](#factor) 或 [策略诊断](#strategy) | 不必回放行情即可计算统计 |
+
 ## 第一次使用
 
 从 GitHub 下载并解压，或在终端执行下面两行。已有仓库时跳过下载。把终端切到能看到 `requirements.txt`、`engine/` 和 `README.md` 的目录。
@@ -15,7 +26,7 @@ cd quant-research-agent
 
 - `demo` 生成一份可替换的合成输入。先查看输出，再复制输入到自己的工作目录。
 - `run` 读取你指定的文件。示例路径可换成带引号的绝对路径。所有 `--out` 都要求**新目录**，已有结果原样保留。
-- 保持自己的数据库和真实文件在本机。只使用这三个入口时不必编写数据库适配器，也不用改 `configs/`。本文中日期为 YYYY-MM-DD，收益用小数表示，0.01 表示 1%。
+- 保持自己的数据库和真实文件在本机。使用下文的文件入口时不必编写数据库适配器，也不用改 `configs/`。本文中日期为 YYYY-MM-DD，收益用小数表示，0.01 表示 1%。
 
 <a id="factor"></a>
 
@@ -182,6 +193,8 @@ python -m engine.archive.models inspect --model-dir data/my_model
 <a id="agent"></a>
 
 ## 交接任务
+
+从[因子回放](factor-replay.md)或[策略回放](strategy-replay.md)取得本端的 `task.json`。决策者锁定输入和候选后，执行者使用本端的 `run --task` 执行一轮。`receipt.json` 留下输入指纹、运算结果或失败原因。下一步由人或外部 Agent 决定。个人入库需要单独执行 `add`。
 
 1. 从[角色目录](../agents/README.md)选择因子或策略 Skill。将对应规范和[决策单](../agents/handoff_templates/decision-brief.md)副本交给本系统的决策者，填写本批数据来源、已见区间、允许动作和停止条件。
 2. 执行者按冻结条件调用选定组件，将输入版本、参数、输出位置和未完成项写进[执行回执](../agents/handoff_templates/execution-receipt.md)。下一批复用空白模板，保留旧回执。

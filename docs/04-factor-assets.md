@@ -24,8 +24,8 @@
 
 ## 本次公开范围
 
-完整本地因子库 CLI 绑定作者种子池、冻结视图和登记状态，未随本仓库发布。使用者可以读取组件、组装自己的登记方式；仓库不提供空壳 CLI 让缺少私有依赖的命令看起来可运行。
+使用[个人因子库](personal-libraries.md)保存公式和可选的统计快照。运行 `factor_library add` 后打开库目录中的 `dashboard.html`。审阅时自行核对标签口径、可知时点、切分和聚类证据。
 
-[报表载荷函数](../engine/report/factor_payload.py) 可把使用者自己的指标组织成 JSON 或工作簿载荷。[HTML 模板](../engine/report/factor_dashboard.html) 是空白渲染模板，需填充相应结构；不能打开它就获得作者的因子结果。
+个人视图复用[因子看板模板](../engine/report/factor_dashboard.html)的样式。[报表载荷函数](../engine/report/factor_payload.py)供已有全库体检和聚类结果的使用者对接完整报表。正式登记与 Excel 生成还需要相应的档案和报表环境。
 
 [返回因子研究](03-factor-research.md) · [另一套独立系统：策略研发](05-strategy-layers.md) · [可选对接协议](../specs/research-handoff.md)

@@ -26,3 +26,13 @@ __pycache__/
 venv/
 .idea/
 .vscode/
+
+# Personal libraries and generated reports
+dashboard.html
+.dashboard-*.tmp
+records.json
+receipt.json
+task.json
+summary.json
+report.json
+*.snapshot.json

@@ -1,4 +1,10 @@
-# 两组关键工序案例
+# 示例入口
+
+只想存一条自己的记录时，复制 [factor_record.json](factor_record.json) 或 [strategy_record.json](strategy_record.json)，按[登记说明](../docs/personal-libraries.md)替换字段。示例只含文字定义。
+
+想在普通 CPU 上从合成行情开始时，选择[因子回放](../docs/factor-replay.md)或[策略回放](../docs/strategy-replay.md)。每组会生成自己的可替换输入、决策单和回执。
+
+## 两组关键工序案例
 
 两个案例分别来自因子研究系统和策略研发系统，彼此独立。它们保留原源码中的公式、方向、日期和参数，说明各自系统中的一个工序。固定参数不具迁移意义，不构成对使用者数据的推荐。
 

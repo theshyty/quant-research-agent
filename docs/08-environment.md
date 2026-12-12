@@ -1,8 +1,44 @@
 # 08 · 运行环境与验证入口
 
-代码以 Python 3.11 或更高版本为基础；模型归档使用了 `hashlib.file_digest`。本次公开整理沿用已有环境，没有新装依赖，也没有提供锁定所有平台版本的安装器。
+## 下载与安装
 
-首次使用[三个独立入口](README.md)时，在仓库根目录运行 `python -m pip install -r requirements.txt`。这只安装下表中四个基础数值与文件依赖。运行训练、GPU 模块或完整测试时再按需补充依赖。
+[下载 main 的 ZIP](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip)并解压，或用 Git 克隆。进入同时包含 `engine/`、`requirements.txt` 和 `README.md` 的目录。以下命令在同一个终端中执行，保留源目录结构。已安装依赖的用户可复用独立环境。
+
+| 想用的部分 | 本机要准备什么 | 使用者需提供的文件 |
+| --- | --- | --- |
+| 登记、备份、校验、生成 HTML | Python 3.11+ 含标准库 `sqlite3`，打开网页用支持 JavaScript 的浏览器 | 一条定义、规则或已有快照。也可先用[两个模板](personal-libraries.md) |
+| 两套回放、单项评估和交接 | 64 位 Python 3.12 为推荐环境，普通 CPU、pip、[四个包](../requirements.txt) | `demo` 自带合成输入，无需数据账号、外部数据库、GPU、模型密钥或 Office |
+| 自己的研究 | 上述环境和有权限使用的数据。完整研究还需自己的假设、时点规则、样本与账本 | [评估和诊断文件](README.md)、[行情映射](07-bring-your-own-data.md)或[预先确定的任务](../agents/README.md) |
+| 张量计算、模型或全部测试 | 依下表准备可选依赖，部分模块需要 CUDA | 模型参数和运行资源由调用者准备 |
+
+**Windows PowerShell**。安装 Python 时若没有 `py` 命令，可将第一行的 `py -3.12` 改为已安装的 `python`。直接调用虚拟环境解释器，无需更改 PowerShell 执行策略。
+
+```powershell
+py -3.12 -m venv .venv
+$PY = ".\.venv\Scripts\python.exe"
+& $PY -m pip install -r requirements.txt
+& $PY -c "import sys, sqlite3, numpy, pandas, scipy, pyarrow; print(sys.version, 'OK')"
+& $PY -m engine.factor_replay demo --out runs/first-factor
+```
+
+**macOS / Linux**。使用带 `venv` 和 pip 的 Python 3.11 以上解释器，若用其他版本，请替换第一行的 `python3.12`。
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -c "import sys, sqlite3, numpy, pandas, scipy, pyarrow; print(sys.version, 'OK')"
+python -m engine.strategy_replay demo --out runs/first-strategy
+```
+
+示例可互换。看到 `OK` 仅说明依赖可以导入。再查看输出目录中的 `receipt.json`，因子示例预期成功 1 项、失败 1 项，策略示例预期 `completed`。继续用[首页命令](../README.md)时，在 PowerShell 里把开头的 `python` 换为 `& $PY`，新终端重新定义 `$PY`。也可以用 `.\.venv\Scripts\python.exe` 直接替换 `python`。
+
+- `No module named engine` 通常表示工作目录不对。不要进入 `engine/` 后执行。
+- 找不到依赖时，用同一个解释器执行 `-m pip install -r requirements.txt`。首次在线安装需要能访问包源，离线环境需自己备好匹配系统和 Python 版本的包。
+- 输出目录已存在时，修改 `--out`。如果是已经初始化的个人库，直接 `add`，不要重建。
+- 只查登记记录可跳过数值依赖。只打开已生成的 HTML 时不需要运行 Python。
+
+本次在 Windows 的既有环境验证。未在全新机器、macOS 或 Linux 上安装实测，依赖没有锁定到全平台版本。内存和磁盘用量随面板、候选和曲线规模变化，没有测定通用最低配置。
 
 ## 依赖按组件选择
 
@@ -31,7 +67,7 @@ python -c "import torch, pytest; raise SystemExit(pytest.main(['tests','-q','-p'
 
 [测试目录](../tests/README.md) 列出覆盖范围。测试使用合成输入和临时参数包，不需要作者数据库。它们不是市场回测，不能说明策略盈利、历史数据完整或所有硬件均兼容。
 
-本次在 Windows 上执行的 174 项合成测试全部通过，未跳过用例。三个独立入口的 101 项用例另行运行也全部通过。
+2026-12-12 在已有 Windows 环境运行 **246 项合成测试，全部通过，无跳过**。另用 Python 的 `-S` 模式运行两端的个人库命令，确认无需加载第三方包也可登记、校验、生成看板和恢复快照。详见[测试说明](../tests/README.md)。
 
 ### 首版验证记录
 
@@ -52,6 +88,8 @@ python -c "import torch, pytest; raise SystemExit(pytest.main(['tests','-q','-p'
 
 ## 报表和平台
 
-[报表函数](../engine/report/factor_payload.py) 提供 JSON/工作簿载荷组织及已有 Excel 文件的 XML 收尾处理，不附带原项目本机 Node 报表运行时。HTML 文件是空白模板，调用者需要提供与模板约定一致的载荷。不能将这些模板的导入或打开视为完整报告生成验证。
+[个人库](personal-libraries.md)沿用因子、策略两套看板的样式，登记后自动生成可直接打开的 HTML。没有完整研究证据时只展示已有字段。源目录中的 HTML 是模板，请打开你在库目录生成的 `dashboard.html`。
+
+[因子报表函数](../engine/report/factor_payload.py)保留已有的工作簿载荷组织及 Excel 文件收尾处理。完整的五页工作簿还依赖全库体检、聚类、推荐池和本机报表运行环境。公开命令不生成该工作簿，不会覆盖使用者的 Excel。
 
 [下一篇：已知限制](09-known-limitations.md)

@@ -2,7 +2,29 @@
 
 Two independent systems for A-share research. **Factor research** tests whether a signal carries information. **Daily strategy research** tests whether a trading rule survives execution costs and out-of-sample checks.
 
-## Try one tool
+## Start with a single research task
+
+[Download main](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip) and unpack it. Use Python 3.11+ with SQLite and a browser with JavaScript. From the directory containing `requirements.txt`, run `python -m pip install -r requirements.txt`. Choose either workflow.
+
+**Factor replay** produces one computable candidate and one deliberate failure due to insufficient history.
+
+```sh
+python -m engine.factor_replay demo --out runs/factor-replay
+python -m engine.factor_library init --library data/factors
+python -m engine.factor_library add --library data/factors --input runs/factor-replay/records.json
+```
+
+**Strategy replay** runs two candidates and a baseline on synthetic daily data. A factor bundle is optional.
+
+```sh
+python -m engine.strategy_replay demo --out runs/strategy-replay
+python -m engine.strategy_library init --library data/strategies
+python -m engine.strategy_library add --library data/strategies --input runs/strategy-replay/records.json
+```
+
+Open `dashboard.html` in the chosen library directory. Initialize each library once. For new runs use a fresh output directory. You can also [register definitions alone](docs/personal-libraries.md) with the Python standard library. The two replay commands execute one frozen task and write a receipt. A person or external agent decides what to try next. Personal records stay separate from research approval.
+
+## Work with existing scores, returns or predictions
 
 From the repository root, use Python 3.11+ and install the four CPU dependencies. Pick any one demo. Each writes synthetic inputs and results to a new directory. No author database, account, API key or GPU is required.
 

@@ -1,0 +1,13 @@
+{
+  "id": "example-strategy",
+  "version": "1",
+  "name": "示例 · 等权规则",
+  "rules": "按前一交易日收盘时可见的候选名单等权分配，次日开盘尝试调仓。",
+  "tags": [
+    "示例",
+    "等权"
+  ],
+  "source": "示例规则",
+  "notes": "仅登记文字，尚未执行账户回放。",
+  "synthetic": true
+}

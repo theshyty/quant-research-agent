@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>个人研究库</title>
+  <style>__BANK_CSS__</style>
+  <style id="personal-layout">
+    /* 沿用所选因子/策略看板的主题、页头、卡片、面板和表格，只适配个人记录布局。 */
+    :root{--accent:var(--blue);--soft:var(--pale,#edf3f6)}
+    [hidden]{display:none!important}.personal-overview,.personal-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.personal-overview{margin:20px 0}.personal-overview small{display:block;font-size:11px;color:var(--muted)}
+    .personal-filters{display:grid;grid-template-columns:minmax(230px,1fr) repeat(3,minmax(120px,.3fr))}.personal-filters input,.personal-filters select{width:100%;min-width:0}.search-box{min-width:0}
+    .workspace{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:18px;align-items:start}.catalog,.detail{min-width:0}#detail{margin-top:0}.catalog{position:sticky;top:16px}.catalog-heading,.record-top,.heading-line,.detail-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.catalog-heading{margin-bottom:10px}.catalog-heading h2{margin:0;font-size:14px}.catalog-heading span{font-size:12px;color:var(--muted)}.catalog-heading select{font-size:11px;max-width:110px}
+    .record-list{display:grid;gap:10px;max-height:calc(100vh - 90px);overflow:auto;padding:2px 3px 8px 1px}.record-card{width:100%;text-align:left;color:var(--ink)}.record-card[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}.record-card h3{margin:8px 0 3px}.record-version{font-size:11px;color:var(--muted)}.record-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.record-metrics span,.curve-stats span{display:block;font-size:11px;color:var(--muted)}.record-metrics strong,.curve-stats strong{font-size:18px;font-variant-numeric:tabular-nums}
+    .record-tags,.badges,.chart-modes{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.personal-section{margin-top:16px}.section-label,.detail-subtitle,.not-provided{font-size:12px;color:var(--muted)}.personal-metrics{margin-top:14px}.personal-metrics strong{font-size:22px}.personal-metrics .missing{font-size:14px;font-weight:400;color:var(--muted)}.personal-metrics small{font-size:11px;color:var(--muted)}
+    .metadata{margin:18px 0 0}.metadata dt{font-size:12px;color:var(--muted)}.metadata dd{margin:3px 0 0}.metadata dd,.record-code,.text-block,.detail-title,.hash,pre{overflow-wrap:anywhere}.text-block,pre{white-space:pre-wrap}.definition{margin:12px 0 0}.notice{margin-top:14px}.notice p{margin:0}.notice p+p{margin-top:7px}.table-scroll{max-width:100%;overflow:auto;margin-top:12px}.key-row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}.key-row span:last-child{text-align:right}.check-yes{color:var(--green)}.check-no{color:var(--red)}.check-unknown{color:var(--muted)}
+    .chart-area{margin-top:14px}.personal-section>svg.chart,.chart-area>svg.chart{display:block;width:100%;height:auto;max-height:none}.chart-readout{font-size:12px;color:var(--muted)}.curve-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.raw-data{margin-top:16px}.raw-data pre{max-height:420px;overflow:auto}.hash{font-size:11px}.empty-state{padding:36px 20px;text-align:center}.empty-state pre{text-align:left;display:inline-block;max-width:100%}.empty-mark{font-size:28px}.footer span{display:block}.load-notice{margin-bottom:16px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,svg:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+    @media(max-width:1000px){.personal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.search-box{grid-column:1/-1}}
+    @media(max-width:780px){.workspace{grid-template-columns:1fr}.catalog{position:static}.record-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:350px}.personal-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.metadata{grid-template-columns:1fr}}
+    @media(max-width:520px){.record-list{grid-template-columns:1fr}.personal-filters{grid-template-columns:1fr 1fr}.tag-control{grid-column:1/-1}.curve-stats strong{font-size:15px}.chart-readout{font-size:11px}.detail-title-row{align-items:flex-start}.heading-line{flex-wrap:wrap}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@media print{.personal-filters,.catalog,.chart-modes{display:none}.workspace{display:block}.personal-section{break-inside:avoid}.raw-data{display:none}}
+  </style>
+</head>
+<body>
+  <header class="masthead"><div class="masthead-inner"><div><h1 id="library-title">个人研究库</h1><p id="library-description">保存定义，整理证据，让每一项研究有据可查。</p></div><p class="benchmark">个人登记 ≠ 研究准入<br>离线查阅 · 只读快照</p></div></header>
+  <main class="wrap">
+    <p class="scope method-note" id="library-kicker">这里展示已保存的记录和原始证据，不替代研究决策或正式验收。</p>
+    <div id="load-notice" class="load-notice" role="status" hidden></div>
+    <section class="summary kpi-grid personal-overview" aria-label="个人库概况"><div class="card kpi"><span class="kpi-label">记录版本</span><strong class="kpi-value" id="record-count">—</strong><small>每个标识与版本分别保留</small></div><div class="card kpi"><span class="kpi-label">独立标识</span><strong class="kpi-value" id="identity-count">—</strong><small>同一研究可有多个版本</small></div><div class="card kpi"><span class="kpi-label">附带评估</span><strong class="kpi-value" id="evidence-count">—</strong><small>已附摘要或诊断报告</small></div><div class="card kpi"><span class="kpi-label">合成演示</span><strong class="kpi-value" id="synthetic-count">—</strong><small>仅统计明确标记的记录</small></div></section>
+    <section class="filters personal-filters" aria-label="检索和筛选"><div class="search-box"><label class="sr-only" for="search">搜索名称、标识、定义、来源或备注</label><input id="search" type="search" placeholder="搜索名称、ID、定义、来源或备注" autocomplete="off"></div><label><span class="sr-only">按来源标记筛选</span><select id="origin-filter"><option value="all">全部来源标记</option><option value="synthetic">合成演示</option><option value="personal">个人登记</option><option value="unknown">来源未标注</option></select></label><label><span class="sr-only">按证据筛选</span><select id="evidence-filter"><option value="all">全部证据情况</option><option value="with">已附评估报告</option><option value="without">未附评估报告</option></select></label><label class="tag-control"><span class="sr-only">按标签筛选</span><select id="tag-filter"><option value="all">全部标签</option></select></label></section>
+    <div class="workspace" id="workspace"><aside class="catalog" aria-label="研究记录"><div class="catalog-heading"><div><h2 id="catalog-title">研究记录</h2><span id="shown-count" aria-live="polite">等待载入</span></div><select id="sort" aria-label="记录排序"><option value="registered">默认顺序</option><option value="name">按名称</option><option value="id">按标识</option></select></div><div id="record-list" class="record-list"></div></aside><article id="detail" class="detail" aria-label="选中记录详情"><div class="empty-state"><div class="empty-mark" aria-hidden="true">◇</div><h2>等待研究记录</h2><p>完成载入后，可以查看定义、证据与来源。</p></div></article></div>
+    <section id="empty-state" class="empty-state empty panel" hidden aria-live="polite"></section>
+    <footer class="foot footer"><span>所有数据和图形均内嵌，无需联网。缺失指标显示“未提供”。</span><span>修改记录请使用个人库命令，再重新导出 dashboard.html。</span></footer>
+    <noscript><p class="notice warn">请启用浏览器 JavaScript 以检索记录和查看图表。页面无需连接网络。</p></noscript>
+  </main>
+  <script id="data" type="application/json">__LIBRARY_DATA__</script>
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const measured = value => typeof value === 'number' && Number.isFinite(value);
+    const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    const present = value => value !== null && value !== undefined && value !== '';
+    const text = value => present(value) ? String(value) : '未提供';
+    const number = (value, digits=3) => measured(value) ? value.toLocaleString('zh-CN',{minimumFractionDigits:digits,maximumFractionDigits:digits}) : '未提供';
+    const percent = (value, digits=1) => measured(value) ? number(value*100,digits)+'%' : '未提供';
+    const node = (tag, className, value) => { const element=document.createElement(tag); if(className) element.className=className; if(value!==undefined) element.textContent=String(value); return element; };
+    const append = (host, ...children) => { children.filter(Boolean).forEach(child=>host.append(child)); return host; };
+    const tagged = record => Array.isArray(record.tags) ? record.tags.filter(value=>typeof value==='string') : [];
+    const origin = record => record.synthetic===true ? ['合成演示','synthetic'] : record.synthetic===false ? ['个人登记','neutral'] : ['来源未标注',''];
+    const statusNames = {diagnostics_only:'仅有诊断',eligible_for_review:'待研究复核',watch:'观察建议',closed:'结案建议',blocked:'证据核验未通过'};
+    const reportOf = record => object(record.report) ? record.report : {};
+    const summaryOf = record => object(record.summary) ? record.summary : {};
+    const state = {kind:null,records:[],shown:[],selected:null,query:'',origin:'all',evidence:'all',tag:'all',sort:'registered',navMode:'nav'};
+    const hasEvidence = record => Object.keys(state.kind==='factor'?summaryOf(record):reportOf(record)).length>0;
+    const hasNav = record => Array.isArray(record.nav) && record.nav.length>0;
+    const reportStatus = record => { const report=reportOf(record); const status=report.admission?.status??report.status; return present(status)?(statusNames[status]??String(status)):'未提供'; };
+    const range = record => present(record.start)||present(record.end) ? text(record.start)+' — '+text(record.end) : '未提供';
+    function badge(label,kind=''){ const css=kind==='synthetic'?' watch waived':kind==='alert'?' dormant threshold_not_met':'';return node('span','badge status'+css,label); }
+    function section(title, label){ const box=node('section','panel personal-section'); append(box,append(node('div','section-heading heading-line'),node('h3','',title),node('span','section-label',label))); return box; }
+    function metadata(items){ const list=node('dl','metadata grid source-grid'); for(const [name,value] of items) append(list,append(node('div'),node('dt','',name),node('dd','',text(value)))); return list; }
+    function metric(label,value,detail=''){ const box=node('div','card kpi'); append(box,node('span','kpi-label',label),node('strong','kpi-value'+(value==='未提供'?' missing':''),value)); if(detail) box.append(node('small','',detail)); return box; }
+    function notice(host,paragraphs,warn=false){ const box=node('div','notice note method-note'+(warn?' warn':'')); for(const paragraph of paragraphs) box.append(node('p','',paragraph)); host.append(box); }
+    function table(headers,rows){ const wrap=node('div','table-scroll'),grid=node('table','mini detail-table'),head=node('thead'),body=node('tbody'); append(head,append(node('tr'),...headers.map(label=>node('th','',label)))); for(const row of rows) body.append(append(node('tr'),...row.map(value=>node('td','',text(value))))); append(grid,head,body); wrap.append(grid); return wrap; }
+    function keyList(items){ const list=node('div','key-list'); for(const [label,value,css] of items) append(list,append(node('div','key-row'),node('span','',label),node('span',css??'',value))); return list; }
+    function booleanRows(values,labels={}){ return Object.entries(values).map(([key,value])=>[labels[key]??key,value===true?'是':value===false?'否':'未提供',value===true?'check-yes':value===false?'check-no':'check-unknown']); }
+    function rawBlock(host,label,value){ const detail=node('details','raw-data appendix'); append(detail,node('summary','',label),node('pre','formula code',JSON.stringify(value,null,2))); host.append(detail); }
+    function emptyView(title,message,command,reset=false){ const host=$('empty-state'); host.replaceChildren(node('div','empty-mark','◇'),node('h2','',title),node('p','',message)); if(command) host.append(node('pre','',command)); if(reset){ const button=node('button','reset-button','清除筛选'); button.type='button'; button.addEventListener('click',resetFilters); host.append(button); } host.hidden=false; $('workspace').hidden=true; }
+    function loadFailure(title,message){ $('load-notice').hidden=false; $('load-notice').replaceChildren(node('div','notice note method-note',message)); emptyView(title,'请从自己的个人库重新导出看板。此页面不会读取其他目录或连接数据库。','python -m engine.factor_library export-dashboard --library my-factor-library\npython -m engine.strategy_library export-dashboard --library my-strategy-library'); document.querySelectorAll('.personal-filters input,.personal-filters select,#sort').forEach(element=>element.disabled=true); $('shown-count').textContent='未载入记录'; window.personalLibraryReady={kind:null,count:null,shown:null,offline:true,status:'missing_or_invalid_data'}; }
+    function resetFilters(){ state.query='';state.origin='all';state.evidence='all';state.tag='all'; $('search').value='';$('origin-filter').value='all';$('evidence-filter').value='all';$('tag-filter').value='all'; renderList(); }
+    function recordCard(record,index){
+      const card=node('button','record-card panel'); card.type='button';card.dataset.recordIndex=String(index);card.setAttribute('aria-pressed',String(state.selected===index));card.setAttribute('aria-label',text(record.name)+'，版本 '+text(record.version));
+      const [originLabel,originKind]=origin(record); append(card,append(node('div','record-top'),node('span','record-code fid strategy-id',text(record.id)),badge(originLabel,originKind)),node('h3','',text(record.name)),node('div','record-version','版本 '+text(record.version)+' · '+range(record)));
+      const metrics=node('div','record-metrics'); const summary=summaryOf(record),report=reportOf(record);
+      const values=state.kind==='factor' ? [['平均 RankIC',number(summary.ic?.mean,4)],['共同样本',number(summary.coverage?.common_rows,0)]] : [['候选有效数',number(report.N_eff,2)],['PBO',percent(report.pbo_cscv?.pbo,1)]];
+      for(const [label,value] of values) metrics.append(append(node('div'),node('span','',label),node('strong',value==='未提供'?'not-provided':'',value)));card.append(metrics);
+      const tags=node('div','record-tags'); tagged(record).slice(0,3).forEach(tag=>tags.append(node('span','pill badge',tag))); if(!hasEvidence(record)) tags.append(node('span','pill badge','尚未附评估')); if(tags.childElementCount)card.append(tags);
+      card.addEventListener('click',()=>{ state.selected=index;state.navMode='nav';renderList(); if(window.matchMedia('(max-width:820px)').matches) $('detail').scrollIntoView({block:'start',behavior:'auto'}); }); return card;
+    }
+    function renderList(){
+      const matched=state.records.map((record,index)=>({record,index})).filter(({record})=>{
+        const originKind=record.synthetic===true?'synthetic':record.synthetic===false?'personal':'unknown';
+        if(state.origin!=='all'&&state.origin!==originKind)return false;
+        if(state.evidence==='with'&&!hasEvidence(record)||state.evidence==='without'&&hasEvidence(record)||state.evidence==='nav'&&!hasNav(record))return false;
+        if(state.tag!=='all'&&!tagged(record).includes(state.tag.slice(4)))return false;
+        return !state.query||[record.name,record.id,record.version,record.source,record.notes,record.formula,record.rules,...tagged(record)].filter(present).join(' ').toLocaleLowerCase().includes(state.query);
+      });
+      if(state.sort!=='registered')matched.sort((a,b)=>String(a.record[state.sort]??'').localeCompare(String(b.record[state.sort]??''),'zh-CN',{numeric:true}));
+      state.shown=matched.map(item=>item.index); $('shown-count').textContent='显示 '+matched.length+' / '+state.records.length+' 个版本'; $('record-list').replaceChildren(...matched.map(({record,index})=>recordCard(record,index)));
+      window.personalLibraryReady={kind:state.kind,count:state.records.length,shown:matched.length,offline:true,status:'ready'};
+      if(!matched.length){ if(state.records.length)emptyView('没有匹配的记录','试试更短的关键词，或清除来源、证据与标签筛选。',null,true);else emptyView('你的'+(state.kind==='factor'?'因子':'策略')+'库已准备好','目前还没有登记记录。可以先保存定义，评估和曲线以后再补，不需要虚构绩效。','python -m engine.'+state.kind+'_library add --help');return; }
+      $('empty-state').hidden=true;$('workspace').hidden=false;
+      if(!state.shown.includes(state.selected))state.selected=state.shown[0];
+      document.querySelectorAll('.record-card').forEach(card=>card.setAttribute('aria-pressed',String(Number(card.dataset.recordIndex)===state.selected)));
+      renderDetail(state.records[state.selected]);
+    }
+
+    // 图形只接收有限数值；文本通过 textContent 插入，不解释用户提供的 HTML。
+    const svgNode=(tag,attributes={},label)=>{const item=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,value] of Object.entries(attributes))item.setAttribute(key,String(value));if(label!==undefined)item.textContent=String(label);return item;};
+    function groupChart(groups){
+      const entries=Object.entries(groups).filter(([key,value])=>/^group_\d+$/.test(key)&&object(value)).sort((a,b)=>Number(a[0].split('_')[1])-Number(b[0].split('_')[1]));
+      if(!entries.some(([,value])=>measured(value.mean)))return node('div','empty','尚未提供可展示的分组均值。');
+      const width=Math.max(280,Math.min(720,$('detail').clientWidth-42)),height=width<500?220:240,left=58,right=18,top=18,bottom=38;
+      const values=entries.map(([,value])=>value.mean).filter(measured);let low=Math.min(0,...values),high=Math.max(0,...values);if(high===low){high+=.01;low-=.01;}const padding=(high-low)*.15;high+=padding;low-=padding;
+      const y=value=>top+(high-value)/(high-low)*(height-top-bottom);const chart=svgNode('svg',{class:'chart',viewBox:'0 0 '+width+' '+height,role:'img','aria-label':'各分组平均标签收益，缺失组不绘制柱形'});
+      for(let i=0;i<4;i++){const value=low+(high-low)*i/3;chart.append(svgNode('line',{x1:left,x2:width-right,y1:y(value),y2:y(value),stroke:'var(--line)'}),svgNode('text',{x:left-9,y:y(value)+4,'text-anchor':'end'},percent(value,1)));}
+      chart.append(svgNode('line',{x1:left,x2:width-right,y1:y(0),y2:y(0),stroke:'var(--muted)','stroke-width':.8}));const step=(width-left-right)/entries.length;
+      entries.forEach(([key,value],index)=>{const x=left+step*(index+.2),label='G'+key.split('_')[1];if(measured(value.mean)){const bar=svgNode('rect',{x,y:Math.min(y(value.mean),y(0)),width:step*.6,height:Math.max(1,Math.abs(y(value.mean)-y(0))),rx:3,fill:value.mean<0?'var(--red)':'var(--accent)'});bar.append(svgNode('title',{},label+' 平均标签收益 '+percent(value.mean,3)));chart.append(bar);}chart.append(svgNode('text',{x:left+step*(index+.5),y:height-12,'text-anchor':'middle'},label));}); return chart;
+    }
+    function navChart(record,host){
+      if(!hasNav(record)){host.append(node('div','empty','未提供净值表。登记规则或诊断报告后，也可以单独补充自己的曲线。'));return;}
+      const rows=record.nav;let previous='';const valid=rows.every(row=>{const dateOk=object(row)&&typeof row.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(row.date)&&Number.isFinite(Date.parse(row.date+'T00:00:00Z'));const ok=dateOk&&row.date>previous&&measured(row.nav)&&row.nav>=0;if(dateOk)previous=row.date;return ok;});
+      if(!valid){host.append(node('div','empty','净值含无效日期、重复/倒序日期或无效数值。请先校验个人库；此处没有补值或跳过异常行。'));return;}
+      let peak=rows[0].nav;const values=rows.map(row=>{peak=Math.max(peak,row.nav);return state.navMode==='drawdown'?(peak>0?row.nav/peak-1:null):row.nav;});
+      if(!values.every(measured)){host.append(node('div','empty','当前净值无法计算区间回撤。可切回净值查看原始观测。'));return;}
+      const width=Math.max(280,Math.min(760,host.clientWidth)),height=width<500?220:270,left=58,right=18,top=19,bottom=38;let low=Math.min(...values),high=Math.max(...values);if(state.navMode==='drawdown')high=Math.max(0,high);const pad=high===low?Math.max(Math.abs(high)*.02,.01):(high-low)*.13;low-=pad;high+=pad;
+      const times=rows.map(row=>Date.parse(row.date+'T00:00:00Z'));const duration=times[times.length-1]-times[0];const x=index=>left+(duration?(times[index]-times[0])/duration:.5)*(width-left-right),y=value=>top+(high-value)/(high-low)*(height-top-bottom);
+      const format=value=>state.navMode==='drawdown'?percent(value,1):number(value,3);const chart=svgNode('svg',{class:'chart',viewBox:'0 0 '+width+' '+height,role:'img',tabindex:0,'aria-label':'导入的'+(state.navMode==='drawdown'?'区间回撤':'净值')+'曲线；左右方向键查看观测点'});
+      for(let i=0;i<4;i++){const value=low+(high-low)*i/3;chart.append(svgNode('line',{x1:left,x2:width-right,y1:y(value),y2:y(value),stroke:'var(--line)'}),svgNode('text',{x:left-10,y:y(value)+4,'text-anchor':'end'},format(value)));}
+      const path=values.map((value,index)=>(index?'L':'M')+x(index).toFixed(2)+','+y(value).toFixed(2)).join(' ');
+      chart.append(svgNode('path',{d:path+' L'+x(rows.length-1)+','+(height-bottom)+' L'+x(0)+','+(height-bottom)+' Z',fill:'var(--accent)',opacity:.07}),svgNode('path',{d:path,fill:'none',stroke:'var(--accent)','stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'}));
+      [...new Set(width<500?[0,rows.length-1]:[0,Math.floor((rows.length-1)/2),rows.length-1])].forEach(index=>chart.append(svgNode('text',{x:x(index),y:height-12,'text-anchor':index===0?'start':index===rows.length-1?'end':'middle'},rows[index].date)));
+      const cursor=svgNode('line',{x1:x(0),x2:x(0),y1:top,y2:height-bottom,stroke:'var(--accent)','stroke-dasharray':'3 4',opacity:.5});const dot=svgNode('circle',{cx:x(0),cy:y(values[0]),r:4,fill:'var(--accent)',stroke:'#fff','stroke-width':2});chart.append(cursor,dot);const readout=node('p','chart-readout');readout.setAttribute('aria-live','polite');let active=rows.length-1;
+      function show(index){active=Math.max(0,Math.min(rows.length-1,index));cursor.setAttribute('x1',x(active));cursor.setAttribute('x2',x(active));dot.setAttribute('cx',x(active));dot.setAttribute('cy',y(values[active]));readout.textContent=rows[active].date+'  ·  '+(state.navMode==='drawdown'?'区间回撤 ':'净值 ')+format(values[active]);}
+      chart.addEventListener('pointermove',event=>{const bounds=chart.getBoundingClientRect(),position=(event.clientX-bounds.left)/bounds.width*width;let nearest=0;for(let i=1;i<rows.length;i++)if(Math.abs(x(i)-position)<Math.abs(x(nearest)-position))nearest=i;show(nearest);});chart.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();show(active+(event.key==='ArrowLeft'?-1:1));}});show(active);append(host,chart,readout);
+      const first=rows[0].nav,last=rows[rows.length-1].nav;const stats=node('div','curve-stats');for(const [label,value] of [['起点净值',number(first,3)],['末点净值',number(last,3)],['所示区间变化',percent(first>0?last/first-1:null,2)]])stats.append(append(node('div'),node('span','',label),node('strong','',value)));host.append(stats);
+    }
+    function factorEvidence(record){
+      const summary=summaryOf(record),host=section('因子评估','02 / EVIDENCE');
+      append(host,append(node('div','personal-metrics kpis kpi-grid'),metric('平均 RankIC',number(summary.ic?.mean,4),'按评估摘要原值'),metric('HAC t',number(summary.ic?.hac_t,2),'均值的不确定性统计'),metric('有效 IC 日数',number(summary.ic?.n_obs,0),'有共同有效样本的日期'),metric('共同样本数',number(summary.coverage?.common_rows,0),'证券 × 信号日')));
+      if(!hasEvidence(record)){notice(host,['尚未附加评估摘要。这是一条定义记录，不代表因子已有效或已无效。']);return host;}
+      host.append(metadata([['报告期限',measured(summary.horizon)?'H'+summary.horizon+' 个交易日':null],['报告方向',summary.direction],['摘要输入区间',summary.input?.start&&summary.input?.end?summary.input.start+' — '+summary.input.end:null],['有分数的合格样本',number(summary.coverage?.scored_eligible_rows,0)],['缺标签样本',number(summary.coverage?.missing_labels_on_scored_eligible,0)],['无共同样本日期',number(summary.coverage?.dates_without_common,0)]]));
+      const groups=object(summary.group_returns)?summary.group_returns:{};host.append(node('h4','','分组平均标签收益'),node('p','caption','按各自标签期限展示原始均值；不是年化收益、费后回测或可交易净值。'),groupChart(groups));
+      const rows=Object.entries(groups).filter(([,value])=>object(value)).map(([key,value])=>[key==='high_minus_low'?'高组 − 低组':key,percent(value.mean,3),number(value.hac_t,2),number(value.n_obs,0)]);if(rows.length)host.append(table(['分组','平均标签收益','HAC t','观测日'],rows));
+      if(Array.isArray(summary.limitations))notice(host,summary.limitations.map(String));rawBlock(host,'查看原始评估摘要',summary);return host;
+    }
+    function strategyEvidence(record){
+      const report=reportOf(record),admission=object(report.admission)?report.admission:{},evidence=object(admission.evidence)?admission.evidence:{},host=section('策略诊断','02 / EVIDENCE');
+      append(host,append(node('div','personal-metrics kpis kpi-grid'),metric('候选有效数',number(report.N_eff,2),'同批候选相关结构'),metric('PBO',percent(report.pbo_cscv?.pbo,1),'开发期候选选择诊断'),metric('样本外亏损概率',percent(report.pbo_cscv?.prob_oos_loss,1),'CSCV 报告原值'),metric('本批 DSR',percent(report.dsr?.dsr,1),'不同于样本外 DSR_U')));
+      if(!hasEvidence(record)){notice(host,['尚未附加诊断报告。规则与净值可以独立登记，不会自动产生统计等级。']);return host;}
+      host.append(metadata([['报告建议',reportStatus(record)],['事前选定候选',record.selected??report.selected_trial],['原始候选数',number(report.n_candidates,0)],['开发期观测日',number(report.input_days,0)]]));
+      if(Object.keys(admission).length){host.append(node('h4','','样本外证据（报告记载）'),append(node('div','personal-metrics kpis kpi-grid'),metric('证据等级',text(admission.grade??evidence.grade),'统计级别，不是个人库状态'),metric('合并 t_U',number(evidence.t_U,2),'费后下界超额'),metric('合并 DSR_U',percent(evidence.DSR_U,1),'使用报告中的累计选择数'),metric('累计 N_test',number(evidence.N_test,0),'由调用方维护的台账')));
+        const gates=object(admission.hard_gates)?admission.hard_gates:{};if(Object.keys(gates).length){host.append(node('h4','','报告中的字段核验'),keyList(Object.entries(gates).map(([key,value])=>[key,value===true?'字段检查通过':value===false?'字段检查未通过':'未提供',value===true?'check-yes':value===false?'check-no':'check-unknown'])));}
+        const flags=object(admission.red_flags)?admission.red_flags:{};if(Object.keys(flags).length)host.append(node('h4','','报告红旗'),keyList(Object.entries(flags).map(([key,value])=>[key,value===true?'触发':value===false?'未触发':'未提供 / 未检验',value===true?'check-no':value===false?'check-yes':'check-unknown'])));
+        if(object(admission.f1_report))host.append(node('p','caption','F1 记录模式：'+text(admission.f1_report.mode)+'；原始红色结果：'+(admission.f1_report.red===true?'是':admission.f1_report.red===false?'否':'未提供')+'。校准影子期的报告不等于已启用准入拦截。'));
+        const labels=object(admission.deploy_labels)?admission.deploy_labels:{};if(Object.keys(labels).length)host.append(node('h4','','部署标签（报告记载）'),keyList(booleanRows(labels,{capacity_50m:'容量情景达标',small_account_top10:'Top10 条件达标',small_account_top20:'Top20 条件达标',exec_sensitive:'执行时点敏感',era_untested:'历史时代未检验'})));
+      }else notice(host,['报告未包含样本外准入复核。开发期诊断不自动补全硬闸、证据等级或红旗。']);
+      const roles=object(record.roles)?record.roles:object(report.roles)?report.roles:{};if(Object.keys(roles).length)host.append(node('h4','','试验角色'),table(['试验列','登记角色'],Object.entries(roles).map(([key,value])=>[key,value])));
+      notice(host,['以上为导入报告的计算与声明，不证明真实账本、PIT 或样本独立性。普通登记不转为 active，也不授予交易权限。']);rawBlock(host,'查看原始诊断报告',report);return host;
+    }
+    function renderDetail(record){
+      const host=$('detail');host.replaceChildren();const [originLabel,originKind]=origin(record);const header=node('div','detail-header panel');append(header,append(node('div','detail-title-row'),node('span','eyebrow',state.kind==='factor'?'FACTOR / RESEARCH RECORD':'STRATEGY / RESEARCH RECORD'),badge('普通登记 · 非准入','neutral')),node('h2','detail-title detail-name',text(record.name)),node('div','record-code fid strategy-id',text(record.id)+' / '+text(record.version)),node('p','detail-subtitle','登记区间  '+range(record)));
+      const badges=node('div','badges');badges.append(badge(originLabel,originKind));tagged(record).forEach(tag=>badges.append(badge(tag)));header.append(badges);if(record.synthetic===true)notice(header,['本条为合成数据或离线演示，指标用于核对工具行为，不代表真实市场表现。'],true);else if(record.synthetic!==false)notice(header,['尚未标注数据是否为合成来源。请结合来源说明核对，不据此判断为真实结果。']);host.append(header);
+      const definition=section(state.kind==='factor'?'定义与使用范围':'规则与账户口径','01 / DEFINITION');definition.append(node('pre','definition formula code method-note',state.kind==='factor'?text(record.formula):text(record.rules)));
+      definition.append(state.kind==='factor'?metadata([['登记方向',record.direction===1?'+1':record.direction===-1?'−1':null],['登记期限',measured(record.horizon)?'H'+record.horizon+' 个交易日':null],['数据区间',range(record)],['来源说明',record.source]]):metadata([['基准',record.benchmark],['成本口径',record.cost],['数据区间',range(record)],['来源说明',record.source]]));host.append(definition);
+      if(state.kind==='strategy'){const curve=section('自己的净值曲线','OBSERVED NAV');const modes=node('div','chart-modes segments');for(const [value,label] of [['nav','净值'],['drawdown','区间回撤']]){const button=node('button','metric-select',label);button.type='button';button.setAttribute('aria-pressed',String(state.navMode===value));button.addEventListener('click',()=>{state.navMode=value;renderDetail(record);});modes.append(button);}curve.querySelector('.section-heading').append(modes);curve.append(node('p','caption','直接展示所提供的观测点，不补缺失日期、不重新回测。区间变化和回撤由这份曲线计算，成本是否已扣除以登记说明为准。'));const chartHost=node('div','chart-area');curve.append(chartHost);host.append(curve);navChart(record,chartHost);}
+      host.append(state.kind==='factor'?factorEvidence(record):strategyEvidence(record));
+      const source=section('备注与证据来源','03 / PROVENANCE');source.append(node('p','text-block',text(record.notes)),metadata([['登记来源',record.source],['保存形式','个人库只读 HTML 快照']]));const hashes=object(record.hashes)?record.hashes:{};const hashKeys=Object.keys(hashes);if(hashKeys.length){source.append(node('h4','','已记录的文件指纹'));for(const key of hashKeys)source.append(node('p','hash',key+' · '+text(hashes[key])));}else source.append(node('p','caption','未提供附件指纹。看板不自行认证源文件内容。'));notice(source,['以结构化个人库和导出的 JSON 快照保存、迁移记录。修改请回到自己的库，再导出本页；页面不会写库，也不会访问另一研究系统。']);rawBlock(source,'查看本条完整登记内容',record);host.append(source);
+    }
+
+    const raw=($('data')?.textContent??'').trim();
+    if(!raw||/^__\w+__$/.test(raw)){loadFailure('这是尚未填充的看板模板','当前页面没有嵌入个人库数据，因此不显示记录数或研究指标。');return;}
+    let payload;try{payload=JSON.parse(raw);}catch{loadFailure('看板数据无法读取','嵌入的数据不是有效 JSON。保留原文件并重新导出，不要把错误数据当作空库。');return;}
+    if(!object(payload)||!['factor','strategy'].includes(payload.kind)||!Array.isArray(payload.records)||payload.records.some(record=>!object(record)||!present(record.id)||!present(record.version)||!present(record.name))){loadFailure('看板数据格式不完整','需要 factor/strategy 类型及含 id、version、name 的记录数组。');return;}
+    state.kind=payload.kind;state.records=payload.records;document.body.dataset.kind=state.kind;const kindName=state.kind==='factor'?'因子':'策略';document.title='我的'+kindName+'研究库';$('library-title').textContent='我的'+kindName+'研究库';$('library-kicker').textContent=state.kind==='factor'?'FACTOR LIBRARY / YOUR SIGNAL IDEAS':'STRATEGY LIBRARY / YOUR RESEARCH RECORDS';$('library-description').textContent=state.kind==='factor'?'从一个定义到一份证据，保留自己的信号研究与版本。':'规则、诊断与净值放在一起，查清每个版本留下了什么。';$('catalog-title').textContent=kindName+'记录';
+    $('record-count').textContent=String(state.records.length);$('identity-count').textContent=String(new Set(state.records.map(record=>String(record.id))).size);$('evidence-count').textContent=String(state.records.filter(hasEvidence).length);$('synthetic-count').textContent=String(state.records.filter(record=>record.synthetic===true).length);
+    if(state.kind==='strategy')$('evidence-filter').append(append(node('option','', '已附净值曲线')));if(state.kind==='strategy')$('evidence-filter').lastElementChild.value='nav';
+    [...new Set(state.records.flatMap(tagged))].sort((a,b)=>a.localeCompare(b,'zh-CN')).forEach(tag=>{const option=node('option','',tag);option.value='tag:'+tag;$('tag-filter').append(option);});
+    $('search').addEventListener('input',event=>{state.query=event.target.value.trim().toLocaleLowerCase();renderList();});for(const [id,key] of [['origin-filter','origin'],['evidence-filter','evidence'],['tag-filter','tag'],['sort','sort']])$(id).addEventListener('change',event=>{state[key]=event.target.value;renderList();});
+    let resizeFrame=0;window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(state.shown.includes(state.selected))renderDetail(state.records[state.selected]);});});
+    renderList();
+  })();
+  </script>
+</body>
+</html>
