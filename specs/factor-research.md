@@ -10,18 +10,47 @@
 
 ## 1. 核心分工与“不许乱动”硬边界
 
+![Factor research from a hypothesis to a factor record](../docs/assets/factor-research.svg)
+
+<details>
+<summary>English diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart TD
-    G0["决策者（思考与决策大脑）：零预设自主提出经济假设/猜想 + 书面锁定 Train/Dev/Test 切分"] --> E0["执行者（公式与执行引擎）：在冻结算子库与 AST 预算内翻译公式/写算子 + GPU 极速快筛"]
-    E0 -->|"Train/Dev 客观摘要（正交残差 + 多头G10 + 逐月稳定性）"| G1{"决策者关键节点裁决"}
-    G1 -->|"证伪/无效：当场放弃，换新猜想"| G0
-    G1 -->|"通过快筛：批准进精验与样本外测试"| E1["执行者：跑全量精验（长期有效 vs 周期/间歇有效判定 + Test 集盲验）"]
-    E1 --> G2{"决策者最终节点拍板：长期入库 / 周期门控入库 / 止损？"}
-    G2 -->|"止损转向"| G0
-    G2 -->|"批准入库"| ADD["执行者：按证据登记、聚类和生成报告（登记器未公开）"]
-    ADD --> CL["执行者：可重建缓存移入回收站 + 生成工程附表"]
-    CL --> OUT["决策者：按模板A输出 ≤1500字 人话版《本轮研究结论.md》"]
+    H["Decision maker · define the claim, direction, horizon and failure rule"]
+    D["Lock sample windows and check point-in-time inputs"]
+    X["Executor · build expressions and test operator causality"]
+    Q{"Within the syntax budget and distinct from existing formulas?"}
+    L["Generate scores and mature labels on Train and Dev"]
+    S["Measure residual rank IC, overlap, decile lift and monthly stability"]
+    V{"Decision maker approves blind validation?"}
+    T["Test once · decay, stability, exposure and counterexamples"]
+    C{"Which use was preregistered?"}
+    A["Ranking · persistent performance or a frozen regime gate"]
+    R["Risk · tail detection and incremental protection"]
+    W["Crowding · stress alerts or state-dependent effects"]
+    M["Regime · state separation and exposure controls"]
+    G{"Meets the relevant criteria?"}
+    P["Register definition, direction, lineage, use and limits"]
+    K["Cluster related records and choose representatives"]
+    N["Record failure outside the usable pool"]
+    O["Return the evidence and close the factor study"]
+    H --> D --> X --> Q
+    D -->|Missing inputs| H
+    Q -->|No| X
+    Q -->|Yes| L --> S --> V
+    V -->|No| N
+    V -->|Yes| T --> C
+    C --> A --> G
+    C --> R --> G
+    C --> W --> G
+    C --> M --> G
+    G -->|Approve| P --> K --> O
+    G -->|Reject| N --> O
+    O -->|New brief only| H
 ```
+
+</details>
 
 | 角色 | 执行器 | 唯一主责 | 严禁越界红线 |
 | --- | --- | --- | --- |

@@ -4,6 +4,8 @@
 
 本系统可以独立启动、筛验、维护因子资产并交付研究结论，无须启动策略研发系统。因子端自行锁定任务与样本，自行完成准入或淘汰；策略端的可选接入不构成因子研究必须经历的下一阶段。
 
+![Factor research workflow and category-specific decisions](assets/factor-research.svg)
+
 ## 从决策单到分数
 
 | 环节 | 公开内容 | 使用边界 |

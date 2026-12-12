@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1397" viewBox="0 0 1100 1397" role="img" aria-labelledby="title desc">
+  <title id="title">From a hypothesis to a factor record</title>
+  <desc id="desc">The decision maker defines the hypothesis, direction and sample windows. The executor checks the data, evaluates formulas and screens only on Train and Dev. Approved hypotheses face a blind Test and category-specific admission. Failed claims are recorded separately.</desc>
+  <defs>
+    <style>text{font-family:Arial,Helvetica,sans-serif} .mono{font-family:Consolas,"Liberation Mono",monospace;letter-spacing:1px}</style>
+    <marker id="tip-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#00705e"/></marker>
+    <marker id="tip-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#2057a4"/></marker>
+    <marker id="tip-ink" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#12263c"/></marker>
+    <marker id="tip-dim" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#53677b"/></marker>
+    <marker id="tip-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#93500e"/></marker>
+    <marker id="tip-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#aa3840"/></marker>
+    <marker id="tip-white" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#ffffff"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="1397" rx="0" fill="#f8fafc" stroke="none" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1100" height="118" rx="0" fill="#12263c" stroke="none" stroke-width="1.5"/>
+  <rect x="0" y="0" width="9" height="118" rx="0" fill="#50c6a9" stroke="none" stroke-width="1.5"/>
+  <text x="32" y="30" font-size="15" fill="#aacee1" font-weight="700" text-anchor="start" class="mono">FACTOR RESEARCH    /    V9    /    PROCESS SPECIFICATION</text>
+  <text x="32" y="68" font-size="32" fill="#ffffff" font-weight="700" text-anchor="start">From a hypothesis to a factor record</text>
+  <text x="32" y="97" font-size="18" fill="#dbe7f1" font-weight="400" text-anchor="start">Test one claim at a time. The factor team can finish its work without running a strategy.</text>
+  <text x="33" y="147" font-size="15" fill="#00705e" font-weight="700" text-anchor="start" class="mono">RESEARCH SEQUENCE</text>
+  <text x="780" y="147" font-size="15" fill="#53677b" font-weight="700" text-anchor="start" class="mono">DECISIONS &amp; EXCEPTIONS</text>
+  <path d="M383 296v24" fill="none" stroke="#00705e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-teal)"/>
+  <rect x="28" y="164" width="706" height="132" rx="11" fill="#ffffff" stroke="#9bcfc0" stroke-width="1.5"/>
+  <rect x="28" y="164" width="7" height="132" rx="3" fill="#00705e" stroke="none" stroke-width="1.5"/>
+  <circle cx="67" cy="196" r="19" fill="#00705e"/>
+  <text x="67" y="202" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">01</text>
+  <text x="99" y="203" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Freeze the hypothesis</text>
+  <text x="714" y="201" font-size="15" fill="#00705e" font-weight="700" text-anchor="end" class="mono">DECISION MAKER</text>
+  <text x="53" y="235" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Choose the mechanism, use case, direction and forecast horizon H.</text>
+  <text x="53" y="259" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Set Train, Dev and Test windows with a gap of at least H sessions.</text>
+  <text x="53" y="283" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Write a falsifiable prediction and a stopping rule in the brief.</text>
+  <path d="M735 230h35" fill="none" stroke="#aa3840" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-red)"/>
+  <rect x="772" y="164" width="300" height="132" rx="11" fill="#fff0ef" stroke="#edbec2" stroke-width="1.5"/>
+  <text x="788" y="196.5" font-size="15" fill="#aa3840" font-weight="700" text-anchor="start" class="mono">MISSING RATIONALE</text>
+  <text x="788" y="226.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Return the brief. Resolve the</text>
+  <text x="788" y="249.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">sign, timing or failure rule</text>
+  <text x="788" y="272.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">before generating formulas.</text>
+  <path d="M383 454v24" fill="none" stroke="#00705e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-teal)"/>
+  <rect x="28" y="322" width="706" height="132" rx="11" fill="#ffffff" stroke="#9bcfc0" stroke-width="1.5"/>
+  <rect x="28" y="322" width="7" height="132" rx="3" fill="#00705e" stroke="none" stroke-width="1.5"/>
+  <circle cx="67" cy="354" r="19" fill="#00705e"/>
+  <text x="67" y="360" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">02</text>
+  <text x="99" y="361" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Check input data and labels</text>
+  <text x="714" y="359" font-size="15" fill="#00705e" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
+  <text x="53" y="393" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Align security IDs, dates, field units and availability timestamps.</text>
+  <text x="53" y="417" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Check eligibility, liquidity and missing values on the declared dates.</text>
+  <text x="53" y="441" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Keep fixed-horizon valuations separate from executable exits.</text>
+  <path d="M735 388h35" fill="none" stroke="#aa3840" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-red)"/>
+  <rect x="772" y="322" width="300" height="132" rx="11" fill="#fff0ef" stroke="#edbec2" stroke-width="1.5"/>
+  <text x="788" y="354.5" font-size="15" fill="#aa3840" font-weight="700" text-anchor="start" class="mono">BAD INPUT OR TIMING</text>
+  <text x="788" y="384.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Stop at the data check.</text>
+  <text x="788" y="407.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Repair the source or align</text>
+  <text x="788" y="430.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">the calendar, then recheck.</text>
+  <path d="M383 612v24" fill="none" stroke="#00705e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-teal)"/>
+  <rect x="28" y="480" width="706" height="132" rx="11" fill="#ffffff" stroke="#9bcfc0" stroke-width="1.5"/>
+  <rect x="28" y="480" width="7" height="132" rx="3" fill="#00705e" stroke="none" stroke-width="1.5"/>
+  <circle cx="67" cy="512" r="19" fill="#00705e"/>
+  <text x="67" y="518" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">03</text>
+  <text x="99" y="519" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Build distinct expressions</text>
+  <text x="714" y="517" font-size="15" fill="#00705e" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
+  <text x="53" y="551" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Use the 36 base operators. Test up to 3 new operators for causality.</text>
+  <text x="53" y="575" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Limit each syntax tree to depth 5, 12 operators and 2 free windows.</text>
+  <text x="53" y="599" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Check overlap with existing formulas before scoring.</text>
+  <path d="M735 546h35" fill="none" stroke="#aa3840" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-red)"/>
+  <rect x="772" y="480" width="300" height="132" rx="11" fill="#fff0ef" stroke="#edbec2" stroke-width="1.5"/>
+  <text x="788" y="512.5" font-size="15" fill="#aa3840" font-weight="700" text-anchor="start" class="mono">OVER BUDGET OR SIMILAR</text>
+  <text x="788" y="542.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Reject a near-duplicate.</text>
+  <text x="788" y="565.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Rework the expression</text>
+  <text x="788" y="588.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">within the frozen budget.</text>
+  <path d="M383 770v24" fill="none" stroke="#00705e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-teal)"/>
+  <rect x="28" y="638" width="706" height="132" rx="11" fill="#ffffff" stroke="#9bcfc0" stroke-width="1.5"/>
+  <rect x="28" y="638" width="7" height="132" rx="3" fill="#00705e" stroke="none" stroke-width="1.5"/>
+  <circle cx="67" cy="670" r="19" fill="#00705e"/>
+  <text x="67" y="676" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">04</text>
+  <text x="99" y="677" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Screen on Train and Dev only</text>
+  <text x="714" y="675" font-size="15" fill="#00705e" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
+  <text x="53" y="709" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Estimate residual rank IC or compare the base pool with pool + signal.</text>
+  <text x="53" y="733" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Inspect correlation, top-decile excess returns and monthly stability.</text>
+  <text x="53" y="757" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Send the evidence to the decision maker before opening Test.</text>
+  <path d="M735 704h35" fill="none" stroke="#93500e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-amber)"/>
+  <rect x="772" y="638" width="300" height="132" rx="11" fill="#fff6e6" stroke="#e3c092" stroke-width="1.5"/>
+  <text x="788" y="670.5" font-size="15" fill="#93500e" font-weight="700" text-anchor="start" class="mono">DECISION POINT</text>
+  <text x="788" y="700.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Drop weak candidates or</text>
+  <text x="788" y="723.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">revise them on Dev. Only</text>
+  <text x="788" y="746.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">approved ones reach Test.</text>
+  <path d="M383 928v24" fill="none" stroke="#00705e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-teal)"/>
+  <rect x="28" y="796" width="706" height="132" rx="11" fill="#ffffff" stroke="#9bcfc0" stroke-width="1.5"/>
+  <rect x="28" y="796" width="7" height="132" rx="3" fill="#00705e" stroke="none" stroke-width="1.5"/>
+  <circle cx="67" cy="828" r="19" fill="#00705e"/>
+  <text x="67" y="834" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">05</text>
+  <text x="99" y="835" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Run blind validation</text>
+  <text x="714" y="833" font-size="15" fill="#00705e" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
+  <text x="53" y="867" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Check 1, 3, 5, 10 and 20-session horizons, deciles and style exposure.</text>
+  <text x="53" y="891" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Compare full years and recent months. Challenge the proposed cause.</text>
+  <text x="53" y="915" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Keep the original direction and any predeclared regime gate fixed.</text>
+  <path d="M735 862h35" fill="none" stroke="#aa3840" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-red)"/>
+  <rect x="772" y="796" width="300" height="132" rx="11" fill="#fff0ef" stroke="#edbec2" stroke-width="1.5"/>
+  <text x="788" y="828.5" font-size="15" fill="#aa3840" font-weight="700" text-anchor="start" class="mono">NO STABLE GAIN</text>
+  <text x="788" y="858.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Log a failed Test. End the</text>
+  <text x="788" y="881.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">direction after two validation</text>
+  <text x="788" y="904.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">rounds without stable lift.</text>
+  <path d="M383 1110v24" fill="none" stroke="#00705e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-teal)"/>
+  <rect x="28" y="954" width="706" height="156" rx="11" fill="#ffffff" stroke="#9bcfc0" stroke-width="1.5"/>
+  <rect x="28" y="954" width="7" height="156" rx="3" fill="#00705e" stroke="none" stroke-width="1.5"/>
+  <circle cx="67" cy="986" r="19" fill="#00705e"/>
+  <text x="67" y="992" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">06</text>
+  <text x="99" y="993" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Apply the test for the intended use</text>
+  <text x="714" y="991" font-size="15" fill="#00705e" font-weight="700" text-anchor="end" class="mono">DECISION MAKER</text>
+  <rect x="50" y="1010" width="159.5" height="85" rx="6" fill="#edf8f4" stroke="none" stroke-width="1.5"/>
+  <text x="62" y="1036" font-size="18" fill="#00705e" font-weight="700" text-anchor="start">Ranking</text>
+  <text x="62" y="1061" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Stable or</text>
+  <text x="62" y="1084" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">regime-based</text>
+  <rect x="215" y="1010" width="159.5" height="85" rx="6" fill="#edf8f4" stroke="none" stroke-width="1.5"/>
+  <text x="227" y="1036" font-size="18" fill="#00705e" font-weight="700" text-anchor="start">Tail risk</text>
+  <text x="227" y="1061" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Loss detection</text>
+  <text x="227" y="1084" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">and protection</text>
+  <rect x="380" y="1010" width="159.5" height="85" rx="6" fill="#edf8f4" stroke="none" stroke-width="1.5"/>
+  <text x="392" y="1036" font-size="18" fill="#00705e" font-weight="700" text-anchor="start">Crowding</text>
+  <text x="392" y="1061" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Stress alerts</text>
+  <text x="392" y="1084" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">or modulation</text>
+  <rect x="545" y="1010" width="159.5" height="85" rx="6" fill="#edf8f4" stroke="none" stroke-width="1.5"/>
+  <text x="557" y="1036" font-size="18" fill="#00705e" font-weight="700" text-anchor="start">Regime</text>
+  <text x="557" y="1061" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">State separation</text>
+  <text x="557" y="1084" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">and utility</text>
+  <path d="M735 1032h35" fill="none" stroke="#00705e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-teal)"/>
+  <rect x="772" y="954" width="300" height="156" rx="11" fill="#edf8f4" stroke="#9bcfc0" stroke-width="1.5"/>
+  <text x="788" y="998.5" font-size="15" fill="#00705e" font-weight="700" text-anchor="start" class="mono">ADMIT OR ARCHIVE</text>
+  <text x="788" y="1028.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Record each decision.</text>
+  <text x="788" y="1051.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Keep rejected definitions</text>
+  <text x="788" y="1074.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">outside the usable pool.</text>
+  <rect x="28" y="1136" width="706" height="132" rx="11" fill="#ffffff" stroke="#9bcfc0" stroke-width="1.5"/>
+  <rect x="28" y="1136" width="7" height="132" rx="3" fill="#00705e" stroke="none" stroke-width="1.5"/>
+  <circle cx="67" cy="1168" r="19" fill="#00705e"/>
+  <text x="67" y="1174" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">07</text>
+  <text x="99" y="1175" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Register the result</text>
+  <text x="714" y="1173" font-size="15" fill="#00705e" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
+  <text x="53" y="1207" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Store formula, lineage, evidence, status and any off-state behavior.</text>
+  <text x="53" y="1231" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Cluster related records and select representatives by use case.</text>
+  <text x="53" y="1255" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Return a run receipt and a reference to the factor report.</text>
+  <path d="M735 1202h35" fill="none" stroke="#93500e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-amber)"/>
+  <rect x="772" y="1136" width="300" height="132" rx="11" fill="#fff6e6" stroke="#e3c092" stroke-width="1.5"/>
+  <text x="788" y="1168.5" font-size="15" fill="#93500e" font-weight="700" text-anchor="start" class="mono">OPTIONAL EXPORT</text>
+  <text x="788" y="1198.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Only on request, export a</text>
+  <text x="788" y="1221.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">frozen definition or scores</text>
+  <text x="788" y="1244.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">with a versioned manifest.</text>
+  <rect x="28" y="1294" width="1044" height="83" rx="11" fill="#12263c" stroke="none" stroke-width="1.5"/>
+  <text x="50" y="1324" font-size="15" fill="#adcfeb" font-weight="700" text-anchor="start" class="mono">FACTOR TEAM    /    FINAL DECISION</text>
+  <text x="50" y="1354" font-size="19" fill="#ffffff" font-weight="600" text-anchor="start">Close the study, change direction or issue a new brief. A strategy run is never required.</text>
+</svg>

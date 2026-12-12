@@ -1,18 +1,19 @@
 # Quant Research Agent
 
-This repository presents **two independent A-share research systems**: automated factor mining and daily strategy development, with reusable engineering components for each.
+Two independent systems for A-share research. **Factor research** tests whether a signal carries information. **Daily strategy research** tests whether a trading rule survives execution costs and out-of-sample checks.
 
-| Independent entry | Research loop |
-| --- | --- |
-| [Factor research](docs/03-factor-research.md) | Factor hypothesis → data checks → formulas → screening and validation → factor assets → conclusions |
-| [Strategy research](docs/05-strategy-layers.md) | Strategy hypothesis and self-supplied signals/rules → data preflight → four-layer design → backtest audit → strategy assets → conclusions |
+![Independent factor and strategy research systems](docs/assets/pipeline.svg)
 
-Each system has its own decision maker, executor, tasks, data splits, receipts, and acceptance process. An optional independent reviewer is a documented integration design for each system, not an implemented orchestration service.
+| Start here | Follow the process | Read the specification |
+| --- | --- | --- |
+| [Factor research](docs/03-factor-research.md) | [From a hypothesis to a factor record](docs/assets/factor-research.svg) | [Factor research v9](specs/factor-research.md) |
+| [Strategy development](docs/05-strategy-layers.md) | [From a trading hypothesis to a decision](docs/assets/strategy-research.svg) | [Daily strategy engine v9.2](specs/strategy-research.md) |
+| [Strategy admission](docs/06-audit-and-archive.md) | [Integrity, evidence, flags and forward review](docs/assets/strategy-admission.svg) | [Evidence and deployment criteria](specs/strategy-research.md) |
 
-**One repository does not make them one serial pipeline.** Strategy research can start independently. The systems may optionally exchange factor assets or prediction artifacts and return attribution feedback or requests through the [handoff protocol](specs/research-handoff.md). Neither system's acceptance substitutes for the other's.
+Each system owns its decisions, data, validation windows and archive. A strategy can start with its own signals or rules. A factor study can finish without a strategy run. The [optional handoff](specs/research-handoff.md) carries frozen artifacts or feedback. The recipient independently checks timing, versions and prior sample use.
 
-**Bring your own data.** No author database, credentials, market data, performance results, predictions, positions, or fitted model bundles are included. The two examples cover a factor definition and quarterly Ridge fitting; they do not reproduce complete research tasks.
+The strategy specification adds a preregistered research card, separate roles for candidate and diagnostic trials, and a three-way comparison. Admission considers seven integrity checks, an out-of-sample evidence grade and three potential blockers. Deployment labels describe capacity and operating limits. The factor specification remains at v9.
 
-[Chinese overview and diagram](README.md) · [Components](engine/README.md) · [Data contract](docs/07-bring-your-own-data.md) · [Environment and tests](docs/08-environment.md) · [Limitations](docs/09-known-limitations.md)
+**Bring your own data.** The diagrams describe the research process. The repository provides [reusable components](engine/README.md) and two [worked stages](examples/README.md). Full orchestration, an independent reviewer service, the author's databases, private research results and fitted models are outside the public package. The strategy appendix reports the author's simulations. They have not been independently reproduced. Review [known issues](docs/09-known-limitations.md) before relying on the execution or audit outputs.
 
-Some components require CUDA; recycling requires Windows and pywin32. See [provenance](PROVENANCE.md) for method attribution and [changelog](CHANGELOG.md) for release history.
+[中文主页](README.md) · [Data contract](docs/07-bring-your-own-data.md) · [Environment and tests](docs/08-environment.md) · [Limitations](docs/09-known-limitations.md) · [Provenance](PROVENANCE.md) · [Changelog](CHANGELOG.md)

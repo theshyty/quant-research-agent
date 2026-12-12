@@ -1,72 +1,88 @@
 # Quant Research Agent
 
-本仓库并列展示两套独立的 A 股量化研究系统：**自动因子挖掘系统**与**日线策略研发系统**，以及它们各自使用的工程组件。
+这里展示两套独立的 A 股研究系统。**自动因子挖掘**检验信号是否有效，**日线策略研发**从自备信号或交易规则出发，检验扣除交易成本后策略能否成立。
 
-![两套独立系统：因子与策略分别启动、各自闭环，仅按需交换资产、预测和归因反馈](docs/assets/pipeline.svg)
+[English](README.en.md) · [因子研究 v9](specs/factor-research.md) · **[日线策略引擎 v9.2](specs/strategy-research.md)** · [自备数据](docs/07-bring-your-own-data.md)
+
+![Two independent research systems with optional exchange of frozen signals and attribution](docs/assets/pipeline.svg)
+
+**查看英文模块图**　[因子挖掘与入库](docs/assets/factor-research.svg)　·　[策略研发与归因](docs/assets/strategy-research.svg)　·　[证据分级与准入](docs/assets/strategy-admission.svg)
 
 <details>
-<summary>查看两套系统的 Mermaid 流程图源码</summary>
+<summary>English diagram source (Mermaid)</summary>
 
 ```mermaid
-flowchart LR
-  subgraph FS[因子研究系统：独立任务与验收]
-    F0[因子决策者：假设与冻结决策单]
-    F1[因子执行者：数据检查]
-    F2[公式与候选计算]
-    F3[快筛、精验与本系统放行]
-    F4[因子资产]
-    F5[因子回执、结论与阶段判断]
-    FR[可选因子审核者：待接入]
-    F0 --> F1 --> F2 --> F3 --> F4 --> F5
-    F1 -- 数据不合格 --> F0
-    F3 -- 证据不足 --> F0
-    F5 -- 继续、改向或停止 --> F0
-    F5 -. 独立抽检 .-> FR
-    FR -. 签发或驳回 .-> F0
+flowchart TB
+  subgraph FR["Factor research · v9"]
+    direction TB
+    F0["Decision maker · hypothesis, direction, horizon and splits"]
+    F1["Executor · point-in-time inputs, labels and syntax budget"]
+    F2["Train + Dev · residual rank IC, overlap and long-only lift"]
+    F3{"Approve blind validation?"}
+    F4["Test · decay, stability, regimes and counterexamples"]
+    F5{"Meets the criteria for its use?"}
+    F6["Factor record · definition, cluster, lineage and limits"]
+    F7["Factor report and execution receipt"]
+    F8["Optional independent review · proposed"]
+    F0 --> F1 --> F2 --> F3
+    F1 -->|Invalid inputs| F0
+    F3 -->|Revise or stop| F0
+    F3 -->|Yes| F4 --> F5
+    F5 -->|Yes| F6 --> F7
+    F5 -->|No - record failure| F7
+    F7 -->|New study| F0
+    F7 -.-> F8
   end
-  subgraph SS[策略研发系统：独立任务与验收]
-    S0[策略决策者：策略假设与自备信号或规则]
-    S1[策略执行者：数据预检]
-    S2[选池、入场、离场与风控]
-    S3[回测审计与本系统放行]
-    S4[策略资产]
-    S5[策略回执、结论与阶段判断]
-    SR[可选策略审核者：待接入]
-    S0 --> S1 --> S2 --> S3 --> S4 --> S5
-    S1 -- 数据不合格 --> S0
-    S3 -- 审计或证据不合格 --> S0
-    S5 -- 继续、改向或停止 --> S0
-    S5 -. 独立抽检 .-> SR
-    SR -. 签发或驳回 .-> S0
+  subgraph SR["Daily strategy research · v9.2"]
+    direction TB
+    S0["Own rules or signals · data preflight"]
+    S1["Decision maker · research card, trial roles and Test budget"]
+    S2["Executor · universe, entry, exit and independent risk controls"]
+    S3{"Baseline account passes?"}
+    S4["Dev exploration · freeze alternatives and matched controls"]
+    S5["Out-of-sample comparison · adopt, reject or retain the baseline"]
+    S6["Audit · attribution, integrity checks, evidence grade and flags"]
+    S7["Strategy decision · close, watch or activate"]
+    S8["Optional independent review · proposed"]
+    S9["Forward shadow review · monthly evidence"]
+    S0 --> S1 --> S2 --> S3
+    S3 -->|Repair data or execution| S0
+    S3 -->|Yes| S4 --> S5 --> S6 --> S7
+    S4 -->|Stop rule reached| S7
+    S7 -->|New study| S1
+    S7 -->|Watch or active| S9 --> S6
+    S7 -.-> S8
   end
-  F4 -. 可选：因子资产或预测工件 .-> S1
-  S5 -. 可选：归因反馈或请求 .-> F0
-  style FS fill:#eef7f3,stroke:#3f9377
-  style SS fill:#eef3ff,stroke:#6283ba
-  style FR fill:#fff7ed,stroke:#bd752c,stroke-dasharray:5 5
-  style SR fill:#fff7ed,stroke:#bd752c,stroke-dasharray:5 5
+  F6 -.->|Optional frozen signals and manifest| S2
+  S7 -.->|Optional attribution or request| F0
+  style FR fill:#edf8f4,stroke:#00705e,color:#12263c
+  style SR fill:#eef5ff,stroke:#2057a4,color:#12263c
 ```
 
 </details>
 
-**两套系统分别启动、分别决策、分别验收。** 同一仓库展示不意味着合并为一条流水线。策略端可从自己的策略假设、自备信号或规则出发，不需要等待因子端完成；只有主动选择接入时，才按 [跨线协议](specs/research-handoff.md) 交换工件或提出反馈。
-
-下列职责在每套系统中分别存在；任务单、样本切分、执行回执和验收记录均各自管理。
+两套系统各自管理任务、切分、验收和归档。需要协作时，因子端可按[交接协议](specs/research-handoff.md)提供冻结的定义或预测，策略端可以反馈归因或提出研究请求。接收方核对可知时点和已见样本后，自行决定是否采用。
 
 | 角色 | 因子系统 | 策略系统 | 当前状态 |
 | --- | --- | --- | --- |
-| 本系统决策者 | 提出因子假设，决定筛验、入库与研究去向 | 提出策略假设，决定规则、对照、定案与研究去向 | 两套现行工作流各有依据 |
-| 本系统执行者 | 公式、因子统计、工程检查与因子档案 | 策略实现、账户审计、客观底表与策略档案 | 有对应工程组件 |
-| 本系统可选审核者 | 独立抽检因子证据 | 独立抽检策略证据 | 待接入角色设计，尚无独立调度实现 |
+| 决策者 | 提出因子假设，决定筛验、入库与研究去向 | 提出策略假设，决定规则、对照、定案与研究去向 | 两套现行工作流各有依据 |
+| 执行者 | 公式、因子统计、工程检查与因子档案 | 策略实现、账户审计、客观底表与策略档案 | 有对应工程组件 |
+| 可选审核者 | 独立抽检因子证据 | 独立抽检策略证据 | 待接入角色设计，尚无独立调度实现 |
 
-角色之间使用决策单、执行回执和签发单交接。同一模板格式可以复用，但不构成统一负责人、统一任务单或跨系统验收总线。分工理由见 [角色说明](docs/02-roles-and-models.md)。
+角色之间用决策单和执行回执交接。启用独立审核者时，另附签发单。分工理由见 [角色说明](docs/02-roles-and-models.md)。
 
-**本仓库不包含作者的数据、数据库连接、研究结论、绩效数字、预测、持仓交易记录或训练参数包。使用者须准备自己的数据。** 两组案例只展示关键工序；仓库没有完整的批次调度器，也不承诺一键复现任一系统的完整研究任务。
+**使用者自备数据。** 仓库不含作者的数据库连接、行情、研究实测、预测、交易记录或训练参数包。图示描述研究规范，公开源码覆盖可复用组件和两组关键工序示例。[实现范围与限制](docs/09-known-limitations.md)逐项列出使用条件。
+
+## 策略规范 v9.2 有什么变化
+
+一次模型对照和一次策略准入回答不同的问题。前者按预登记指标判断改动是否值得保留，结果不确定时沿用简单基线。后者先核对数据和成交，再根据合并样本外证据划分 E0–E3，检查三类红旗，单列容量和小账户等使用条件。详见[四层设计与对照](docs/05-strategy-layers.md)和[策略准入](docs/06-audit-and-archive.md)。
+
+## 从哪里开始
 
 | 独立入口 | 内容 |
 | --- | --- |
 | **[进入因子研究系统](docs/03-factor-research.md)** | 因子假设、公式、筛验与资产管理；[因子规范](specs/factor-research.md) |
-| **[进入策略研发系统](docs/05-strategy-layers.md)** | 策略假设、四层设计、回测审计与策略资产；[策略规范](specs/strategy-research.md) |
+| **[进入策略研发系统](docs/05-strategy-layers.md)** | 研究登记卡、四层设计、对照与分级准入，见[策略规范 v9.2](specs/strategy-research.md) |
 | [两系统总览](docs/01-pipeline-overview.md) | 各自闭环、责任边界与可选接口 |
 | [可选跨线对接](specs/research-handoff.md) | 因子资产/预测交付、策略归因反馈与请求 |
 | [核心代码](engine/README.md) | 两套系统按需使用的计算、账户、审计和归档组件 |
