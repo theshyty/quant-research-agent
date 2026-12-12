@@ -1,0 +1,5 @@
+# CPU tools: factor evaluation, strategy diagnostics and optional signal exchange.
+numpy
+pandas
+scipy
+pyarrow

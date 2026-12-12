@@ -1,8 +1,30 @@
 # Quant Research Agent
 
-这里展示两套独立的 A 股研究系统。**自动因子挖掘**检验信号是否有效，**日线策略研发**从自备信号或交易规则出发，检验扣除交易成本后策略能否成立。
+这里有两套可以独立使用的 A 股量化研究工具。**因子端**检验分数是否有预测能力，**策略端**比较不同交易方案的费后表现。两端都可以从自己的文件开始。需要交换预测时，再使用交接工具。
 
-[English](README.en.md) · [因子研究 v9](specs/factor-research.md) · **[日线策略引擎 v9.2](specs/strategy-research.md)** · [自备数据](docs/07-bring-your-own-data.md)
+[中文操作指南](docs/README.md) · [English](README.en.md) · [因子研究规范 v9](specs/factor-research.md) · [策略研发规范 v9.2](specs/strategy-research.md)
+
+## 先跑一个例子
+
+在仓库根目录打开终端，使用 Python 3.11 或更高版本。第一行安装基本依赖，后面三行**任选一行**。示例只使用合成数据，普通 CPU 即可，无需数据库、显卡或模型密钥。
+
+```sh
+python -m pip install -r requirements.txt
+python -m engine.factor_eval demo --out runs/factor-demo
+python -m engine.strategy_eval demo --out runs/strategy-demo
+python -m engine.handoff demo --out runs/handoff-demo
+```
+
+| 想做什么 | 换成自己的文件 | 最先看什么 |
+| --- | --- | --- |
+| [评估因子](docs/README.md#factor) | 替换 `input.csv` 中的分数、标签和资格 | `daily_ic.csv` 中每日的 IC 和共同样本数 |
+| [诊断策略](docs/README.md#strategy) | 提供 `trials.csv`、`roles.json`，指定待审候选 | `report.json` 中有多少候选、实际用了哪些日期 |
+| [交换冻结信号](specs/research-handoff.md#exchange) | 提供 `predictions.csv` 和 `input_manifest.json` | 接收方核对文件指纹、信号时钟和已见样本 |
+| [使用自己的 Agent](docs/README.md#agent) | 选用对应系统的角色说明，复制空白决策单 | 每次执行的回执、偏差和待决事项 |
+
+示例会把输入样本和结果一起放到指定目录。每次运行请换一个新目录，避免覆盖旧结果。真实数据、连接凭证、模型权重与实测档案均留在使用者一侧。[研究流程和代码覆盖范围](docs/09-known-limitations.md)分别列明。
+
+## 两套系统怎样工作
 
 ![Two independent research systems with optional exchange of frozen signals and attribution](docs/assets/pipeline.svg)
 
@@ -71,42 +93,14 @@ flowchart TB
 
 角色之间用决策单和执行回执交接。启用独立审核者时，另附签发单。分工理由见 [角色说明](docs/02-roles-and-models.md)。
 
-**使用者自备数据。** 仓库不含作者的数据库连接、行情、研究实测、预测、交易记录或训练参数包。图示描述研究规范，公开源码覆盖可复用组件和两组关键工序示例。[实现范围与限制](docs/09-known-limitations.md)逐项列出使用条件。
-
 ## 策略规范 v9.2 有什么变化
 
 一次模型对照和一次策略准入回答不同的问题。前者按预登记指标判断改动是否值得保留，结果不确定时沿用简单基线。后者先核对数据和成交，再根据合并样本外证据划分 E0–E3，检查三类红旗，单列容量和小账户等使用条件。详见[四层设计与对照](docs/05-strategy-layers.md)和[策略准入](docs/06-audit-and-archive.md)。
 
-## 从哪里开始
+## 深入了解
 
-| 独立入口 | 内容 |
-| --- | --- |
-| **[进入因子研究系统](docs/03-factor-research.md)** | 因子假设、公式、筛验与资产管理；[因子规范](specs/factor-research.md) |
-| **[进入策略研发系统](docs/05-strategy-layers.md)** | 研究登记卡、四层设计、对照与分级准入，见[策略规范 v9.2](specs/strategy-research.md) |
-| [两系统总览](docs/01-pipeline-overview.md) | 各自闭环、责任边界与可选接口 |
-| [可选跨线对接](specs/research-handoff.md) | 因子资产/预测交付、策略归因反馈与请求 |
-| [核心代码](engine/README.md) | 两套系统按需使用的计算、账户、审计和归档组件 |
-| [角色与交接](agents/README.md) | 各系统内的职责契约、技能与空白模板 |
-| [自备数据](docs/07-bring-your-own-data.md) | 数据格式、字段约定、接口清单 |
-| [两组案例](examples/README.md) | 因子定义与季度训练分别展示对应工序 |
-| [环境与验证](docs/08-environment.md) | 依赖、GPU 与平台条件、测试入口 |
-| [已知限制](docs/09-known-limitations.md) | 未通用化或未验证的部分 |
+[工程组件](engine/README.md) · [两组实现案例](examples/README.md) · [角色与交接模板](agents/README.md) · [完整文档目录](docs/README.md) · [方法来源](PROVENANCE.md) · [版本记录](CHANGELOG.md)
 
-## 工程上的重点
+[因子研究](docs/03-factor-research.md)包括假设、公式和样本外检查。[因子资产](docs/04-factor-assets.md)说明如何管理用途、相关性与生命周期。策略系统使用自己的输入和证据，交接只传递双方约定的工件。
 
-- **各自的研究决策可追踪。** 每套系统独立冻结方向、切分、预算和停止条件，分别记录偏差及阶段去向。
-- **因子有用途和生命周期。** 因子系统提供相关性、分桶、聚类与取池组件，区分选股、风险和拥挤度用途；完整私有库登记入口不公开。
-- **策略分四层审视。** 策略系统独立解释选池、入场、离场和风控，区分交易物理约束与策略软约束，并进行公平对照。
-- **用账本约束策略叙事。** 撮合保留费用、持仓和未报价估值口径，审计核对现金流、ST 买入、退市与个股盈亏。
-- **可选对接有明确边界。** 接收工件时核对数据版本、方向、可知时点、已见范围与适用用途；接收方保留自己的任务、切分和验收责任。
-
-这些是本项目的系统组织与工程实现重点；PBO、CSCV、DSR、Ridge 等统计方法有各自的既有来源，见 [方法来源](PROVENANCE.md)。
-
-## 阅读与使用
-
-1. 根据目标选择因子或策略入口，并在该系统自己的决策单中锁定范围、样本与验收口径。
-2. 按 [环境说明](docs/08-environment.md) 和 [数据契约](docs/07-bring-your-own-data.md) 准备本系统所需输入及依赖。
-3. 阅读对应 [案例](examples/README.md)，确认固定参数与覆盖范围，再组装需要的组件。已有 [测试](tests/README.md) 使用合成输入，不需要作者数据库。
-4. 只有需要另一系统的资产或帮助时，再通过跨线协议交接；任一端的通过结论不能代替另一端自己的验收。
-
-[English](README.en.md) · [文档目录](docs/README.md) · [版本记录](CHANGELOG.md)
+选择现有案例时，先核对[因子定义](examples/factor_batch/README.md)中的方向和数据字段，或[滚动训练](examples/strategy_batch/README.md)中的固定日期和训练条件。希望换掉数据又保留计算时，请先用上方的操作示例。

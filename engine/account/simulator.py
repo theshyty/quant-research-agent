@@ -72,26 +72,23 @@ def _impact_bps(notional: float, window_vol_cny: float, slippage_mult: float) ->
     return slip + impact
 
 
-def _limit_hit_panel(panel: dict[str, pd.DataFrame], side: str) -> pd.DataFrame:
-    """兼容布尔涨跌停掩码与数值涨跌停价矩阵（同时支持 RV-20261203 与 2016–2022 历史库）。"""
+def _limit_hit_panel(panel: dict[str, pd.DataFrame], side: str, execution_px: pd.DataFrame) -> pd.DataFrame:
+    """数值限价按实际撮合价核验。只有布尔掩码时，调用者须提供对应时钟的状态。"""
     hit_key = f"{side}_hit"
-    if hit_key in panel:
+    if side not in panel:
         return panel[hit_key].fillna(False).astype(bool)
     raw = panel[side]
-    if all(pd.api.types.is_bool_dtype(dt) or dt == object for dt in raw.dtypes):
-        vals = raw.dropna(how="all")
-        if vals.empty or pd.api.types.is_bool_dtype(raw.dtypes.iloc[0]):
-            return raw.fillna(False).astype(bool)
+    if all(pd.api.types.is_bool_dtype(dt) for dt in raw.dtypes):
+        return panel.get(hit_key, raw).fillna(False).astype(bool)
     num = raw.astype(float)
     # 若矩阵只含 0/1（旧布尔编码转浮点），直接按布尔处理；否则按真实涨跌停价格比对
     finite_vals = num.to_numpy()
     finite_vals = finite_vals[np.isfinite(finite_vals)]
     if finite_vals.size > 0 and np.all((finite_vals == 0.0) | (finite_vals == 1.0)):
-        return num.fillna(0.0).astype(bool)
-    close_px = panel["close"].astype(float)
+        return panel.get(hit_key, num).fillna(0.0).astype(bool)
     if side == "limit_up":
-        return (num.gt(0.0) & (close_px >= num - 0.005)).fillna(False)
-    return (num.gt(0.0) & (close_px <= num + 0.005)).fillna(False)
+        return (num.gt(0.0) & (execution_px >= num - 0.005)).fillna(False)
+    return (num.gt(0.0) & (execution_px <= num + 0.005)).fillna(False)
 
 
 def _exec_price_panel(panel: dict[str, pd.DataFrame], clock: str) -> pd.DataFrame:
@@ -123,6 +120,8 @@ def run_daily_backtest(
     返回目标权重 dict[sid -> target_weight]（仅针对非 ST 可买股；持仓转 ST 由引擎硬接管最高优先级清仓）。
     first_trade_date 可保留盘前历史供滚动计算，不从该日期前继承持仓。
     buy_notional_limit 仅在撮合阶段调用，以卖出后实际余仓（含不可卖旧仓）约束买单金额。
+    benchmark 须有首个执行日前一交易日的点位。成交日资格须在对应时钟可知。
+    返回简化订单，独立账本重建还需实际分项费用、优先级和完整行情状态。
     """
     dates = list(panel["close"].index)
     first_idx = 1 if first_trade_date is None else dates.index(first_trade_date)
@@ -133,12 +132,13 @@ def run_daily_backtest(
     )
     is_st = panel["is_st"].fillna(True).astype(bool)
     traded = panel["traded"].fillna(False).astype(bool)
-    open_px = _exec_price_panel(panel, config.execution_clock)
-    high_px = panel["high"].astype(float)
-    low_px = panel["low"].astype(float)
+    eligible = panel["eligible"].fillna(False).astype(bool)
+    execution_prices = _exec_price_panel(panel, config.execution_clock)
     close_px = panel["close"].astype(float)
-    limit_up = _limit_hit_panel(panel, "limit_up")
-    limit_down = _limit_hit_panel(panel, "limit_down")
+    # 卖出缺价时沿用保守收盘回退。开盘已封板时不能用当日高低价追认开盘成交。
+    sell_px = execution_prices.where(np.isfinite(execution_prices) & execution_prices.gt(0), close_px)
+    limit_up = _limit_hit_panel(panel, "limit_up", execution_prices)
+    limit_down = _limit_hit_panel(panel, "limit_down", sell_px)
     adv20 = panel["total_turnover"].astype(float).rolling(20, min_periods=10).mean()
 
     cash = float(config.initial_cash)
@@ -152,6 +152,28 @@ def run_daily_backtest(
     order_rows = []
     total_fees = 0.0
     total_turnover = 0.0
+
+    def fill_clock(day, sid):
+        """缺少 VWAP 时保留原本的开盘价代理，避免把代理价标成实测 VWAP。"""
+        if config.execution_clock == "vwap" and ("avg_price" not in panel or pd.isna(panel["avg_price"].at[day, sid])):
+            return "open_proxy"
+        return config.execution_clock
+
+    def post_sale(order):
+        """按实际成交顺序更新可用现金、持仓与订单。"""
+        nonlocal cash, total_fees, total_turnover
+        sid = order["sid"]
+        cash += order["notional"] - order["fee"]
+        total_fees += order["fee"]
+        total_turnover += order["notional"]
+        positions[sid] -= order["qty"]
+        sellable[sid] -= order["qty"]
+        if positions[sid] == 0:
+            positions.pop(sid)
+            sellable.pop(sid)
+            entry_dates.pop(sid)
+            pending_st_exits.discard(sid)
+        order_rows.append(order)
 
     for idx in range(first_idx - 1, len(dates) - 1):
         sig_d = dates[idx]
@@ -209,14 +231,15 @@ def run_daily_backtest(
             s for s in list(positions)
             if bool(is_st.at[sig_d, s]) or bool(is_st.at[trd_d, s])
         }
-        if config.enforce_trade_day_buy_mask:
-            pending_st_exits.update(forced_st_exits)
-            forced_st_exits = pending_st_exits.copy()
+        # 未成交的 P0 在所有账户中持续挂起，直至清仓。
+        pending_st_exits.update(forced_st_exits)
+        forced_st_exits = pending_st_exits.copy()
         for s in forced_st_exits:
             clean_targets.pop(s, None)
 
         # === 执行卖出（先 ST 强制清仓，再常规减仓/清仓） ===
         sell_list = sorted(forced_st_exits) + [s for s in sorted(positions) if s not in forced_st_exits]
+        close_sales = []
         for sid in sell_list:
             cur_sh = positions.get(sid, 0)
             avail_sh = sellable.get(sid, 0)
@@ -224,21 +247,18 @@ def run_daily_backtest(
                 continue
             if not bool(traded.at[trd_d, sid]):
                 continue
-            opx = float(open_px.at[trd_d, sid])
-            cpx = float(close_px.at[trd_d, sid])
-            hpx = float(high_px.at[trd_d, sid])
-            lpx = float(low_px.at[trd_d, sid])
-            is_ld = bool(limit_down.at[trd_d, sid])
-
-            # 缺开盘价但当日正常交易时，保守回退至收盘价退出，防止锁死成僵尸股
-            exec_px = opx if (np.isfinite(opx) and opx > 0) else cpx
+            exec_px = float(sell_px.at[trd_d, sid])
             if not (np.isfinite(exec_px) and exec_px > 0):
                 continue
-
-            # 若一字跌停封死（high == low 且跌停），无法卖出；若盘中开板（high > low），允许 ST/常规退出
-            sealed_down = is_ld and np.isfinite(hpx) and np.isfinite(lpx) and (hpx <= lpx * 1.0001)
-            if sealed_down:
-                continue
+            clock_px = execution_prices.at[trd_d, sid]
+            at_close = not (np.isfinite(clock_px) and clock_px > 0)
+            if limit_down.at[trd_d, sid]:
+                # P0 开盘封板时，仅在收盘已有更高报价的情形回退，不推断盘中开板时刻。
+                close = close_px.at[trd_d, sid]
+                if (sid not in forced_st_exits or config.execution_clock != "open" or at_close
+                        or not np.isfinite(close) or close <= exec_px + 0.005):
+                    continue
+                exec_px, at_close = float(close), True
 
             tgt_w = clean_targets.get(sid, 0.0)
             tgt_sh = 0 if sid in forced_st_exits or tgt_w <= 0 else int(floor((equity_est * tgt_w) / exec_px))
@@ -248,8 +268,8 @@ def run_daily_backtest(
 
             win_vol = float(adv20.at[sig_d, sid]) * 0.10 if np.isfinite(adv20.at[sig_d, sid]) else 1e7
             max_sh = int(floor((win_vol * config.max_adv_participation) / exec_px))
-            if sid not in forced_st_exits and max_sh > 0:
-                sell_sh = min(sell_sh, max_sh)
+            if sid not in forced_st_exits:
+                sell_sh = min(sell_sh, max(0, max_sh))
             if sell_sh <= 0:
                 continue
 
@@ -263,21 +283,16 @@ def run_daily_backtest(
             imp = notional * _impact_bps(notional, win_vol, config.slippage_mult) / 10_000.0
             fee = comm + duty + xfer + imp
 
-            cash += notional - fee
-            total_fees += fee
-            total_turnover += notional
-            positions[sid] -= sell_sh
-            sellable[sid] -= sell_sh
-            if positions[sid] <= 0:
-                positions.pop(sid, None)
-                sellable.pop(sid, None)
-                entry_dates.pop(sid, None)
-                pending_st_exits.discard(sid)
-            order_rows.append({
+            sale = {
                 "signal_date": sig_d, "trade_date": trd_d, "sid": sid, "side": "SELL",
                 "qty": sell_sh, "price": exec_px, "notional": notional, "fee": fee, "commission": comm,
                 "reason": "ST_FORCE_EXIT" if sid in forced_st_exits else "REBALANCE",
-            })
+                "execution_clock": "close" if at_close else fill_clock(trd_d, sid),
+            }
+            if at_close:
+                close_sales.append(sale)
+            else:
+                post_sale(sale)
 
         # === 执行买入（仅允许非 ST 可买池，严禁使用未到账违规超买） ===
         buy_budget = max(0.0, cash - equity_est * config.cash_reserve_ratio)
@@ -288,15 +303,13 @@ def run_daily_backtest(
                 continue
             if bool(is_st.at[trd_d, sid]):
                 continue
-            if config.enforce_trade_day_buy_mask and (sid not in buyable_today or not buy_universe.at[trd_d, sid]):
+            # 软门槛只看 T。执行时核对硬资格，不能用 T+1 收盘价或全日成交额过滤开盘买单。
+            if sid not in buyable_today or not eligible.at[trd_d, sid]:
                 continue
-            opx = float(open_px.at[trd_d, sid])
-            hpx = float(high_px.at[trd_d, sid])
-            lpx = float(low_px.at[trd_d, sid])
+            opx = float(execution_prices.at[trd_d, sid])
             if not (np.isfinite(opx) and opx > 0):
                 continue
-            sealed_up = bool(limit_up.at[trd_d, sid]) and np.isfinite(hpx) and np.isfinite(lpx) and (hpx <= lpx * 1.0001)
-            if sealed_up:
+            if limit_up.at[trd_d, sid]:
                 continue
 
             cur_val = positions.get(sid, 0) * opx
@@ -310,7 +323,7 @@ def run_daily_backtest(
             if buy_notional_limit is not None:
                 position_values = {}
                 for held_sid, shares in positions.items():
-                    mark = open_px.at[trd_d, held_sid]
+                    mark = execution_prices.at[trd_d, held_sid]
                     if not (traded.at[trd_d, held_sid] and np.isfinite(mark) and mark > 0):
                         mark = last_known_px[held_sid]
                     position_values[held_sid] = shares * mark
@@ -343,7 +356,12 @@ def run_daily_backtest(
             order_rows.append({
                 "signal_date": sig_d, "trade_date": trd_d, "sid": sid, "side": "BUY",
                 "qty": buy_sh, "price": opx, "notional": notional, "fee": fee, "commission": comm, "reason": "SIGNAL_BUY",
+                "execution_clock": fill_clock(trd_d, sid),
             })
+
+        # 收盘回退的卖款和空出的持仓额度不能追溯用于今天早些时候的买单。
+        for sale in close_sales:
+            post_sale(sale)
 
         # === 日终估值（区分有报价市值 vs 未报价暂估市值） ===
         quoted_val = 0.0
@@ -372,8 +390,13 @@ def run_daily_backtest(
     if not st_check["passed"]:
         raise AssertionError(f"双层 ST 防线被击穿：{st_check}")
 
-    val_summary = two_bound_nav_summary(nav_df["nav"], nav_df["unquoted_value"], benchmark)
-    years = max((len(nav_df) - 1) / 252.0, 1e-6)
+    # 收益与回撤从首次交易前的现金起算，逐日账本仍只保留实际估值日。
+    anchor = dates[first_idx - 1]
+    val_summary = two_bound_nav_summary(
+        pd.concat([pd.Series({anchor: config.initial_cash}), nav_df["nav"]]),
+        pd.concat([pd.Series({anchor: 0.0}), nav_df["unquoted_value"]]), benchmark,
+    )
+    years = len(nav_df) / 252.0
     avg_nav = float(nav_df["nav"].mean())
     ann_one_way_turnover = (total_turnover / (2.0 * max(avg_nav, 1.0))) / years
 

@@ -58,7 +58,10 @@ def _check_cash(label, date, actual, expected):
 
 
 def reconstruct_positions(daily, orders, panel, initial_cash, *, holdings=None):
-    """按原撮合的公司行动、净现金流及可信收盘价重放持仓。核对每日双界及原持仓。"""
+    """按逐笔费用、优先级和公司行动重放持仓。简化撮合订单不能代替完整账本。"""
+    missing = set((*COST_FIELDS, "priority")) - set(orders.columns)
+    if missing:
+        raise ValueError(f"独立审计需要真实分项费用与优先级，缺少 {sorted(missing)}")
     fills = orders.loc[orders["qty"] > 0].copy()
     if (fills.empty or not fills["side"].isin(["BUY", "SELL"]).all()
             or not fills["trade_date"].isin(daily.index).all()
@@ -80,7 +83,7 @@ def reconstruct_positions(daily, orders, panel, initial_cash, *, holdings=None):
 
     # 先校验 T、T+1 ST 与上市状态，失败时在写入审计结果前停止。
     st = panel["is_st"]
-    st_guard = assert_no_st_buys(fills, st.ne(0))
+    st_guard = assert_no_st_buys(fills, st)
     if not st_guard["passed"]:
         raise ValueError(f"主动买入触发 ST / 退市整理硬门：{st_guard}")
     bad_listing = {row.sid for row in buy.itertuples(index=False)
@@ -136,6 +139,8 @@ def reconstruct_positions(daily, orders, panel, initial_cash, *, holdings=None):
                         cycles.append(_cycle(positions.pop(asset), date, "company_action"))
                 position.adjustment = adjustment
 
+        # T+1 可卖量从公司行动调整后的隔夜持仓取得，当日买入不能增加当日可卖量。
+        sellable = {asset: position.shares for asset, position in positions.items()}
         day_orders = daily_fills.get(date, ())
         for order in day_orders:
             asset = assets.get_loc(order.sid)
@@ -150,6 +155,9 @@ def reconstruct_positions(daily, orders, panel, initial_cash, *, holdings=None):
             else:
                 if position is None or order.qty > position.shares:
                     raise ValueError(f"{date} {order.sid} 卖出数量超出重建持仓")
+                if order.qty > sellable.get(asset, 0):
+                    raise ValueError(f"{date} {order.sid} 卖出数量超出 T+1 可卖持仓")
+                sellable[asset] -= int(order.qty)
                 position.shares -= int(order.qty)
                 position.sale_proceeds += order.flow
                 position.sells += 1

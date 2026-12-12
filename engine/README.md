@@ -2,6 +2,14 @@
 
 这里同仓收录两套独立系统使用的工程组件。模块分类用于源码导航，不构成“先因子、后策略”的统一调度。每套系统接受自己的输入和配置，维护自己的任务与产物，不连接作者数据库。
 
+要直接用自己的文件运行，请先选择[因子分数计算](../docs/README.md#factor)、[策略收益诊断](../docs/README.md#strategy)、[行情和规则接入](../docs/README.md#market)或[参数包检查](../docs/README.md#model)。下面的表按实现位置列出源码。
+
+| 直接运行 | 在自己的 Python 工程中复用 |
+| --- | --- |
+| [engine.factor_eval](factor_eval.py) | `read_input`、`evaluate_factor`、`write_result`，可拆开调用 |
+| [engine.strategy_eval](strategy_eval.py) | `diagnose` 核算试验，`assess` 可选核对证据。底层[统计函数](strategy_lib/statistics.py)可分别调用 |
+| [engine.handoff](handoff.py) | `pack` 生成冻结包，`verify` 返回报告，`read` 先校验再返回信号表 |
+
 ## 因子研究系统
 
 | 阅读入口 | 提供的能力 |

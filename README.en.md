@@ -2,6 +2,25 @@
 
 Two independent systems for A-share research. **Factor research** tests whether a signal carries information. **Daily strategy research** tests whether a trading rule survives execution costs and out-of-sample checks.
 
+## Try one tool
+
+From the repository root, use Python 3.11+ and install the four CPU dependencies. Pick any one demo. Each writes synthetic inputs and results to a new directory. No author database, account, API key or GPU is required.
+
+```sh
+python -m pip install -r requirements.txt
+python -m engine.factor_eval demo --out runs/factor-demo
+python -m engine.strategy_eval demo --out runs/strategy-demo
+python -m engine.handoff demo --out runs/handoff-demo
+```
+
+| Task | Replace these inputs | Inspect |
+| --- | --- | --- |
+| [Factor evaluation](docs/README.md#factor) | `input.csv` with signal dates, security IDs, scores and mature labels | `daily_ic.csv`, `group_counts.csv`, `summary.json` |
+| [Strategy diagnostics](docs/README.md#strategy) | `trials.csv`, `roles.json` and your preregistered candidate | `report.json` for sample dates, effective trial count and selection risk |
+| [Optional exchange](specs/research-handoff.md#exchange) | `predictions.csv` and `input_manifest.json` | `bundle/` and receiver checks for hashes, timing and prior sample use |
+
+Use a fresh output path on each run. For your own inputs, see `python -m engine.factor_eval run --help`, `python -m engine.strategy_eval run --help` or `python -m engine.handoff pack --help`. A file check or a statistical grade cannot authorize research, trading or deployment.
+
 ![Independent factor and strategy research systems](docs/assets/pipeline.svg)
 
 | Start here | Follow the process | Read the specification |

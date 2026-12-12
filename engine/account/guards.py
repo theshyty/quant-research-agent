@@ -33,24 +33,34 @@ def build_tradable_buy_universe(
 
 
 def assert_no_st_buys(orders_df: pd.DataFrame, is_st_panel: pd.DataFrame) -> dict:
-    """回测后硬断言：任何主动买入（side == 'BUY' 或 qty > 0）订单，信号日与成交日均不得为 ST。"""
+    """买单在信号日和成交日都须有明确状态。无法核验与已确认 ST 分开计数。"""
     if orders_df.empty:
-        return {"passed": True, "st_buy_count": 0}
+        return {"passed": True, "st_buy_count": 0, "unverified_buy_count": 0}
     side_col = "side" if "side" in orders_df.columns else None
     buys = orders_df[orders_df[side_col].str.upper() == "BUY"] if side_col else orders_df[orders_df["qty"] > 0]
-    violations = []
+    violations, unverified = [], []
     for _, row in buys.iterrows():
-        sid = row.get("sid") or row.get("symbol")
-        for dcol in ("signal_date", "trade_date", "date"):
-            d = row.get(dcol)
-            if d and sid in is_st_panel.columns and d in is_st_panel.index:
-                if bool(is_st_panel.at[d, sid]):
-                    violations.append({"sid": sid, "date": str(d), "col": dcol})
-                    break
+        sid = row.get("sid", row.get("symbol"))
+        missing, hits = [], []
+        for col in ("signal_date", "trade_date" if "trade_date" in row else "date"):
+            day = row.get(col)
+            state = None
+            if pd.notna(sid) and pd.notna(day) and sid in is_st_panel.columns and day in is_st_panel.index:
+                state = is_st_panel.at[day, sid]
+            if pd.isna(state) or state not in (0, 1):
+                missing.append(col)
+            elif state:
+                hits.append({"sid": sid, "date": str(day), "col": col})
+        if missing:
+            unverified.append({"sid": str(sid), "unverified_fields": missing})
+        if hits:
+            violations.append(hits[0])
     return {
-        "passed": len(violations) == 0,
+        "passed": not (violations or unverified),
         "st_buy_count": len(violations),
+        "unverified_buy_count": len(unverified),
         "sample_violations": violations[:10],
+        "sample_unverified": unverified[:10],
     }
 
 
@@ -69,7 +79,12 @@ def two_bound_nav_summary(
     nav_lower = (nav_upper - unq).clip(lower=1.0)
     bench = benchmark.reindex(nav_upper.index).astype(float)
 
-    years = max((len(nav_upper) - 1) / 252.0, 1e-6)
+    if len(nav_upper) < 2:
+        raise ValueError("收益区间至少需要期初锚点和一个估值日")
+    endpoints = bench.iloc[[0, -1]]
+    if not np.isfinite(endpoints).all() or not endpoints.gt(0).all():
+        raise ValueError("基准缺少期初锚点或期末的有效点位")
+    years = (len(nav_upper) - 1) / 252.0
 
     def _stats(nav: pd.Series, base_nav0: float) -> dict:
         cagr = float((nav.iloc[-1] / base_nav0) ** (1.0 / years) - 1.0)

@@ -15,21 +15,25 @@ ROBUSTNESS_DIMENSIONS = (
 def verify_s1_nav(daily, archived, reference):
     """逐日对齐六位小数归档，另核双界终值、年化、最大回撤的百分点误差。"""
     dates = archived["daily"]["dates"]
-    if list(daily.index) != dates or len(dates) != reference.get("valuation_days", len(dates)):
+    if not dates or list(daily.index) != dates or len(dates) != reference.get("valuation_days", len(dates)):
         raise ValueError("S1 账本与库内曲线日期不同")
+    intervals, capital = reference["annualization_intervals"], reference["initial_cash_cny"]
+    if not (isfinite(intervals) and intervals > 0 and isfinite(capital) and capital > 0):
+        raise ValueError("S1 年化间隔与初始资金须为正有限数")
     errors, differences = {}, {}
     for bound in ("lower", "upper"):
         field = f"nav_{bound}"
-        full = daily[field].to_numpy(dtype=float) / reference["initial_cash_cny"]
+        full = daily[field].to_numpy(dtype=float) / capital
         stored = np.asarray(archived["daily"][field], dtype=float)
-        if not np.isfinite(full).all() or (full <= 0).any():
-            raise ValueError(f"S1 {field} 存在无效净值")
+        # 先核对形状再相减，避免长度为一的曲线被广播成完整序列。
+        if any(x.shape != (len(dates),) or not np.isfinite(x).all() or (x <= 0).any() for x in (full, stored)):
+            raise ValueError(f"S1 {field} 需为与估值日等长的一维正有限净值序列")
         differences[field] = float(np.max(np.abs(full - stored)))
         if differences[field] > 0.50001e-6:
             raise ValueError(f"S1 {field} 偏离库内逐日归档：{differences[field]:g}")
         if reference["anchor_date"] < dates[0]:
             full, stored = np.r_[1.0, full], np.r_[1.0, stored]
-        exponent = 252 / reference["annualization_intervals"]
+        exponent = 252 / intervals
         cagr, archive_cagr = ((x[-1] / x[0]) ** exponent - 1 for x in (full, stored))
         dd, archive_dd = ((x / np.maximum.accumulate(x) - 1).min() for x in (full, stored))
         errors.update({
@@ -41,7 +45,7 @@ def verify_s1_nav(daily, archived, reference):
         key = f"max_drawdown_{bound}"
         if reference.get(key) is not None:
             errors[f"registered_{key}"] = float(100 * (dd - reference[key]))
-    if any(abs(error) >= .01 for error in errors.values()):
+    if any(not isfinite(error) or abs(error) >= .01 for error in errors.values()):
         raise ValueError(f"S1 与库内实测偏差达到 0.01 个百分点：{errors}")
     return {
         "valuation_days": len(dates), "terminal_nav_lower_cny": float(daily["nav_lower"].iloc[-1]),

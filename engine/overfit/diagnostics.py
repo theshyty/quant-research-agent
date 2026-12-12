@@ -24,8 +24,8 @@ import pandas as pd
 EULER_MASCHERONI = 0.5772156649015329
 PBO_SCHEMA = "v9_pbo_cscv_audit_v1"
 PBO_GREEN_MAX = 0.25
-PBO_YELLOW_MAX = 0.45
 PBO_RED_MIN = 0.50
+PBO_YELLOW_MAX = PBO_RED_MIN
 
 
 def _norm_cdf(x: float) -> float:
@@ -89,16 +89,16 @@ def _midranks_1d(values: np.ndarray) -> np.ndarray:
 
 def _stochastic_dominance(selected_oos: np.ndarray, unconditional_oos: np.ndarray, grid_size: int = 200) -> dict:
     """评估 IS 选出策略的 OOS 分布是否一阶/二阶随机占优于全体试验无条件 OOS 分布。"""
-    sel = np.sort(selected_oos[np.isfinite(selected_oos)])
-    unc = np.sort(unconditional_oos[np.isfinite(unconditional_oos)])
-    if len(sel) == 0 or len(unc) == 0:
+    if not np.isfinite(unconditional_oos).all() or not np.isfinite(selected_oos).all():
         return {
             "fsd_min_margin": None,
             "ssd_min_margin": None,
             "mean_advantage": None,
-            "fsd_holds": False,
-            "ssd_holds": False,
+            "fsd_holds": None,
+            "ssd_holds": None,
         }
+    sel = np.sort(selected_oos)
+    unc = np.sort(unconditional_oos)
     lo = float(min(sel[0], unc[0]))
     hi = float(max(sel[-1], unc[-1]))
     if hi <= lo:
@@ -128,36 +128,41 @@ def _stochastic_dominance(selected_oos: np.ndarray, unconditional_oos: np.ndarra
     }
 
 
-def compute_pbo_cscv(
+def align_trial_returns(
     trial_returns: pd.DataFrame,
     *,
     n_blocks: int = 12,
     metric: str = "sharpe",
     benchmark_returns: pd.Series | None = None,
-    annualization: float = 252.0,
-) -> dict:
-    """运行 Bailey, Borwein, López de Prado & Zhu (2017) 组合对称交叉验证（CSCV）。
-
-    参数：
-        trial_returns: T × N 日收益矩阵 M（行=交易日，列=同批次全部 N 个候选变体，严禁隐藏败者）。
-        n_blocks: 偶数连续分块数 S（默认 12 → 924 组；可选 8/10/12/16）。
-        metric: 绩效口径，支持 'sharpe'、'excess_sharpe'、'sortino'、'calmar'。
-        benchmark_returns: 当 metric='excess_sharpe' 时必传的同频基准日收益。
-    """
+) -> tuple[pd.DataFrame, int]:
+    """返回 CSCV 与 DSR 共用的收益矩阵和头部截去的天数。超额模式先按日扣减基准。"""
     if not isinstance(trial_returns, pd.DataFrame) or trial_returns.empty:
         raise ValueError("trial_returns 必须为非空 DataFrame")
-    if n_blocks < 4 or n_blocks % 2 != 0:
+    if not isinstance(n_blocks, (int, np.integer)) or n_blocks < 4 or n_blocks % 2 != 0:
         raise ValueError(f"分块数 n_blocks 必须为 ≥4 的偶数，收到 {n_blocks}")
     if metric not in ("sharpe", "excess_sharpe", "sortino", "calmar"):
         raise ValueError(f"不支持的 CSCV 绩效口径: {metric}")
+    if (not trial_returns.index.is_unique or trial_returns.index.hasnans
+            or not trial_returns.index.is_monotonic_increasing):
+        raise ValueError("候选日期必须非空、唯一且严格升序")
+    if not trial_returns.columns.map(str).is_unique:
+        raise ValueError("候选名称必须唯一")
 
-    df = trial_returns.astype(float).dropna(how="any")
+    df = trial_returns.astype(float)
+    if not np.isfinite(df.to_numpy()).all():
+        raise ValueError("候选臂须提交完整同窗日收益，不能含 NaN 或 Inf")
     if metric == "excess_sharpe":
-        if benchmark_returns is None:
-            raise ValueError("metric='excess_sharpe' 必须提供 benchmark_returns")
+        if not isinstance(benchmark_returns, pd.Series):
+            raise ValueError("excess_sharpe 必须提供基准日收益 benchmark_returns 或 --benchmark")
+        if not benchmark_returns.index.is_unique or benchmark_returns.index.hasnans:
+            raise ValueError("基准日期必须非空且唯一")
         bm = benchmark_returns.astype(float).reindex(df.index)
         valid = bm.notna()
         df = df.loc[valid].sub(bm.loc[valid], axis=0)
+        if not np.isfinite(df.to_numpy()).all():
+            raise ValueError("基准或超额日收益包含非有限数")
+    elif benchmark_returns is not None:
+        raise ValueError("仅 excess_sharpe 使用基准日收益")
 
     n_rows, n_trials = df.shape
     if n_trials < 2:
@@ -166,11 +171,43 @@ def compute_pbo_cscv(
         raise ValueError(f"有效样本行数 {n_rows} 过短，至少需要 {n_blocks * 5} 行以支撑 {n_blocks} 块切分")
 
     # 截齐为 n_blocks 的整数倍（保留最新完整段，避免尾部截断）
-    block_len = n_rows // n_blocks
-    trimmed = n_rows - block_len * n_blocks
-    mat = df.iloc[trimmed:].to_numpy(dtype=np.float64)
-    if not np.isfinite(mat).all():
-        raise ValueError("trial_returns 存在 NaN 或 Inf")
+    trimmed = int(n_rows % n_blocks)
+    return df.iloc[trimmed:], trimmed
+
+
+def compute_pbo_cscv(
+    trial_returns: pd.DataFrame,
+    *,
+    n_blocks: int = 12,
+    metric: str = "sharpe",
+    benchmark_returns: pd.Series | None = None,
+    annualization: float = 252.0,
+) -> dict:
+    """对完整的候选矩阵执行 CSCV。按连续日期分成偶数块，默认 12 块，共 924 组。
+
+    支持 sharpe、excess_sharpe、sortino 和 calmar。超额夏普要求按日期索引的
+    基准日收益。样本外亏损频率按各切分赢家的样本外日收益算术均值 ≤ 0 计算。
+    """
+    result, _ = _cscv_and_sample(
+        trial_returns, n_blocks=n_blocks, metric=metric,
+        benchmark_returns=benchmark_returns, annualization=annualization,
+    )
+    return result
+
+
+def _cscv_and_sample(trial_returns, *, n_blocks, metric, benchmark_returns, annualization=252.0):
+    df, trimmed = align_trial_returns(
+        trial_returns, n_blocks=n_blocks, metric=metric, benchmark_returns=benchmark_returns,
+    )
+    excluded = []
+    if benchmark_returns is not None:
+        excluded = trial_returns.index.difference(benchmark_returns.dropna().index, sort=False).astype(str).tolist()
+    if not isfinite(annualization) or annualization <= 0:
+        raise ValueError("annualization 必须为有限正数")
+    n_blocks = int(n_blocks)
+    n_trials = df.shape[1]
+    block_len = len(df) // n_blocks
+    mat = df.to_numpy(dtype=np.float64)
 
     half_blocks = n_blocks // 2
     half_len = half_blocks * block_len
@@ -178,7 +215,7 @@ def compute_pbo_cscv(
     ann_sqrt = sqrt(annualization)
     blocks = mat.reshape(n_blocks, block_len, n_trials)
 
-    # 预计算分块充分统计量（sharpe / excess_sharpe / sortino 均可 O(1) 精确合成，极速无损）
+    # 预计算分块统计量，避免在每次切分时重新遍历所有候选的日收益。
     if metric in ("sharpe", "excess_sharpe"):
         blk_sum = blocks.sum(axis=1)               # (S, N)
         blk_sq = np.square(blocks).sum(axis=1)     # (S, N)
@@ -188,7 +225,6 @@ def compute_pbo_cscv(
         blk_sum = blocks.sum(axis=1)
         blk_down_sq = np.square(np.minimum(blocks, 0.0)).sum(axis=1)
         tot_sum = blk_sum.sum(axis=0)
-        tot_down_sq = blk_down_sq.sum(axis=0)
 
     def _sharpe_from_sums(s_vec: np.ndarray, sq_vec: np.ndarray) -> np.ndarray:
         mean = s_vec / half_len
@@ -205,6 +241,8 @@ def compute_pbo_cscv(
         out = np.zeros_like(mean)
         nz = down_std > 1e-12
         out[nz] = ann_sqrt * mean[nz] / down_std[nz]
+        # 正收益且无下行时，仅排序使用正无穷。回归和分布检验报告不可估计。
+        out[~nz & (mean > 0)] = np.inf
         return out
 
     def _calmar_from_blocks(indices: tuple[int, ...]) -> np.ndarray:
@@ -212,24 +250,25 @@ def compute_pbo_cscv(
         nav = np.cumprod(1.0 + sub, axis=0)
         years = max(half_len / annualization, 1e-6)
         cagr = np.power(np.maximum(nav[-1], 1e-12), 1.0 / years) - 1.0
-        peaks = np.maximum.accumulate(nav, axis=0)
+        peaks = np.maximum(1.0, np.maximum.accumulate(nav, axis=0))
         max_dd = np.min(nav / np.maximum(peaks, 1e-12) - 1.0, axis=0)
         denom = np.abs(max_dd)
         out = np.zeros(n_trials, dtype=float)
         nz = denom > 1e-12
         out[nz] = cagr[nz] / denom[nz]
+        out[~nz & (cagr > 0)] = np.inf
         return out
 
     is_best_scores = np.empty(n_splits, dtype=float)
     oos_selected_scores = np.empty(n_splits, dtype=float)
-    oos_relative_ranks = np.empty(n_splits, dtype=float)
+    oos_nonpositive = np.empty(n_splits, dtype=bool)
     logits = np.empty(n_splits, dtype=float)
     selected_counts = np.zeros(n_trials, dtype=int)
     oos_all_matrix = np.empty((n_splits, n_trials), dtype=float)
 
-    all_idx = set(range(n_blocks))
     for split_i, is_idx in enumerate(combinations(range(n_blocks), half_blocks)):
         is_list = list(is_idx)
+        oos_list = [i for i in range(n_blocks) if i not in is_idx]
         if metric in ("sharpe", "excess_sharpe"):
             is_s = blk_sum[is_list].sum(axis=0)
             is_sq = blk_sq[is_list].sum(axis=0)
@@ -239,43 +278,24 @@ def compute_pbo_cscv(
             is_s = blk_sum[is_list].sum(axis=0)
             is_dsq = blk_down_sq[is_list].sum(axis=0)
             r_is = _sortino_from_sums(is_s, is_dsq)
-            r_oos = _sortino_from_sums(tot_sum - is_s, tot_down_sq - is_dsq)
+            r_oos = _sortino_from_sums(tot_sum - is_s, blk_down_sq[oos_list].sum(axis=0))
         else:
-            oos_idx = tuple(sorted(all_idx - set(is_idx)))
             r_is = _calmar_from_blocks(is_idx)
-            r_oos = _calmar_from_blocks(oos_idx)
+            r_oos = _calmar_from_blocks(tuple(oos_list))
 
         n_star = int(np.argmax(r_is))
         selected_counts[n_star] += 1
         is_best_scores[split_i] = float(r_is[n_star])
         oos_selected_scores[split_i] = float(r_oos[n_star])
         oos_all_matrix[split_i] = r_oos
+        oos_nonpositive[split_i] = blocks[oos_list, :, n_star].mean() <= 0.0
 
         ranks = _midranks_1d(r_oos)
         omega = float(ranks[n_star] / (n_trials + 1.0))
-        oos_relative_ranks[split_i] = omega
         logits[split_i] = log(omega / (1.0 - omega))
 
     pbo = float(np.mean(logits <= 0.0))
-    prob_oos_loss = float(np.mean(oos_selected_scores <= 0.0))
-
-    # 业绩衰减回归：R_OOS = a + b * R_IS
-    x_mean = float(np.mean(is_best_scores))
-    y_mean = float(np.mean(oos_selected_scores))
-    x_var = float(np.sum(np.square(is_best_scores - x_mean)))
-    if x_var > 1e-12:
-        slope = float(np.sum((is_best_scores - x_mean) * (oos_selected_scores - y_mean)) / x_var)
-        intercept = y_mean - slope * x_mean
-        y_hat = intercept + slope * is_best_scores
-        ss_res = float(np.sum(np.square(oos_selected_scores - y_hat)))
-        ss_tot = float(np.sum(np.square(oos_selected_scores - y_mean)))
-        r2 = float(1.0 - ss_res / ss_tot) if ss_tot > 1e-12 else 0.0
-    else:
-        slope, intercept, r2 = 0.0, y_mean, 0.0
-
-    pos_is = is_best_scores > 1e-9
-    med_retention = float(np.median(oos_selected_scores[pos_is] / is_best_scores[pos_is])) if np.any(pos_is) else None
-
+    prob_oos_loss = float(np.mean(oos_nonpositive))
     dom = _stochastic_dominance(oos_selected_scores, oos_all_matrix.ravel())
     col_names = list(df.columns)
     selection_freq = {
@@ -291,12 +311,15 @@ def compute_pbo_cscv(
         "block_len_days": block_len,
         "used_days": int(block_len * n_blocks),
         "trimmed_leading_days": int(trimmed),
-        "date_range": [str(df.index[trimmed]), str(df.index[-1])],
+        "excluded_benchmark_dates": excluded,
+        "date_range": [str(df.index[0]), str(df.index[-1])],
         "n_trials": int(n_trials),
         "n_splits": int(n_splits),
         "pbo": round(pbo, 6),
         "pbo_tier": pbo_tier(pbo),
         "prob_oos_loss": round(prob_oos_loss, 6),
+        "n_oos_nonpositive": int(oos_nonpositive.sum()),
+        "oos_loss_basis": "mean_daily_excess_return" if metric == "excess_sharpe" else "mean_daily_return",
         "logit_summary": {
             "mean": round(float(np.mean(logits)), 6),
             "median": round(float(np.median(logits)), 6),
@@ -305,41 +328,69 @@ def compute_pbo_cscv(
             "p75": round(float(np.quantile(logits, 0.75)), 6),
             "p90": round(float(np.quantile(logits, 0.90)), 6),
         },
-        "performance_degradation": {
-            "mean_is": round(x_mean, 6),
-            "mean_oos": round(y_mean, 6),
-            "median_oos_to_is_ratio": round(med_retention, 6) if med_retention is not None else None,
-            "slope": round(slope, 6),
-            "intercept": round(intercept, 6),
-            "r_squared": round(r2, 6),
-        },
+        "performance_degradation": _performance_degradation(is_best_scores, oos_selected_scores),
         "stochastic_dominance": dom,
         "is_winner_selection_freq": selection_freq,
+    }, df
+
+
+def _performance_degradation(is_best_scores, oos_selected_scores):
+    """业绩衰减回归 R_OOS = a + b * R_IS。无界的排序分数不能作为回归观测。"""
+    if not np.isfinite(is_best_scores).all() or not np.isfinite(oos_selected_scores).all():
+        return dict.fromkeys(("mean_is", "mean_oos", "median_oos_to_is_ratio", "slope", "intercept", "r_squared"))
+    x_mean = float(np.mean(is_best_scores))
+    y_mean = float(np.mean(oos_selected_scores))
+    x_var = float(np.sum(np.square(is_best_scores - x_mean)))
+    if x_var > 1e-12:
+        slope = float(np.sum((is_best_scores - x_mean) * (oos_selected_scores - y_mean)) / x_var)
+        intercept = y_mean - slope * x_mean
+        y_hat = intercept + slope * is_best_scores
+        ss_res = float(np.sum(np.square(oos_selected_scores - y_hat)))
+        ss_tot = float(np.sum(np.square(oos_selected_scores - y_mean)))
+        r2 = float(1.0 - ss_res / ss_tot) if ss_tot > 1e-12 else 0.0
+    else:
+        slope, intercept, r2 = 0.0, y_mean, 0.0
+    pos_is = is_best_scores > 1e-9
+    med_retention = float(np.median(oos_selected_scores[pos_is] / is_best_scores[pos_is])) if np.any(pos_is) else None
+    return {
+        "mean_is": round(x_mean, 6),
+        "mean_oos": round(y_mean, 6),
+        "median_oos_to_is_ratio": round(med_retention, 6) if med_retention is not None else None,
+        "slope": round(slope, 6),
+        "intercept": round(intercept, 6),
+        "r_squared": round(r2, 6),
     }
 
 
 def compute_deflated_sharpe_ratio(
     returns: pd.Series | np.ndarray,
-    n_trials: int,
+    n_trials: int | float,
     *,
     annualization: float = 252.0,
     sr_trials_std_daily: float | None = None,
+    full_precision: bool = False,
 ) -> dict:
     """计算 Bailey & López de Prado (2014) 折减夏普比率（DSR，多重检验与非正态修正）。"""
     r = np.asarray(returns, dtype=np.float64)
-    r = r[np.isfinite(r)]
+    if r.ndim != 1 or not np.isfinite(r).all():
+        raise ValueError("DSR 需要一维且完整的日收益")
     t_obs = len(r)
     if t_obs < 10:
         raise ValueError(f"DSR 至少需要 10 个有效收益样本，收到 {t_obs}")
-    if n_trials < 1:
+    if not isfinite(n_trials) or n_trials < 1:
         raise ValueError(f"试验数 n_trials 必须 ≥1，收到 {n_trials}")
+    if sr_trials_std_daily is not None and (not isfinite(sr_trials_std_daily) or sr_trials_std_daily < 0):
+        raise ValueError("sr_trials_std_daily 必须是非负有限数")
+    if not isfinite(annualization) or annualization <= 0:
+        raise ValueError("annualization 必须为有限正数")
+    n_trials = int(n_trials) if float(n_trials).is_integer() else float(n_trials)
 
     mean = float(np.mean(r))
     std = float(np.std(r, ddof=1))
     if std <= 1e-12:
         return {
             "n_obs": t_obs,
-            "n_trials": int(n_trials),
+            "n_trials": n_trials,
             "sharpe_ann": 0.0,
             "expected_max_sr_ann": 0.0,
             "skewness": 0.0,
@@ -360,7 +411,7 @@ def compute_deflated_sharpe_ratio(
         sigma_sr = float(sr_trials_std_daily) if sr_trials_std_daily is not None else (1.0 / sqrt(t_obs - 1.0))
         term1 = (1.0 - EULER_MASCHERONI) * _norm_ppf(1.0 - 1.0 / n_trials)
         term2 = EULER_MASCHERONI * _norm_ppf(1.0 - 1.0 / (n_trials * EULER_E))
-        sr0_daily = sigma_sr * (term1 + term2)
+        sr0_daily = sigma_sr * max(0.0, term1 + term2)
 
     denom_sq = 1.0 - skew * sr_daily + ((kurt - 1.0) / 4.0) * (sr_daily ** 2)
     denom = sqrt(max(denom_sq, 1e-12))
@@ -369,15 +420,38 @@ def compute_deflated_sharpe_ratio(
 
     return {
         "n_obs": t_obs,
-        "n_trials": int(n_trials),
+        "n_trials": n_trials,
         "sharpe_ann": round(sr_ann, 6),
         "expected_max_sr_ann": round(sr0_daily * sqrt(annualization), 6),
         "skewness": round(skew, 6),
         "kurtosis": round(kurt, 6),
         "z_stat": round(z_stat, 6),
-        "dsr": round(dsr, 6),
+        "dsr": dsr if full_precision else round(dsr, 6),
         "passed_95": bool(dsr >= 0.95),
     }
+
+
+def compute_trial_dsr(
+    aligned: pd.DataFrame,
+    selected: str,
+    n_trials: int | float,
+    *,
+    full_precision: bool = False,
+) -> dict:
+    """用 align_trial_returns 的同窗输出估计候选间夏普离散度，并计算选中臂的 DSR。"""
+    if selected not in aligned or not aligned.columns.is_unique:
+        raise ValueError("指定的试验须为唯一候选臂")
+    if not np.isfinite(aligned.to_numpy(dtype=float)).all():
+        raise ValueError("候选臂须提交完整同窗日收益")
+    # 与单臂 DSR 使用相同的零波动界限，避免常数列的浮点误差放大夏普离散度。
+    volatility = aligned.std(ddof=1)
+    daily_srs = (aligned.mean() / volatility.where(volatility > 1e-12)).dropna()
+    sr_std = float(daily_srs.std(ddof=1)) if len(daily_srs) >= 2 else None
+    result = compute_deflated_sharpe_ratio(
+        aligned[selected], n_trials, sr_trials_std_daily=sr_std, full_precision=full_precision,
+    )
+    result["date_range"] = [str(aligned.index[0]), str(aligned.index[-1])]
+    return result
 
 
 def leave_best_months_out(
@@ -479,10 +553,15 @@ def parameter_plateau_check(
     """检验核心参数 ±20% 邻域是否呈平坦‘高原’而非‘孤峰’。"""
     if selected_name not in variant_sharpes:
         raise KeyError(f"selected_name={selected_name} 不在 variant_sharpes 中")
+    try:
+        sel = float(variant_sharpes[selected_name])
+    except (TypeError, ValueError) as exc:
+        raise ValueError("选中臂的夏普必须是有限数") from exc
+    if not isfinite(sel):
+        raise ValueError("选中臂的夏普必须是有限数")
     clean = {k: float(v) for k, v in variant_sharpes.items() if isfinite(float(v))}
     if len(clean) < 2:
         raise ValueError("参数高原检验至少需要 2 个邻域变体")
-    sel = clean[selected_name]
     neighbors = [v for k, v in clean.items() if k != selected_name]
     med_neighbor = float(np.median(neighbors))
     pos_ratio = float(np.mean([v > 0.0 for v in neighbors]))
@@ -500,13 +579,17 @@ def parameter_plateau_check(
     }
 
 
-def save_trial_returns(trial_returns: pd.DataFrame, path: Path) -> Path:
+def save_trial_returns(trial_returns: pd.DataFrame, path: Path, *, roles: dict[str, str] | None = None) -> Path:
     """将本批次全部 N 个候选变体的逐日收益矩阵 M 持久化为 Parquet（强制试验账本）。"""
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
     df = trial_returns.copy()
+    if df.index.hasnans:
+        raise ValueError("试验日期不能缺失")
     df.index = df.index.astype(str)
     df.index.name = "date"
+    if roles is not None:
+        df.attrs["roles"] = dict(roles)
     df.to_parquet(out)
     return out
 
@@ -515,28 +598,54 @@ def load_trial_returns(path: Path) -> pd.DataFrame:
     df = pd.read_parquet(path)
     if "date" in df.columns:
         df = df.set_index("date")
+    if df.index.hasnans:
+        raise ValueError("试验日期不能缺失")
     df.index = df.index.astype(str)
     return df
 
 
+def _load_benchmark(path: Path) -> pd.Series:
+    if path.suffix.lower() == ".csv":
+        frame = pd.read_csv(path, dtype={"date": str})
+    elif path.suffix.lower() == ".parquet":
+        frame = pd.read_parquet(path)
+    else:
+        raise ValueError("--benchmark 只支持 CSV 或 Parquet")
+    if not {"date", "benchmark_return"}.issubset(frame.columns):
+        raise ValueError("基准日收益需要 date 和 benchmark_return 两列")
+    series = frame.set_index("date")["benchmark_return"]
+    if series.index.hasnans:
+        raise ValueError("基准日期不能缺失")
+    series.index = series.index.astype(str)
+    return series
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="v9 PBO / CSCV / DSR 防过拟合体检")
+    parser = argparse.ArgumentParser(description="旧版 PBO / CSCV / DSR 诊断，全部列按候选臂计数。有角色清单请用 python -m engine.strategy_eval run")
     parser.add_argument("--trials", required=True, type=Path, help="T×N 试验日收益矩阵 Parquet 路径")
+    parser.add_argument("--roles", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--blocks", type=int, default=12, help="CSCV 对称分块数 S（偶数，默认 12）")
     parser.add_argument("--metric", default="sharpe", choices=("sharpe", "excess_sharpe", "sortino", "calmar"))
+    parser.add_argument("--benchmark", type=Path, help="超额夏普所需基准日收益 CSV 或 Parquet，列名 date 和 benchmark_return")
     parser.add_argument("--selected", default=None, help="选出赢家列名（用于同步计算 DSR）")
     parser.add_argument("--output", type=Path, default=None, help="输出 JSON 路径")
     args = parser.parse_args(argv)
 
     trials = load_trial_returns(args.trials)
-    cscv = compute_pbo_cscv(trials, n_blocks=args.blocks, metric=args.metric)
+    if args.roles is not None or "roles" in trials.attrs:
+        raise ValueError("检测到角色清单，请使用 python -m engine.strategy_eval run 审计候选臂")
+    if args.output is not None and args.output.exists():
+        if any(args.output.samefile(path) for path in (args.trials, args.benchmark) if path is not None):
+            raise ValueError("--output 不能覆盖试验或基准输入")
+    benchmark = _load_benchmark(args.benchmark) if args.benchmark else None
+    cscv, aligned = _cscv_and_sample(trials, n_blocks=args.blocks, metric=args.metric, benchmark_returns=benchmark)
     selected = args.selected or max(cscv["is_winner_selection_freq"], key=cscv["is_winner_selection_freq"].get)
-    daily_srs = trials.mean() / trials.std(ddof=1).replace(0.0, np.nan)
-    sr_std = float(daily_srs.dropna().std(ddof=1)) if len(daily_srs.dropna()) >= 2 else None
-    dsr = compute_deflated_sharpe_ratio(trials[selected], n_trials=trials.shape[1], sr_trials_std_daily=sr_std)
-
-    payload = {"pbo_cscv": cscv, "selected_trial": selected, "dsr": dsr}
-    text = json.dumps(payload, ensure_ascii=False, indent=2)
+    dsr = compute_trial_dsr(aligned, selected, aligned.shape[1])
+    payload = {
+        "trial_scope": "legacy_all_columns_as_candidates",
+        "pbo_cscv": cscv, "selected_trial": selected, "dsr": dsr,
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False)
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(text + "\n", encoding="utf-8")
