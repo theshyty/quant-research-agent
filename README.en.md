@@ -2,27 +2,34 @@
 
 Two independent systems for A-share research. **Factor research** tests whether a signal carries information. **Daily strategy research** tests whether a trading rule survives execution costs and out-of-sample checks.
 
-## Start with a single research task
+## Generate the original reports using your own data
 
-[Download main](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip) and unpack it. Use Python 3.11+ with SQLite and a browser with JavaScript. From the directory containing `requirements.txt`, run `python -m pip install -r requirements.txt`. Choose either workflow.
+[Download main](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip), unpack it and open a terminal in the directory with `requirements.txt`. Use Python 3.11+ with SQLite. Run `python -m pip install -r requirements.txt` to install the four CPU dependencies. Pick either system. No author database, GPU, API key, Node runtime or Excel installation is needed.
 
-**Factor replay** produces one computable candidate and one deliberate failure due to insufficient history.
+**Factor library** — open `data/factors/dashboard.html` and `data/factors/因子总表_v9.xlsx`. The workbook includes diagnostics, monthly Rank IC and excess returns, clusters and a selection pool.
 
 ```sh
-python -m engine.factor_replay demo --out runs/factor-replay
+python -m engine.factor_library demo-source --out runs/factor-source
 python -m engine.factor_library init --library data/factors
-python -m engine.factor_library add --library data/factors --input runs/factor-replay/records.json
+python -m engine.factor_library add --library data/factors --input runs/factor-source/report.json
 ```
 
-**Strategy replay** runs two candidates and a baseline on synthetic daily data. A factor bundle is optional.
+**Strategy library** — open `data/strategies/dashboard.html` and the adjacent CSV and Markdown summaries. Compare account sizes, sample windows, returns and drawdowns.
 
 ```sh
-python -m engine.strategy_replay demo --out runs/strategy-replay
+python -m engine.strategy_library demo-source --out runs/strategy-source
 python -m engine.strategy_library init --library data/strategies
-python -m engine.strategy_library add --library data/strategies --input runs/strategy-replay/records.json
+python -m engine.strategy_library add --library data/strategies --input runs/strategy-source/report.json
 ```
 
-Open `dashboard.html` in the chosen library directory. Initialize each library once. For new runs use a fresh output directory. You can also [register definitions alone](docs/personal-libraries.md) with the Python standard library. The two replay commands execute one frozen task and write a receipt. A person or external agent decides what to try next. Personal records stay separate from research approval.
+Initialize each library once. The sample inputs are synthetic. Replace their files and edit the relative paths in `report.json`. See the [factor inputs](docs/factor-reports.md), [strategy inputs](docs/strategy-reports.md) or the [library guide](docs/personal-libraries.md). If you already have your own storage, use `render` to skip the SQLite library. The examples above and below use the same templates.
+
+```sh
+python -m engine.factor_library render --input runs/factor-source/report.json --out runs/factor-report
+python -m engine.strategy_library render --input runs/strategy-source/report.json --out runs/strategy-report
+```
+
+To start one frozen task from synthetic market data instead, use `python -m engine.factor_replay demo --out runs/factor-replay` or `python -m engine.strategy_replay demo --out runs/strategy-replay`. Check the receipt and register the generated `records.json` with `add` if desired. Missing evidence stays unavailable. A person or external agent decides what to try next.
 
 ## Work with existing scores, returns or predictions
 

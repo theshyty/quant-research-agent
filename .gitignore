@@ -36,3 +36,9 @@ task.json
 summary.json
 report.json
 *.snapshot.json
+# Report sources and private exports
+catalog.json
+clusters.json
+strategy_registry.json
+curves/
+策略库汇总总表.md

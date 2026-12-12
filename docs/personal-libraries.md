@@ -2,9 +2,39 @@
 
 用过原项目正式库的人可以继续使用已有的看板和汇总表。这里的两个命令面向从空目录开始的使用者，**按需选一端即可**。它们只在指定位置保存个人记录。已有资料无需迁移，也不要在正式库中初始化个人库。
 
+## 已有数据库或研究结果
+
+先选一端。打开[因子输入说明](factor-reports.md)或[策略输入说明](strategy-reports.md)，根据下面的示例生成一份字段齐全的合成数据。所有 `--out` 都用新目录。已有个人库跳过 `init`。
+
+| 需求 | 使用的命令 | 文件放在哪里 |
+| --- | --- | --- |
+| 看输入表长什么样 | `demo-source` | 新目录下的 `report.json` 和它引用的合成文件 |
+| 从自有数据库导出完整报表 | `render` | 指定的 `--out` 目录，不写个人库 |
+| 保留多次研究结果 | `init` 一次，之后每次 `add` | 指定的 `--library` 目录 |
+| 手里只有文字、诊断或净值 | 本页下方的单条或批量登记 | 仍用本端原版看板和表格，缺失处留空或提示 |
+
+```sh
+python -m engine.factor_library demo-source --out runs/factor-source
+python -m engine.factor_library render --input runs/factor-source/report.json --out runs/factor-report
+```
+
+```sh
+python -m engine.strategy_library demo-source --out runs/strategy-source
+python -m engine.strategy_library render --input runs/strategy-source/report.json --out runs/strategy-report
+```
+
+自己的数据库可以沿用。将相应的查询结果按字段说明导出到自己的目录，修改 `report.json` 的相对路径和版本，再把命令中的 `--input` 换成这份文件。也可以直接传包含它的目录。若要在 Python 内接入，按对应手册调用数据转换和渲染函数。勿把连接凭证、真实库或已生成的报表提交到公共仓库。
+
+需要把完整结果登记在个人库时，将下方案例的 `--input` 改为自己的 `report.json`。一份完整清单按**一个全库版本**计入 `added`，该版本的成员数见 `current_members`。`count` 是当前版本的成员数加上独立登记的记录数。`list` 可查看原始标识和 `report_versions`。`show --id ... --version ...` 可查历史成员。
+
+- 完整清单记录的是同一时点的全库结果。更新前改成新的字符串 `version`，重新登记完整清单。看板采用最后一次新登记的全库版本，旧版仍可查询或从快照单独导出。不会把不同日期的相关矩阵拼在一起。
+- 单独登记的公式和规则会保留。同一标识和版本不能同时用作独立记录和全库成员。原始结果不足时，不会把诊断数据标成正式通过，也不会把任意分组收益写成 G10。
+- `dashboard.html` 始终使用该端原版模板。因子端同时生成 `因子总表_v9.xlsx`。策略端同时生成 `策略库汇总总表.csv` 和 `策略库汇总总表.md`。用表格程序打开 CSV 时请把标识列设为文本。HTML 可以离线阅读。
+- 旧个人库可直接运行本页最后的 `export-dashboard` 刷新。先备份旧文件。手工修改过的导出表请另存到库目录外，防止与下次导出同名。
+
 ## 先试一条定义
 
-从[仓库根目录](08-environment.md)运行。只登记和查看需要 Python 3.11+ 自带的 `sqlite3` 和一款能运行 JavaScript 的浏览器，无需数据库服务、Excel、Node 或模型账号。下面两组路径和首页相同，已有目录请跳过 `init`。
+从[仓库根目录](08-environment.md)运行。只登记和查看基础记录需要带 `sqlite3` 的 Python 3.11+ 和支持 JavaScript 的浏览器。使用完整输入先按[安装指南](08-environment.md)准备四个基础包。下面两组路径和首页相同，已有目录请跳过 `init`。
 
 **因子库**可以只收公式，不要求有回测。
 
@@ -75,17 +105,19 @@ python -m engine.factor_library add --library data/restored-factors --input data
 python -m engine.factor_library validate --library data/restored-factors
 ```
 
-`personal.sqlite3` 保存本库数据。`export` 写入一个新文件，已有文件请换名。快照包含定义和登记时内嵌的统计及曲线，不含原始行情、模型或其他路径引用的文件。迁移时请另外保存那些原始材料。SHA-256 用于核对规范化内容的一致性，不能证明作者身份或研究结论。
+需要单独查看已备份的历史全库版本时，用 `render --input data/factors.snapshot.json --version V1 --out runs/history`，把 `V1` 换成 `list` 返回的版本。快照中的独立记录会同时展示。
+
+`personal.sqlite3` 保存本库数据。`export` 写入一个新文件，已有文件请换名。快照包含独立记录、登记时内嵌的统计及曲线和已保存的全部全库版本，不含原始行情、模型或其他路径引用的文件。迁移时请另外保存那些原始材料。SHA-256 用于核对规范化内容的一致性，不能证明作者身份或研究结论。
 
 | 看到的结果 | 怎么处理 |
 | --- | --- |
 | 退出码 0，`status` 为 `ok` | 查看 `count`、本次 `added` 和 `unchanged`。校验时 `dashboard_current` 应为 `true` |
 | 退出码 2 | 按提示检查路径、库类型、版本、缺失字段或快照摘要。不要改数据库内部字段 |
-| 退出码 3，`dashboard_failed` | 若 `committed` 为 `true`，登记已保存。先用 `list` 核对，排除文件占用或权限问题，再重建看板 |
+| 退出码 3，`dashboard_failed` | 若 `committed` 为 `true`，登记已保存。先用 `list` 核对，排除文件占用或权限问题，查看 `outputs` 和 `pending`，再重建整套报表 |
 
 ```sh
 python -m engine.factor_library export-dashboard --library data/factors
 python -m engine.strategy_library export-dashboard --library data/strategies
 ```
 
-只执行已有库对应的那行。若同名 HTML 属于其他文件，先另存原件，程序不会直接覆盖。升级展示模板后，可用以上命令刷新旧页面。**个人登记只归档资料**。诊断分级、正式研究准入与独立审核仍需另行完成，`research_authorization` 始终为 `false`。
+只执行已有库对应的那行。若同名文件为其他资料或用户已修改的表格，请先移到库目录外保存。升级后可用以上命令刷新旧页面和配套表格。**个人登记只归档资料**。诊断分级、正式研究准入与独立审核仍需另行完成，`research_authorization` 始终为 `false`。

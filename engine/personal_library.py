@@ -229,24 +229,56 @@ def _key(row):
     return row["id"], row["version"]
 
 
+def _report(kind):
+    if kind == "factor":
+        from .report import factor_report
+        return factor_report
+    from .report import strategy_report
+    return strategy_report
+
+
+def _version(version):
+    if not isinstance(version, str) or not version or version.strip() != version:
+        raise ValueError("全库报表须有非空字符串 version")
+    return version
+
+
 def _parse(kind, path):
-    # 同一批次先完整解析，任意一条非法都不写库。
+    # 一次提交可以是单条、批量记录、原版结果清单或可迁移快照。
     path = Path(path).resolve()
+    if path.is_dir():
+        path = path / "report.json"
+        if path.is_symlink():
+            raise ValueError("结果目录入口不能是符号链接")
     folder = path.parent
+    sources = []
     if path.suffix.lower() == ".csv":
         raw = list(_csv_records(path))
     elif path.suffix.lower() == ".json":
         raw = _load(path)
-        if isinstance(raw, dict) and "schema" in raw:
-            if raw["schema"] != "personal-library-v1" or raw.get("kind") != kind:
+        if isinstance(raw, dict) and raw.get("schema") == f"{kind}-report-v1":
+            version = _version(raw.get("version"))
+            source = _report(kind).load_source(folder, raw)
+            # 固定成与备份恢复相同的可移植数据。之后的重建不依赖原路径。
+            source = json.loads(_json(source))
+            sources.append({"version": version, "data": source})
+            raw, folder = [], None
+        elif isinstance(raw, dict) and "schema" in raw:
+            if raw["schema"] not in ("personal-library-v1", "personal-library-v2") or raw.get("kind") != kind:
                 raise ValueError("快照类型或版本不匹配")
-            if raw.get("sha256") != _digest({"kind": kind, "records": raw.get("records")}):
+            body = {"kind": kind, "records": raw["records"]}
+            if raw["schema"] == "personal-library-v2":
+                sources = raw["sources"]
+                if not isinstance(sources, list) or not sources:
+                    raise ValueError("快照的全库版本为空")
+                body["sources"] = sources
+            if raw.get("sha256") != _digest(body):
                 raise ValueError("快照摘要不符")
             raw, folder = raw["records"], None
         elif isinstance(raw, dict):
             raw = [raw]
     else:
-        raise ValueError("仅支持 JSON 或 CSV 记录")
+        raise ValueError("仅支持 JSON、CSV 或含 report.json 的结果目录")
     if not isinstance(raw, list) or (not raw and folder is not None):
         raise ValueError("请至少提供一条记录")
     rows = []
@@ -255,7 +287,17 @@ def _parse(kind, path):
             rows.append(_normalize(kind, item, folder))
         except (KeyError, ValueError, TypeError, OSError) as exc:
             raise ValueError(f"第 {index} 条记录无效，{exc}") from exc
-    return rows
+    for snapshot in sources:
+        if not isinstance(snapshot, dict) or set(snapshot) != {"version", "data"}:
+            raise ValueError("全库版本结构有误")
+        _version(snapshot["version"])
+        source = snapshot["data"]
+        if (not isinstance(source, dict) or source.get("schema") != f"{kind}-report-v1"
+                or source.get("version") != snapshot["version"]):
+            raise ValueError("全库结果类型或版本与清单不一致")
+        # 验证转换只依赖已保存的字段，避免入库后丢失本机路径导致无法重建。
+        _report(kind).render([], source)
+    return rows, sources
 
 
 def _open(kind, root, create=False):
@@ -294,10 +336,24 @@ def _read(conn, kind):
     return records
 
 
-def _add(conn, kind, rows):
+def _sources(conn):
+    # v5 目录没有版本表。只读操作不改旧库，首次导入全库结果时再加表。
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reports'").fetchone():
+        return []
+    versions = []
+    for version, payload, signature in conn.execute("SELECT version,payload,sha256 FROM reports ORDER BY seq"):
+        item = {"version": _version(version), "data": json.loads(payload, object_pairs_hook=_unique)}
+        if _digest(item) != signature:
+            raise ValueError(f"请核对全库版本及其指纹 {version}")
+        versions.append(item)
+    return versions
+
+
+def _add(conn, kind, rows, sources):
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         seen = {_key(row): _digest(row) for row in _read(conn, kind)}
+        previous = _sources(conn)
         added = 0
         for item in rows:
             key = _key(item)
@@ -309,109 +365,213 @@ def _add(conn, kind, rows):
             conn.execute("INSERT INTO entries VALUES (?,?,?,?)", (*key, _json(item), signature))
             seen[key] = signature
             added += 1
+
+        # 一份矩阵、聚类及其成员只在同一全库版本内有效。重新提交旧版本不改变当前版本。
+        if sources:
+            conn.execute("CREATE TABLE IF NOT EXISTS reports (seq INTEGER PRIMARY KEY, version TEXT UNIQUE, "
+                         "payload TEXT NOT NULL, sha256 TEXT NOT NULL)")
+        existing = {s["version"]: _digest(s) for s in previous}
+        for item in sources:
+            version, signature = item["version"], _digest(item)
+            if version in existing:
+                if existing[version] != signature:
+                    raise ValueError(f"全库版本 {version} 已有不同内容，请更新 version")
+                continue
+            conn.execute("INSERT INTO reports(version,payload,sha256) VALUES (?,?,?)",
+                         (version, _json(item["data"]), signature))
+            existing[version] = signature
+            added += 1
+        if seen:
+            for item in previous + sources:
+                if any((key, item["version"]) in seen for key in _report(kind).members(item["data"])):
+                    raise ValueError("单独登记的标识及版本与全库成员重复，请核对来源或更换版本")
     return added
 
 
-def _dashboard(kind, rows):
-    template = Path(__file__).with_name("personal_dashboard.html").read_text(encoding="utf-8")
-    bank = Path(__file__).parent / "report" / f"{kind}_dashboard.html"
-    # 共享两套原看板的组件样式。个人记录没有完整的聚类和准入数据，单独填充简版字段。
-    _, start, body = bank.read_text(encoding="utf-8").partition("<style>")
-    css, end, _ = body.partition("</style>")
-    if not start or not end or not css.strip() or template.count("__BANK_CSS__") != 1:
-        raise ValueError("缺少原看板样式或个人视图插槽")
-    template = template.replace("__BANK_CSS__", css)
-    marker = "__LIBRARY_DATA__"
-    if template.count(marker) != 1:
-        raise ValueError("看板模板缺少唯一数据位置")
-    payload = _json({"kind": kind, "records": rows})
-    # 包括用户输入的公式在内，文本只能作为数据进入 HTML。
-    payload = payload.replace("<", r"\u003c").replace("\u2028", r"\u2028").replace("\u2029", r"\u2029")
-    return ("<!-- personal-library-v1 " + kind + " -->\n" + template.replace(marker, payload)).encode("utf-8")
+_FILES = {
+    "factor": ("因子总表_v9.xlsx", "dashboard.html"),
+    "strategy": ("策略库汇总总表.csv", "策略库汇总总表.md", "dashboard.html"),
+}
 
 
-def _refresh(conn, kind, root):
-    # 登记已提交。再次获取写锁后读取最新版本，避免并发导出较早快照。
+def _dashboard(kind, rows, source):
+    # 公开入口、个人登记和无需建库的直接导出只调用原版模板和表格逻辑。
+    payload = _report(kind).render(rows, source)
+    html = f"<!-- personal-library-v1 {kind} -->\n" + payload[0]
+    if kind == "factor":
+        from .report.factor_excel import workbook_bytes
+        tables = [workbook_bytes(payload[1])]
+    else:
+        tables = [payload[1], payload[2]]
+    return dict(zip(_FILES[kind], [*tables, html.encode("utf-8")], strict=True))
+
+
+def _describe(kind, rows, sources, state):
+    source = sources[-1]["data"] if sources else None
+    members = _report(kind).members(source) if source is not None else {}
+    state["count"] = len(rows) + len(members)
+    if sources:
+        state["report_versions"] = [item["version"] for item in sources]
+        state["current_version"] = sources[-1]["version"]
+        state["current_members"] = len(members)
+    return source, members
+
+
+def _publish(root, outputs, state, conn=None):
+    # 文件写入标记存在库内，防止覆盖同名的手工报表。旧 HTML 只认原生成器的标识行。
+    written = {}
+    if conn is not None:
+        conn.execute("CREATE TABLE IF NOT EXISTS rendered (name TEXT PRIMARY KEY, sha256 TEXT NOT NULL)")
+        written = dict(conn.execute("SELECT name,sha256 FROM rendered"))
+    state["outputs"] = {}
+    state.setdefault("pending", list(outputs))
+    for name, data in outputs.items():
+        target = root / name
+        if target.is_symlink() or (target.exists() and not target.is_file()):
+            raise ValueError(f"目标不是普通文件 {name}")
+        if target.exists():
+            old = target.read_bytes()
+            if name in written:
+                owned = hashlib.sha256(old).hexdigest() == written[name]
+            else:
+                owned = (name == "dashboard.html" and conn is not None
+                         and old.startswith(data.partition(b"\n")[0] + b"\n"))
+            if not owned:
+                raise ValueError(f"{name} 为其他文件或已手动修改，请先移至其他位置")
+    for name, data in outputs.items():
+        target = root / name
+        signature = hashlib.sha256(data).hexdigest()
+        if written.get(name) != signature or not target.exists():
+            draft = root / (".dashboard-" + uuid4().hex + ".tmp")
+            with draft.open("xb") as stream:
+                stream.write(data)
+            os.replace(draft, target)
+            if conn is not None:
+                conn.execute("INSERT OR REPLACE INTO rendered VALUES (?,?)", (name, signature))
+        state["outputs"][name] = str(target)
+        state["pending"].remove(name)
+    state["dashboard"] = str(root / "dashboard.html")
+
+
+def _refresh(conn, kind, root, state):
+    # 已提交登记。再次取写锁，防止并发导出过期版本。单个文件受阻时，保留前面已成功写出的文件指纹。
     with conn:
         conn.execute("BEGIN IMMEDIATE")
-        rows = _read(conn, kind)
-        content = _dashboard(kind, rows)
-        target = root / "dashboard.html"
-        if target.is_symlink():
-            raise ValueError("拒绝写入看板符号链接")
-        if target.exists():
-            with target.open("rb") as stream:
-                if stream.readline(100) != content.splitlines(keepends=True)[0]:
-                    raise ValueError("dashboard.html 不是本库生成的文件，请先保留原件")
-        draft = root / (".dashboard-" + uuid4().hex + ".tmp")
-        with draft.open("xb") as stream:
-            stream.write(content)
-        os.replace(draft, target)
-        return len(rows)
+        rows, sources = _read(conn, kind), _sources(conn)
+        source, _ = _describe(kind, rows, sources, state)
+        outputs = _dashboard(kind, rows, source)
+        try:
+            _publish(root, outputs, state, conn)
+        except (OSError, ValueError) as exc:
+            state["error"] = str(exc)
+
+
+def _snapshot(kind, records, sources, path, state):
+    if path.suffix.lower() != ".json":
+        raise ValueError("快照输出文件须为 .json")
+    package = {"kind": kind, "records": records}
+    if sources:
+        package["sources"] = sources
+    package.update(schema="personal-library-v2" if sources else "personal-library-v1", sha256=_digest(package))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8", newline="\n") as out:
+        out.write(_json(package) + "\n")
+    state.update(snapshot=str(path), sha256=package["sha256"])
 
 
 def _run(kind, args):
-    root = args.library
     cmd = args.command
-    items = _parse(kind, args.input) if cmd == "add" else []
-    state = {"kind": kind, "library": str(root), "research_authorization": False}
+    state = {"kind": kind, "research_authorization": False, "status": "ok"}
+    if cmd == "demo-source":
+        args.out.mkdir(parents=True, exist_ok=False)
+        _report(kind).demo_source(args.out)
+        state["manifest"] = str(args.out / "report.json")
+        return state
+    if cmd in ("add", "render"):
+        items, incoming = _parse(kind, args.input)
+    if cmd == "render":
+        if args.version:
+            incoming = [s for s in incoming if s["version"] == args.version]
+            if not incoming:
+                raise ValueError("未找到所选全库版本")
+        source, _ = _describe(kind, items, incoming, state)
+        outputs = _dashboard(kind, items, source)
+        args.out.mkdir(parents=True, exist_ok=False)
+        _publish(args.out, outputs, state)
+        return state
+
+    root = args.library
+    state["library"] = str(root)
     with closing(_open(kind, root, cmd == "init")) as conn:
         if cmd == "add":
-            added = _add(conn, kind, items)
-            state.update(added=added, unchanged=len(items) - added)
+            added = _add(conn, kind, items, incoming)
+            state.update(added=added, unchanged=len(items) + len(incoming) - added)
         if cmd in ("init", "add", "export-dashboard"):
+            state["pending"] = list(_FILES[kind])
             try:
-                state["count"] = _refresh(conn, kind, root)
-            except (OSError, ValueError, sqlite3.Error) as exc:
+                _refresh(conn, kind, root, state)
+            except (OSError, ValueError, sqlite3.Error, ImportError, KeyError, TypeError, IndexError, OverflowError) as exc:
+                state["error"] = str(exc)
+            if "error" in state:
                 state.update(status="dashboard_failed", committed=cmd in ("init", "add"),
-                             error=str(exc), recovery="保留库文件，排除错误后运行 export-dashboard")
-                return state
-            state["dashboard"] = str(root / "dashboard.html")
-        else:
-            records = _read(conn, kind)
-            state["count"] = len(records)
-            if cmd == "list":
-                state["records"] = [{k: v for k, v in r.items() if k not in ("summary", "report", "nav")}
-                                    for r in records]
-            elif cmd == "show":
-                match = [r for r in records if _key(r) == (args.id, args.version)]
-                if not match:
-                    raise ValueError("没有该标识和版本的记录")
-                state["record"] = match[0]
-            elif cmd == "validate":
-                path = root / "dashboard.html"
-                if conn.execute("PRAGMA quick_check").fetchone() != ("ok",):
-                    raise ValueError("数据库结构检查失败")
-                if not path.is_file() or path.is_symlink() or path.read_bytes() != _dashboard(kind, records):
-                    raise ValueError("结构化记录校验通过，看板缺失或过期。请运行 export-dashboard")
-                state["dashboard_current"] = True
-            elif cmd == "export":
-                if args.output.suffix.lower() != ".json":
-                    raise ValueError("快照输出文件须为 .json")
-                package = {"kind": kind, "records": records}
-                package.update(schema="personal-library-v1", sha256=_digest(package))
-                args.output.parent.mkdir(parents=True, exist_ok=True)
-                with args.output.open("x", encoding="utf-8", newline="\n") as out:
-                    out.write(_json(package) + "\n")
-                state["snapshot"] = str(args.output)
-                state["sha256"] = package["sha256"]
-    return {**state, "status": "ok"}
+                             recovery="保留库文件，核对未刷新的报表，排除错误后运行 export-dashboard")
+            return state
+
+        conn.execute("BEGIN")
+        records, sources = _read(conn, kind), _sources(conn)
+        source, members = _describe(kind, records, sources, state)
+        if cmd == "list":
+            state["records"] = [{k: v for k, v in r.items() if k not in ("summary", "report", "nav")}
+                                for r in records]
+            for ident, row in members.items():
+                state["records"].append({"id": ident, "version": state["current_version"],
+                                         "name": row.get("cn_name") or row.get("name") or ident,
+                                         "source": "report.json"})
+        elif cmd == "show":
+            for row in records:
+                if _key(row) == (args.id, args.version):
+                    state["record"] = row
+                    return state
+            for saved in sources:
+                if saved["version"] == args.version:
+                    row = _report(kind).members(saved["data"]).get(args.id)
+                    if row is not None:
+                        state.update(record=row, report_version=args.version)
+                        return state
+            raise ValueError("没有该标识和版本的记录")
+        elif cmd == "validate":
+            if conn.execute("PRAGMA quick_check").fetchone() != ("ok",):
+                raise ValueError("数据库结构检查失败")
+            for name, expected in _dashboard(kind, records, source).items():
+                path = root / name
+                if path.is_symlink() or not path.is_file() or path.read_bytes() != expected:
+                    raise ValueError(f"记录校验通过，{name} 缺失或过期。请核对原件后运行 export-dashboard")
+            state["dashboard_current"] = True
+        elif cmd == "export":
+            _snapshot(kind, records, sources, args.output, state)
+    return state
 
 
 def main(kind, argv=None):
     label = {"factor": "因子", "strategy": "策略"}[kind]
     cli = argparse.ArgumentParser(description=f"个人{label}库。离线登记和查阅，不晋升正式研究资产。")
     tasks = cli.add_subparsers(dest="command", required=True)
+    demo = tasks.add_parser("demo-source", help="创建完整的合成报表输入样例")
+    demo.add_argument("--out", type=Path, required=True, help="新的样例目录")
+    render = tasks.add_parser("render", help="不建库，直接从报表清单、快照或记录生成原版报表")
+    render.add_argument("--input", type=Path, required=True, help="report.json、输入目录、快照或个人记录")
+    render.add_argument("--out", type=Path, required=True, help="尚不存在的输出目录")
+    render.add_argument("--version", help="恢复快照内指定的全库版本，默认最新")
     for name, help_text in (
-        ("init", "初始化空目录和离线看板"), ("add", "批量登记或从 JSON 快照恢复"),
+        ("init", "初始化空目录和离线看板"), ("add", "登记个人记录、全库清单或恢复快照"),
         ("list", "列出记录索引"), ("show", "按标识和版本查看完整记录"),
         ("validate", "校验结构化记录及看板一致性"), ("export", "导出可迁移 JSON 快照"),
-        ("export-dashboard", "从库重新生成离线 HTML"),
+        ("export-dashboard", "从库重新生成 HTML 和配套表格"),
     ):
         cmd = tasks.add_parser(name, help=help_text)
         cmd.add_argument("--library", type=Path, required=True, help="此个人库专用目录")
         if name == "add":
-            cmd.add_argument("--input", type=Path, required=True, help="JSON 单条、数组、快照或 CSV 表")
+            cmd.add_argument("--input", type=Path, required=True, help="report.json、输入目录、JSON 记录、快照或 CSV")
         if name == "show":
             cmd.add_argument("--id", required=True)
             cmd.add_argument("--version", required=True)
@@ -422,6 +582,6 @@ def main(kind, argv=None):
         result = _run(kind, args)
         print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
         return 0 if result["status"] == "ok" else 3
-    except (OSError, ValueError, TypeError, KeyError, OverflowError, csv.Error, sqlite3.Error) as exc:
+    except (OSError, ValueError, TypeError, KeyError, IndexError, ImportError, OverflowError, csv.Error, sqlite3.Error) as exc:
         print(f"{kind}_library: {exc}", file=sys.stderr)
         return 2

@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 有行情，想从预设候选算因子 | [因子回放](factor-replay.md) | 逐候选统计、失败原因、可登记记录 |
 | 有行情和目标权重，想做账户回放 | [策略回放](strategy-replay.md) | 成交、净值、试验角色和诊断 |
+| 已有自己的因子库或策略库 | [因子结果接入](factor-reports.md)或[策略结果接入](strategy-reports.md) | 直接生成原版 HTML，因子端带五页 Excel，策略端带汇总 CSV 与 Markdown |
 | 有现成公式、规则或评估报告 | [个人库](personal-libraries.md) | 各自的 SQLite 文件、离线看板与可迁移快照 |
 | 有现成分数或收益 | [因子评估](#factor) 或 [策略诊断](#strategy) | 不必回放行情即可计算统计 |
 

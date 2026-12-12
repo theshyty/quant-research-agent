@@ -1,5 +1,11 @@
 # 版本记录
 
+## 2026-12-12 · 复用原版报表生成器
+
+- 因子库和策略库分别接入原版页面、交互和报表组装逻辑，停用单独的简版页面。旧登记和快照仍可读取。
+- [因子库](docs/factor-reports.md)入库后生成五页 Excel 和看板。[策略库](docs/strategy-reports.md)同步生成看板和 CSV、Markdown 总表。
+- 新增 `demo-source` 生成完整合成输入，`render` 直接读取自有结果生成报表。已有 [`add`](docs/personal-libraries.md) 也能登记带版本的全库结果。旧库可以执行 `export-dashboard` 刷新全部报表。
+
 ## 2026-12-12 · 个人库与单轮离线回放
 
 - 新增独立的[因子任务](docs/factor-replay.md)和[策略任务](docs/strategy-replay.md)。按预设输入执行一轮，保留输入指纹、失败说明和可登记的记录，策略端按需接收冻结预测。

@@ -6,31 +6,52 @@
 
 ## 下载后怎样运行
 
-[下载 main 分支 ZIP](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip)，解压后进入包含 `requirements.txt` 的目录。**普通 CPU、Python 3.11+ 即可跑示例**，推荐 64 位 Python 3.12。先看 [Windows / macOS / Linux 安装步骤](docs/08-environment.md)，在选好的环境运行 `python -m pip install -r requirements.txt`。示例使用合成数据，无需外接数据库、行情账号、模型密钥或 GPU。
+[下载 main 分支 ZIP](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip)，解压后进入包含 `requirements.txt` 的目录。普通 CPU、64 位 Python 3.11+ 即可，推荐 3.12。按 [Windows / macOS / Linux 安装步骤](docs/08-environment.md)执行 `python -m pip install -r requirements.txt`。无需连接作者的数据库，也无需模型密钥、GPU、Node 或安装 Excel。
 
-下面**任选一组**。每组第一行就能完成一轮回放，后两行把结果存入你自己的库并生成离线网页。只想登记现有资料，可以直接使用 [JSON 或 CSV](docs/personal-libraries.md)，只需 Python 标准库和浏览器。
+## 先用合成数据看完整报表
 
-### 因子研究
+因子端和策略端各自使用原版看板和报表生成代码。下面任选一组。第一行创建可以替换的数据样例，第二行初始化自己的空库，第三行登记整份结果并自动更新报表。**已有个人库请跳过 `init`**。示例、数据库和生成的文件都保存在本机。
+
+### 因子库
+
+```sh
+python -m engine.factor_library demo-source --out runs/factor-source
+python -m engine.factor_library init --library data/factors
+python -m engine.factor_library add --library data/factors --input runs/factor-source/report.json
+```
+
+打开 `data/factors/dashboard.html` 查看因子分组、逐月热力图、期限衰减、相关簇和用途。`data/factors/因子总表_v9.xlsx` 包含综合体检、逐月 RankIC、逐月 G10 超额、动态相关性簇和策略分桶推荐池五张表。[接入自己的因子数据](docs/factor-reports.md)
+
+### 策略库
+
+```sh
+python -m engine.strategy_library demo-source --out runs/strategy-source
+python -m engine.strategy_library init --library data/strategies
+python -m engine.strategy_library add --library data/strategies --input runs/strategy-source/report.json
+```
+
+打开 `data/strategies/dashboard.html` 查看各资金档位、账户窗口、净值、回撤和审计信息。汇总表以 `策略库汇总总表.csv` 和 `策略库汇总总表.md` 存在同一目录。[接入自己的策略数据](docs/strategy-reports.md)
+
+**已有自己的库**，可把读取结果对齐样例字段，修改本端 `report.json` 中的相对路径，执行 `render` 直接生成报表。无需再建 SQLite 库。以下命令也可先用刚才的样例试运行。
+
+```sh
+python -m engine.factor_library render --input runs/factor-source/report.json --out runs/factor-report
+python -m engine.strategy_library render --input runs/strategy-source/report.json --out runs/strategy-report
+```
+
+[个人库操作手册](docs/personal-libraries.md)讲解如何保留已有登记、输入单条公式或规则、更新版本、备份和恢复。缺少研究证据时，原版页面和表格只展示已提供的内容。页面按输入口径展示，个人登记不会自动晋升为已验证研究。
+
+## 从行情开始试一轮
+
+以下回放分别模拟一轮预设任务。任选一项即可，`--out` 每次使用新目录。检查 `receipt.json` 后，可把上面 `add` 命令的 `--input` 换成本轮生成的 `records.json`。
 
 ```sh
 python -m engine.factor_replay demo --out runs/factor-replay
-python -m engine.factor_library init --library data/factors
-python -m engine.factor_library add --library data/factors --input runs/factor-replay/records.json
-```
-
-打开 **`data/factors/dashboard.html`** 查看公式、IC、覆盖率和分组统计。示例特意安排一个候选的历史长度不足，`receipt.json` 记录一项成功和一项失败，只有可计算的记录进入清单。[替换行情和因子任务单](docs/factor-replay.md)
-
-### 策略研究
-
-```sh
 python -m engine.strategy_replay demo --out runs/strategy-replay
-python -m engine.strategy_library init --library data/strategies
-python -m engine.strategy_library add --library data/strategies --input runs/strategy-replay/records.json
 ```
 
-打开 **`data/strategies/dashboard.html`** 查看规则、诊断和净值曲线。示例用同一段合成行情回放两个候选和一个基线，不读取因子库。逐笔执行和费后收益在 `orders.csv`、`trials.csv`。[替换行情、账户和目标权重](docs/strategy-replay.md)
-
-`init` 每个库只运行一次。`--out` 每次换新目录。库和网页均留在本机。[查询、校验、备份和恢复](docs/personal-libraries.md)可分别进行。工程通过或完成个人登记均不授予研究、交易或部署权限。
+- [因子示例](docs/factor-replay.md)特意安排一个候选历史长度不足，回执记录一项成功和一项失败。
+- [策略示例](docs/strategy-replay.md)在同一段行情中独立回放两个候选和一个基线。逐笔执行和费后收益分别在 `orders.csv` 和 `trials.csv`。
 
 ## 我已经有自己的数据
 

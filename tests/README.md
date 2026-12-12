@@ -6,6 +6,9 @@
 | --- | --- |
 | [因子回放](test_factor_replay.py) | 冻结候选、成熟标签、因果时点、历史不足及原样重放 |
 | [策略回放](test_strategy_replay.py) | 账户和费用、角色、任务指纹、可选交接和样本冲突 |
+| [因子原版报表](test_factor_report.py) | 完整输入、月表、用途、聚类和原版页面 |
+| [五页 Excel](test_factor_excel.py) | 版式、数据、公式、条件格式及边界情况 |
+| [策略原版报表](test_strategy_report.py) | 账户档位、窗口、曲线、归档与汇总表 |
 | [个人库](test_personal_library.py) | 空库、冲突回滚、快照迁移、证据和看板重建 |
 | [因子入口](test_factor_eval.py) | 长表、期限、分数方向、资格、标签缺失、分组及文件输出 |
 | [策略入口](test_strategy_eval.py) | 试验角色、样本切分、七项硬性检查、统计分级、红旗和部署条件 |
@@ -19,7 +22,7 @@
 只验证基础命令时，在安装[基础依赖](../requirements.txt)和 pytest 后，从仓库根目录运行以下命令。
 
 ```sh
-python -m pytest -q tests/test_factor_eval.py tests/test_strategy_eval.py tests/test_handoff.py tests/test_factor_replay.py tests/test_strategy_replay.py tests/test_personal_library.py
+python -m pytest -q tests/test_factor_eval.py tests/test_strategy_eval.py tests/test_handoff.py tests/test_factor_replay.py tests/test_strategy_replay.py tests/test_personal_library.py tests/test_factor_report.py tests/test_strategy_report.py tests/test_factor_excel.py
 ```
 
 完整测试还涉及 scikit-learn、PyTorch、LightGBM 等，按[环境说明](../docs/08-environment.md)准备。本次 Windows 验证先导入 PyTorch。

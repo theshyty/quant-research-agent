@@ -6,8 +6,8 @@
 
 | 想用的部分 | 本机要准备什么 | 使用者需提供的文件 |
 | --- | --- | --- |
-| 登记、备份、校验、生成 HTML | Python 3.11+ 含标准库 `sqlite3`，打开网页用支持 JavaScript 的浏览器 | 一条定义、规则或已有快照。也可先用[两个模板](personal-libraries.md) |
-| 两套回放、单项评估和交接 | 64 位 Python 3.12 为推荐环境，普通 CPU、pip、[四个包](../requirements.txt) | `demo` 自带合成输入，无需数据账号、外部数据库、GPU、模型密钥或 Office |
+| 单条定义、备份、离线报表 | Python 3.11+ 含标准库 `sqlite3`，打开网页用支持 JavaScript 的浏览器 | 一条定义、规则或已有快照。也可先用[两个模板](personal-libraries.md) |
+| 完整数据源、两套回放、单项评估和交接 | 64 位 Python 3.12 为推荐环境，普通 CPU、pip、[四个包](../requirements.txt) | `demo` 自带合成输入，无需数据账号、外部数据库、GPU、模型密钥或 Office |
 | 自己的研究 | 上述环境和有权限使用的数据。完整研究还需自己的假设、时点规则、样本与账本 | [评估和诊断文件](README.md)、[行情映射](07-bring-your-own-data.md)或[预先确定的任务](../agents/README.md) |
 | 张量计算、模型或全部测试 | 依下表准备可选依赖，部分模块需要 CUDA | 模型参数和运行资源由调用者准备 |
 
@@ -67,7 +67,7 @@ python -c "import torch, pytest; raise SystemExit(pytest.main(['tests','-q','-p'
 
 [测试目录](../tests/README.md) 列出覆盖范围。测试使用合成输入和临时参数包，不需要作者数据库。它们不是市场回测，不能说明策略盈利、历史数据完整或所有硬件均兼容。
 
-2026-12-12 在已有 Windows 环境运行 **246 项合成测试，全部通过，无跳过**。另用 Python 的 `-S` 模式运行两端的个人库命令，确认无需加载第三方包也可登记、校验、生成看板和恢复快照。详见[测试说明](../tests/README.md)。
+[测试说明](../tests/README.md)列出生成、归档、统计和回放的核查范围。个人记录及合成看板可单独验证。完整输入中的 Parquet 表需要 PyArrow。
 
 ### 首版验证记录
 
@@ -88,8 +88,9 @@ python -c "import torch, pytest; raise SystemExit(pytest.main(['tests','-q','-p'
 
 ## 报表和平台
 
-[个人库](personal-libraries.md)沿用因子、策略两套看板的样式，登记后自动生成可直接打开的 HTML。没有完整研究证据时只展示已有字段。源目录中的 HTML 是模板，请打开你在库目录生成的 `dashboard.html`。
+[个人库](personal-libraries.md)和直接生成命令共用同一套原版模板。清单、输入、输出目录都由使用者指定。查看页面时打开输出目录的 `dashboard.html`。
 
-[因子报表函数](../engine/report/factor_payload.py)保留已有的工作簿载荷组织及 Excel 文件收尾处理。完整的五页工作簿还依赖全库体检、聚类、推荐池和本机报表运行环境。公开命令不生成该工作簿，不会覆盖使用者的 Excel。
+- [因子报表](factor-reports.md)自动生成五页 Excel。工作簿样式来自原生成器对纯合成输入的输出，写表使用 Python 标准库，保留表头、筛选、条件格式和跨页公式。打开 Excel 用支持 XLSX 的表格软件，各软件渲染字体和重新计算公式的行为可能不同。
+- [策略报表](strategy-reports.md)自动生成 HTML、汇总 CSV 和 Markdown，支持不同资金档与窗口。只有一条净值线时不能推断其他档位的成本和成交。
 
 [下一篇：已知限制](09-known-limitations.md)

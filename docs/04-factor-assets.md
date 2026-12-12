@@ -26,6 +26,6 @@
 
 使用[个人因子库](personal-libraries.md)保存公式和可选的统计快照。运行 `factor_library add` 后打开库目录中的 `dashboard.html`。审阅时自行核对标签口径、可知时点、切分和聚类证据。
 
-个人视图复用[因子看板模板](../engine/report/factor_dashboard.html)的样式。[报表载荷函数](../engine/report/factor_payload.py)供已有全库体检和聚类结果的使用者对接完整报表。正式登记与 Excel 生成还需要相应的档案和报表环境。
+[因子报表](factor-reports.md)使用原版[因子看板](../engine/report/factor_dashboard.html)和[五表生成逻辑](../engine/report/factor_payload.py)，登记后自动输出 Excel。也可直接把自己的研究结果映射成目录、月表、期限表、矩阵与聚类，无需另建库。
 
 [返回因子研究](03-factor-research.md) · [另一套独立系统：策略研发](05-strategy-layers.md) · [可选对接协议](../specs/research-handoff.md)

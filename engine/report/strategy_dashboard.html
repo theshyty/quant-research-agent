@@ -203,8 +203,8 @@
 <body>
   <header class="masthead">
     <div class="masthead-inner">
-      <div><h1>v9 策略库看板</h1><p>冻结回测 · 费后收益 · 归零估值下界</p></div>
-      <p class="benchmark">全收益基准<br>中证1000 / 沪深300</p>
+      <div><h1>v9 策略库看板</h1><p id="library-origin">自备策略与附件 · 登记状态由输入声明</p></div>
+      <p class="benchmark" id="bank-benchmarks">全收益基准按所提供的附件展示</p>
     </div>
   </header>
   <main>
@@ -245,6 +245,8 @@
       <header class="detail-header">
         <h2 id="detail-name" class="detail-name" tabindex="-1"></h2>
         <div id="detail-badges" class="badge-line"></div>
+        <p id="missing-evidence" class="caption"></p>
+        <div id="personal-evidence" class="architecture" hidden></div>
         <div id="sample-timeline" class="timeline" aria-label="冻结样本切分"></div>
       </header>
       <div id="amount-tabs" class="tabs" role="tablist" aria-label="资金档位"></div>
@@ -371,14 +373,17 @@
   }
   let data;
   try { data=JSON.parse(rawJsonText); } catch { showLoadNotice('策略看板数据无法读取','嵌入的数据不是有效 JSON；请保留原文件并从自己的库重新导出。'); return; }
-  if (!data || !Array.isArray(data.strategies)) { showLoadNotice('策略看板数据不完整','此模板需要原有策略看板的数据结构。简版个人记录请由个人库导出，不要直接替换为其他格式。'); return; }
+  if (!data || !Array.isArray(data.strategies)) { showLoadNotice('策略看板数据不完整','请使用策略库的 render 或 export-dashboard 命令重新生成。'); return; }
   if (!data.strategies.length) { showLoadNotice('当前策略库没有记录','空库可以正常保存。登记自己的策略规则、诊断或净值后，再导出看板查看。'); window.strategyBankReady={count:0,offline:true,status:'empty'}; return; }
   const strategies = data.strategies;
-  const amountOrder = ['top10', 'top20', 'S1', 'S2', 'S3', 'S4', 'S5'];
+  $('library-origin').textContent = [data.synthetic ? '合成报表快照' : '自备策略与附件',data.version,'状态为输入声明，展示不授予研究准入'].filter(Boolean).join(' · ');
+  const recordLabel = s => [s.strategy_id, !s.personal && data.version ? '版本 ' + data.version : null,
+    (s.personal ? s.personal.synthetic : data.synthetic) ? '合成' : null].filter(Boolean).join(' · ');
+  const amountOrder = ['top10', 'top20', 'S1', 'S2', 'S3', 'S4', 'S5', 'personal'];
   const coreAmounts = ['top10', 'top20', 'S1', 'S4'];
-  const amountColors = {top10:'#966b18', top20:'#17794f', S1:'#336b87', S2:'#57669a', S3:'#24817f', S4:'#ba4b43', S5:'#885891'};
+  const amountColors = {top10:'#966b18', top20:'#17794f', S1:'#336b87', S2:'#57669a', S3:'#24817f', S4:'#ba4b43', S5:'#885891', personal:'#16776e'};
   const windowNames = {full:'Full', dev:'Dev', test_cont:'连续 Test', test_standalone:'独立 Test'};
-  const statusNames = {active:'正式入库', watch:'储备观察', pending_small_check:'待小资金核查', archived_ref:'归档参考'};
+  const statusNames = {personal:'个人登记', active:'已标记 active', watch:'储备观察', pending_small_check:'待小资金核查', archived_ref:'归档参考'};
   const verdictNames = {
     both_robust:'双臂稳健', only_top20_robust:'Top20 稳健', only_top10_robust:'Top10 稳健',
     neither_robust:'两臂未达阈值', threshold_not_met:'未达阈值', insufficient_evidence:'证据不足', pending:'待核查',
@@ -406,15 +411,15 @@
   const option = (value, label) => `<option value="${html(value)}">${html(label)}</option>`;
   const state = {selected:null, sort:'cagr', direction:-1, amount:'all', navView:'nav', heatAmount:null, correlationView:'raw'};
   const metricSpecs = {
-    cagr:['4 年费后年化','full','cagr_lower',percent],
+    cagr:['全窗费后年化','full','cagr_lower',percent],
     testCont:['连续盲测年化','test_cont','cagr_lower',percent],
     testIsolated:['独立盲测年化','test_standalone','cagr_lower',percent],
     excess:['相对中证1000超额','full','excess_h00852_lower',points],
-    sharpe:['4 年夏普比率','full','sharpe_lower',number],
-    maxDrawdown:['4 年最大回撤','full','max_drawdown_lower',percent],
+    sharpe:['全窗夏普比率','full','sharpe_lower',number],
+    maxDrawdown:['全窗最大回撤','full','max_drawdown_lower',percent],
     turnover:['年单边换手','full','turnover_ann',times]
   };
-  const chartAmountLabels = {top10:['Top10','100万'], top20:['Top20','100万'], S1:['1,000万','1×'], S2:['1,000万','2×'], S3:['5,000万','1×'], S4:['5,000万','2×'], S5:['1亿','1×']};
+  const chartAmountLabels = {top10:['Top10','100万'], top20:['Top20','100万'], S1:['1,000万','1×'], S2:['1,000万','2×'], S3:['5,000万','1×'], S4:['5,000万','2×'], S5:['1亿','1×'], personal:['自备','净值']};
 
   function kpi(label, value, note = '', tone = '', compact = false) {
     return `<article class="kpi${compact ? ' compact' : ''}"><span class="kpi-label">${html(label)}</span>
@@ -429,10 +434,10 @@
     const statusCount = status => strategies.filter(s => s.status === status).length;
     const robustCount = strategies.filter(s => ['both_robust','only_top20_robust'].includes(robustVerdict(s))).length;
     $('overview').innerHTML = [
-      kpi('策略总数', strategies.length), kpi('正式入库', statusCount('active'), '', 'green'),
+      kpi('策略总数', strategies.length), kpi('标记 active', statusCount('active'), '', 'green'),
       kpi('储备观察', statusCount('watch'), '', 'gold'), kpi('小资金稳健', robustCount, '双臂或 Top20 通过'),
-      kpi('最高 4 年年化', cagrLeader ? percent(windowData(cagrLeader,'S1').cagr_lower) : '—', cagrLeader?.strategy_id),
-      kpi('最高 4 年夏普', sharpeLeader ? number(windowData(sharpeLeader,'S1').sharpe_lower) : '—', sharpeLeader?.strategy_id)
+      kpi('最高 全窗年化', cagrLeader ? percent(windowData(cagrLeader,'S1').cagr_lower) : '—', cagrLeader?.strategy_id),
+      kpi('最高 全窗夏普', sharpeLeader ? number(windowData(sharpeLeader,'S1').sharpe_lower) : '—', sharpeLeader?.strategy_id)
     ].join('');
   }
 
@@ -479,14 +484,14 @@
     ['name','策略名称 / ID',s=>s.strategy_name], ['status','状态',s=>statusNames[s.status] ?? s.status],
     ['type','策略类型',s=>s.strategy_type], ['model','模型族',s=>s.model_family],
     ['model-archive','模型参数存档',s=>s.model_archive_label], ['factors','因子数',s=>s.factor_count,count],
-    ['cagr','4 年年化',s=>windowData(s,'S1').cagr_lower,percent], ['excess','1000 超额',s=>windowData(s,'S1').excess_h00852_lower,points],
+    ['cagr','全窗年化',s=>windowData(s,'S1').cagr_lower,percent], ['excess','1000 超额',s=>windowData(s,'S1').excess_h00852_lower,points],
     ['dd','最大回撤',s=>windowData(s,'S1').max_drawdown_lower,percent], ['sharpe','夏普',s=>windowData(s,'S1').sharpe_lower,number],
     ['test','连续盲测',s=>windowData(s,'S1','test_cont').cagr_lower,percent], ['top20','100万 Top20',s=>windowData(s,'top20').cagr_lower,percent],
     ['top10','100万 Top10',s=>windowData(s,'top10').cagr_lower,percent], ['stress','5,000万 + 2×',s=>windowData(s,'S4').cagr_lower,percent],
     ['robust','小资金稳健',s=>verdictNames[robustVerdict(s)] ?? robustVerdict(s)]
   ];
-  const searchText = strategy => [strategy.strategy_name, strategy.strategy_id, strategy.internal_code, strategy.strategy_type,
-    strategy.model_family, strategy.factor_summary, strategy.notes, ...strategy.factor_list,
+  const searchText = strategy => [strategy.strategy_name, recordLabel(strategy), strategy.internal_code, strategy.strategy_type,
+    strategy.model_family, strategy.factor_summary, strategy.notes, ...strategy.factor_list, strategy.personal?.rules, strategy.personal?.tags,
     ...Object.values(strategy.model_detail ?? {}), ...Object.values(strategy.trading_setup ?? {})].join(' ').normalize('NFKC').toLowerCase();
   const searchIndex = new Map(strategies.map(s => [s.strategy_id, searchText(s)]));
 
@@ -512,7 +517,7 @@
 
   function registryCell(strategy, key, get, format) {
     if (key === 'name') return `<button type="button" class="strategy-open" aria-controls="detail" aria-expanded="${state.selected === strategy}">
-      ${html(strategy.strategy_name)}<span class="strategy-id">${html(strategy.strategy_id)}</span></button>`;
+      ${html(strategy.strategy_name)}<span class="strategy-id">${html(recordLabel(strategy))}</span></button>`;
     if (key === 'status') return badge(strategy.status,statusNames);
     if (key === 'robust') return badge(robustVerdict(strategy),verdictNames);
     const value = get(strategy);
@@ -567,7 +572,20 @@
     state.heatAmount = null;
     hideTooltip();
     $('detail-name').textContent = strategy.strategy_name;
-    $('detail-badges').innerHTML = `<span class="strategy-id">${html(strategy.strategy_id)}</span>${badge(strategy.status,statusNames)}
+    const personal = strategy.personal;
+    $('missing-evidence').textContent = strategy.missing?.length ? '未提供 ' + strategy.missing.join('、') : '';
+    $('personal-evidence').hidden = !personal;
+    $('personal-evidence').innerHTML = personal ? [
+      cardDetails('个人登记', [['规则',personal.rules],['版本',personal.version],['来源',personal.source],
+        ['说明',strategy.notes],['基准',personal.benchmark],['成本口径',personal.cost],['标签',personal.tags?.join('、')],
+        ['合成标志',personal.synthetic == null ? null : personal.synthetic ? '是' : '否']]),
+      cardDetails('候选诊断', [['诊断状态',personal.status ?? '未提供'],['候选',personal.selected],
+        ['窗口',auditSpan(personal.start,personal.end)],['候选数',count(personal.n_candidates)],['有效试验数',number(personal.N_eff,4)],
+        ['PBO',percent(personal.pbo)],['DSR',percent(personal.dsr)],['F2',personal.F2==null?'未提供':personal.F2?'触发':'未触发'],
+        ['证据等级',personal.admission?.grade],['角色',Object.entries(personal.roles ?? {}).map(([k,v])=>k+'='+v).join('、')]])
+    ].join('') : '';
+    $('bank-benchmarks').textContent = personal ? '自备基准 · ' + (personal.benchmark ?? '未提供') : '原版基准列 · H00852 / H00300';
+    $('detail-badges').innerHTML = `<span class="strategy-id">${html(recordLabel(strategy))}</span>${badge(strategy.status,statusNames)}
       <span class="badge">${html(strategy.tier_badge)}</span><span class="badge">${html(strategy.model_family)}</span>
       <span class="badge">${count(strategy.factor_count)} 个因子</span>${badge(robustVerdict(strategy),verdictNames)}
       ${strategy.small_account_100w?.diagnostic_only ? '<span class="badge watch">小账户仅供诊断</span>' : ''}`;
@@ -829,7 +847,7 @@
     const hasDaily = series.some(row => row.daily);
     const mixed = hasDaily && series.some(row => !row.daily);
     $('nav-views').querySelectorAll('[data-nav-view]').forEach(button => button.setAttribute('aria-pressed',button.dataset.navView === state.navView));
-    $('nav-frequency').textContent = series.length ? (mixed ? '日频及月末 · Full' : hasDaily ? '日频 · Full' : '月末 · Full') : '';
+    $('nav-frequency').textContent = strategy.personal && series.length ? '日频 · 自备净值' : series.length ? (mixed ? '日频及月末 · Full' : hasDaily ? '日频 · Full' : '月末 · Full') : '';
     $('nav-legend').innerHTML = '';
     $('nav-note').textContent = missing.length ? `${missing.map(amountShort).join('、')}暂无归档曲线，可查指标、费用及窗口明细。` : '';
     if (!series.length) {
@@ -871,7 +889,7 @@
       + stockAxis + navDates(dates,Math.max(2,Math.floor((right-left)/95)+1),x,bottom) + paths + hits);
     $('nav-legend').innerHTML = plotted.map(line=>swatch(mixed && !line.daily ? `${line.label}（月末）` : line.label,line.color,line.dashed?'dashed':'')).join('')
       + (test ? swatch('样本外 Test','#c4dbed') : '') + (exposure.length ? swatch('实际股票仓位（右轴）','#93bdaf') : '');
-    const viewNote = state.navView === 'drawdown' ? '回撤以各曲线的已见高点计算。' : state.navView === 'relative' ? '各曲线除以同日中证1000净值，1× 为持平。' : '策略净值以初始资金为 1。';
+    const viewNote = state.navView === 'drawdown' ? '回撤以各曲线的已见高点计算。' : state.navView === 'relative' ? '各曲线除以同日中证1000净值，1× 为持平。' : strategy.personal ? '自备净值按首点归一，不推断资金档。' : '策略净值以初始资金为 1。';
     const firstNote = $('nav-note').textContent;
     $('nav-note').textContent = [viewNote, firstNote].filter(Boolean).join(' ');
     $('nav-note').title = plotted.filter(line=>line.archive).map(line=>`${line.label} ${sourceText(line.archive.source)}`).join('\n');
@@ -958,7 +976,7 @@
   }
 
   const feeComponents = [
-    ['commission_cny','佣金','#336b87'], ['min_commission_increment_cny','5元最低佣金补收','#c29740'],
+    ['commission_cny','佣金','#336b87'], ['min_commission_increment_cny','最低佣金补收','#c29740'],
     ['stamp_duty_cny','印花税','#507d9f'], ['transfer_fee_cny','过户费','#7d6b9d'],
     ['slippage_cny','滑点','#40836e'], ['impact_cny','市场冲击','#ba4b43'], ['p3_penalty_cny','P3 回退费','#b37b66']
   ];
@@ -1060,7 +1078,7 @@
           ['中证1000月收益',percent(row[3],4)],['沪深300月收益',percent(row[4],4)],['相对中证1000',points(row[5],4)],['相对沪深300',points(row[6],4)]]))-1;
         return `<td class="has-value${strength>.68?' strong-color':''}" style="background:${fill}" data-tip="${index}" tabindex="0" aria-label="${html(`${key} ${format(value,4)}`)}">${html(format(value,1))}</td>`;
       }).join('');
-      return `<tr><th scope="row">${year}</th>${months}</tr>`;
+      return `<tr><th scope="row">${html(year)}</th>${months}</tr>`;
     });
     chart.innerHTML = table(['年份',...Array.from({length:12},(_,i)=>`${i+1}月`)],rows,'','逐月收益热力图')
       + `<div class="heat-key"><span>${html(format(-extent,1))}</span><i class="heat-gradient" aria-hidden="true"></i><span>${html(format(extent,1))}</span><span>中心为零</span></div>`;
@@ -1115,7 +1133,7 @@
         <td class="left" title="${html(feesSource || source)}">${feesSource || source ? html(lastOf((record.fee_source?.file ?? record.source?.file).split('/'))) : '—'}</td></tr>`);
     }));
     $('window-details').innerHTML = table(['资金档位','窗口','估值日期','小资金稳健',...windowFields.map(([label])=>label)],rows,'detail-table','全金额分窗口核心数据和停牌风险');
-    $('fee-details').innerHTML = `<p class="caption">各分项以元计，实收佣金已含 5 元补收。</p>` + table(['资金档位','窗口','总额','实收佣金',
+    $('fee-details').innerHTML = `<p class="caption">各分项以元计，实收佣金已含最低佣金补收。</p>` + table(['资金档位','窗口','总额','实收佣金',
       ...feeComponents.slice(1).map(([,label])=>label),'补收占总费','归档文件'],feeRows,'detail-table','全金额逐窗交易费用');
     bindTips($('window-details'),tips);
   }
@@ -1255,6 +1273,7 @@
       if (value == null) return '—';
       if (typeof value === 'number') return percent(value);
       if (typeof value === 'string') return verdictNames[value] ?? value;
+      if (typeof value !== 'object') return String(value);
       if ('annual_retention_pct' in value) return [
         `年化保留 ${auditPct(value.annual_retention_pct)} · 夏普降幅 ${number(value.sharpe_drop)}`,
         `回撤增量 ${auditPp(value.drawdown_widen_pp)} · 未报价峰值 ${auditPct(value.unquoted_peak_pct)}`,
@@ -1438,6 +1457,7 @@
     renderOverview();
     renderCorrelation();
     renderRegistry();
+    window.strategyBankReady={count:strategies.length,offline:true,status:'ready'};
   } catch (err) {
     showLoadNotice('看板脚本渲染异常', err && (err.stack || err.message) ? (err.stack || err.message) : String(err));
   }

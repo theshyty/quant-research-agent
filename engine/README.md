@@ -8,10 +8,19 @@
 | --- | --- |
 | [engine.factor_replay](factor_replay.py) | `demo`、`run_task` 计算预设候选，输出可登记记录与回执 |
 | [engine.strategy_replay](strategy_replay.py) | `execute` 单独运行多臂账户，按需读取冻结预测 |
-| [engine.factor_library](factor_library.py)、[engine.strategy_library](strategy_library.py) | 两端复用[个人登记逻辑](personal_library.py)和对应看板样式，各有独立目录与类型校验 |
+| [engine.factor_library](factor_library.py)、[engine.strategy_library](strategy_library.py) | 两端复用[个人登记逻辑](personal_library.py)，各自调用原版模板和表格代码，支持整库登记和直接生成 |
 | [engine.factor_eval](factor_eval.py) | `read_input`、`evaluate_factor`、`write_result`，可拆开调用 |
 | [engine.strategy_eval](strategy_eval.py) | `diagnose` 核算试验，`assess` 可选核对证据。底层[统计函数](strategy_lib/statistics.py)可分别调用 |
 | [engine.handoff](handoff.py) | `pack` 生成冻结包，`verify` 返回报告，`read` 先校验再返回信号表 |
+
+## 生成报表
+
+| 数据源 | 代码 | 本地输出 |
+| --- | --- | --- |
+| [因子档案、月度与期限表、相关矩阵和聚类](../docs/factor-reports.md) | [因子看板与数据](report/factor_report.py)、[五张表](report/factor_payload.py)、[用途](report/factor_usage.py)、[Excel](report/factor_excel.py) | HTML、XLSX |
+| [策略登记、归档曲线、窗口与可选证据](../docs/strategy-reports.md) | [策略看板与数据](report/strategy_report.py)、[汇总表](report/strategy_tables.py) | HTML、CSV、Markdown |
+
+两个模块都提供 `load_source`、`render` 和 `demo_source`。要把报表接到已有系统，可复用示例输入映射，避免改动模板和生成器。
 
 ## 因子研究系统
 
@@ -32,7 +41,7 @@
 | [分析](strategy_lib/analytics.py)、[曲线](strategy_lib/curves.py)、[证据](strategy_lib/evidence.py) | 策略区间/相关性分析、曲线结构及准入字段检查 |
 | [撮合](account/simulator.py)、[资格](account/guards.py)、[账本](account/ledger.py)、[集中度](account/concentration.py) | 连续账户、ST 防线、现金与退市核对、小账户对照 |
 | [过拟合诊断](overfit/diagnostics.py) | PBO/CSCV、DSR、极值月、延迟和参数邻域 |
-| [模型包](archive/models.py)、[策略模板](report/strategy_dashboard.html) | 策略训练折归档及自己的空白报告模板 |
+| [模型包](archive/models.py)、[策略模板](report/strategy_dashboard.html) | 策略训练折归档及完整策略看板模板 |
 
 策略端从自己的假设和自备信号/规则开工，调用方提供目标权重、面板或特征，不要求先运行因子端。入口见 [策略系统说明](../docs/05-strategy-layers.md)。
 
