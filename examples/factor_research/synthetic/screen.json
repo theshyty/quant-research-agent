@@ -1,0 +1,233 @@
+{
+  "batch_id": "SYN-study",
+  "factor_id": "SYN-positive",
+  "family": "synthetic-price-order",
+  "formula_sha256": "5dbac723c2b23f65e3ef20d18e6dfdf19b9e7e124d3eb68e734f7951065737b4",
+  "plan_sha256": "fee7e6a394e16f02e543332414ae7ac0a5c78a2b095569083c7d2b5556003b5b",
+  "fold": 1,
+  "horizon": 5,
+  "factor_category": "alpha_rank",
+  "screen_date": "2001-11-09",
+  "evidence": "development_only",
+  "engine": "cpu_supplied_scores",
+  "input_scope": "precut_development",
+  "passed": true,
+  "distance": 1.0,
+  "input_sha256": "5990943d5739ee1b064a1ad814e1ff0a1cd0a9190e26de1dcf618f2dfcd8bb3d",
+  "limitations": [
+    "提供方自算分数与成熟标签；不认证 PIT、公式执行或原始数据截取。",
+    "只作分段诊断；未提供正交残差、全库相关、正式基准与准入证据。"
+  ],
+  "Train": {
+    "start": "2001-01-01",
+    "end": "2001-06-15",
+    "primary": {
+      "H": 5,
+      "rank_ic": 1.0
+    },
+    "summary": {
+      "schema_version": 1,
+      "kind": "factor_diagnostics",
+      "horizon": 5,
+      "direction": 1,
+      "groups": 3,
+      "label_unit": "decimal_return",
+      "input": {
+        "rows": 1440,
+        "dates": 120,
+        "securities": 12,
+        "start": "2001-01-01",
+        "end": "2001-06-15"
+      },
+      "coverage": {
+        "eligible_rows": 1440,
+        "scored_eligible_rows": 1416,
+        "common_rows": 1344,
+        "missing_labels_on_scored_eligible": 72,
+        "dates_without_common": 8,
+        "dates_with_ic": 112,
+        "incomplete_group_days": 18
+      },
+      "ic": {
+        "n_obs": 112,
+        "n_calendar": 120,
+        "maxlags": 5,
+        "mean": 1.0,
+        "standard_error": null,
+        "hac_t": null,
+        "ci95": [
+          null,
+          null
+        ]
+      },
+      "group_returns": {
+        "group_1": {
+          "n_obs": 112,
+          "n_calendar": 120,
+          "maxlags": 5,
+          "mean": 0.001250938021063883,
+          "standard_error": 7.153984183293404e-18,
+          "hac_t": 174858930214743.9,
+          "ci95": [
+            0.0012509380210638688,
+            0.001250938021063897
+          ]
+        },
+        "group_2": {
+          "n_obs": 112,
+          "n_calendar": 120,
+          "maxlags": 5,
+          "mean": 0.0032554437346510754,
+          "standard_error": 6.088900720846496e-18,
+          "hac_t": 534652129161090.1,
+          "ci95": [
+            0.0032554437346510633,
+            0.0032554437346510876
+          ]
+        },
+        "group_3": {
+          "n_obs": 112,
+          "n_calendar": 120,
+          "maxlags": 5,
+          "mean": 0.005263962471350876,
+          "standard_error": 6.975429014305176e-18,
+          "hac_t": 754643543867419.1,
+          "ci95": [
+            0.0052639624713508625,
+            0.00526396247135089
+          ]
+        },
+        "high_minus_low": {
+          "n_obs": 112,
+          "n_calendar": 120,
+          "maxlags": 5,
+          "mean": 0.004013024450286994,
+          "standard_error": 1.141233260776338e-17,
+          "hac_t": 351639282538705.94,
+          "ci95": [
+            0.004013024450286971,
+            0.0040130244502870165
+          ]
+        }
+      },
+      "limitations": [
+        "label 是提供方声明已成熟的未来收益小数；本入口不认证标签时点、PIT 或样本切分。",
+        "输入须保留完整信号交易日轴；缺标签日期不删除，缺失值不填零。",
+        "分组依据有资格的定向分数；收益仅平均组内已观察标签，缺失和空组数量见 group_counts.csv。",
+        "方向由调用者事前指定，不按结果翻转；分组收益不是扣费可交易回测，也不是准入结论。",
+        "HAC 复用现有函数，maxlags=max(5,horizon)，不是规范中所有检验的通用替代。"
+      ],
+      "data_origin": "supplied_development_scores",
+      "synthetic": true
+    },
+    "mature_signal_end": "2001-06-07"
+  },
+  "Dev": {
+    "start": "2001-06-25",
+    "end": "2001-11-09",
+    "primary": {
+      "H": 5,
+      "rank_ic": 1.0
+    },
+    "summary": {
+      "schema_version": 1,
+      "kind": "factor_diagnostics",
+      "horizon": 5,
+      "direction": 1,
+      "groups": 3,
+      "label_unit": "decimal_return",
+      "input": {
+        "rows": 1200,
+        "dates": 100,
+        "securities": 12,
+        "start": "2001-06-25",
+        "end": "2001-11-09"
+      },
+      "coverage": {
+        "eligible_rows": 1200,
+        "scored_eligible_rows": 1200,
+        "common_rows": 1128,
+        "missing_labels_on_scored_eligible": 72,
+        "dates_without_common": 6,
+        "dates_with_ic": 94,
+        "incomplete_group_days": 18
+      },
+      "ic": {
+        "n_obs": 94,
+        "n_calendar": 100,
+        "maxlags": 5,
+        "mean": 1.0,
+        "standard_error": null,
+        "hac_t": null,
+        "ci95": [
+          null,
+          null
+        ]
+      },
+      "group_returns": {
+        "group_1": {
+          "n_obs": 94,
+          "n_calendar": 100,
+          "maxlags": 5,
+          "mean": 0.0012509380210638833,
+          "standard_error": 5.89716974666161e-18,
+          "hac_t": 212125150674531.6,
+          "ci95": [
+            0.0012509380210638718,
+            0.0012509380210638948
+          ]
+        },
+        "group_2": {
+          "n_obs": 94,
+          "n_calendar": 100,
+          "maxlags": 5,
+          "mean": 0.0032554437346510785,
+          "standard_error": 5.596170179781603e-18,
+          "hac_t": 581727079425259.0,
+          "ci95": [
+            0.0032554437346510676,
+            0.0032554437346510893
+          ]
+        },
+        "group_3": {
+          "n_obs": 94,
+          "n_calendar": 100,
+          "maxlags": 5,
+          "mean": 0.005263962471350881,
+          "standard_error": 5.256835223695138e-18,
+          "hac_t": 1001355805794257.5,
+          "ci95": [
+            0.00526396247135087,
+            0.005263962471350891
+          ]
+        },
+        "high_minus_low": {
+          "n_obs": 94,
+          "n_calendar": 100,
+          "maxlags": 5,
+          "mean": 0.004013024450286997,
+          "standard_error": 8.284414853333766e-18,
+          "hac_t": 484406505629314.25,
+          "ci95": [
+            0.004013024450286981,
+            0.004013024450287014
+          ]
+        }
+      },
+      "limitations": [
+        "label 是提供方声明已成熟的未来收益小数；本入口不认证标签时点、PIT 或样本切分。",
+        "输入须保留完整信号交易日轴；缺标签日期不删除，缺失值不填零。",
+        "分组依据有资格的定向分数；收益仅平均组内已观察标签，缺失和空组数量见 group_counts.csv。",
+        "方向由调用者事前指定，不按结果翻转；分组收益不是扣费可交易回测，也不是准入结论。",
+        "HAC 复用现有函数，maxlags=max(5,horizon)，不是规范中所有检验的通用替代。"
+      ],
+      "data_origin": "supplied_development_scores",
+      "synthetic": true
+    },
+    "mature_signal_end": "2001-11-01"
+  },
+  "diagnostic_policy": {
+    "metric": "rank_ic",
+    "minimum": 0.0
+  }
+}

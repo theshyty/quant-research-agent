@@ -1,0 +1,12 @@
+[
+  {
+    "id": "Candidate",
+    "role": "candidate",
+    "paper_ir": null,
+    "structure_sha256": null
+  },
+  {
+    "id": "Base",
+    "role": "baseline"
+  }
+]

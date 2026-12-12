@@ -141,15 +141,57 @@ def _verify_evidence(row):
         _bind(row, "roles", report["roles"])
         _bind(row, "selected", report["selected_trial"])
         _roles(row["roles"], row["selected"])
+        statistics_version = report.get("statistics_version", "v9.2")
+        if statistics_version not in ("v9.2", "v9.3"):
+            raise ValueError("报告统计版本仅支持 v9.2 或 v9.3")
+        if "statistics_version" in row and row["statistics_version"] != statistics_version:
+            raise ValueError("记录的 statistics_version 与报告不一致")
+        # 旧快照不补写版本键，保持其原内容与指纹；展示层单独标明旧口径。
         for key, day in zip(("start", "end"), report["dev_range"]):
             _bind(row, key, day)
         count = list(row["roles"].values()).count("candidate")
-        if count < 2 or type(report["n_candidates"]) is not int or report["n_candidates"] != count:
+        if count < (1 if statistics_version == "v9.3" else 2) or type(report["n_candidates"]) is not int or report["n_candidates"] != count:
             raise ValueError("报告的候选数与角色清单不一致")
         if report.get("synthetic_only") is True:
             _bind(row, "synthetic", True)
         pbo, dsr = report["pbo_cscv"], report["dsr"]
-        if any(type(v) not in (int, float) or not 0 <= v <= 1 for v in (pbo["pbo"], dsr["dsr"])):
+        probabilities = [dsr["dsr"]]
+        if statistics_version == "v9.3":
+            benchmark = report.get("benchmark")
+            if not isinstance(benchmark, str) or not benchmark.strip():
+                raise ValueError("v9.3 报告需要明确基准")
+            _bind(row, "benchmark", benchmark)
+            mapping = report.get("path_map")
+            candidates = {name for name, role in row["roles"].items() if role == "candidate"}
+            if (not isinstance(mapping, dict) or set(mapping) != candidates
+                    or any(not isinstance(name, str) or name not in candidates for name in mapping.values())
+                    or any(mapping[name] != name for name in mapping.values())):
+                raise ValueError("v9.3 候选路径映射与角色清单不一致")
+            unique = len(set(mapping.values()))
+            effective = report.get("N_eff")
+            if (type(pbo.get("n_trials")) is not int or pbo["n_trials"] != unique
+                    or type(effective) not in (int, float) or not math.isfinite(effective)
+                    or not 1 <= effective <= unique + 1e-10 or dsr.get("n_trials") != effective):
+                raise ValueError("去重路径数或有效试验数不一致")
+            if unique == 1:
+                if pbo.get("pbo") is not None or pbo.get("pbo_unavailable_reason") != "single_unique_path":
+                    raise ValueError("单一路径的排名 PBO 必须为空并注明原因")
+            else:
+                probabilities.append(pbo["pbo"])
+                if pbo.get("pbo_unavailable_reason") is not None:
+                    raise ValueError("多路径 PBO 不应标记为单一路径缺项")
+            probabilities.extend([pbo.get("prob_oos_loss"), pbo.get("prob_absolute_loss")])
+            splits, relative, absolute = (pbo.get(key) for key in ("n_splits", "n_oos_loss", "n_absolute_loss"))
+            if (any(type(value) is not int for value in (splits, relative, absolute)) or splits <= 0
+                    or not 0 <= relative <= splits or not 0 <= absolute <= splits):
+                raise ValueError("留出检查次数无效")
+            if (type(report.get("F2")) is not bool or report["F2"] != (10 * relative >= 3 * splits)
+                    or not math.isclose(pbo["prob_oos_loss"], relative / splits, abs_tol=1e-6)
+                    or not math.isclose(pbo["prob_absolute_loss"], absolute / splits, abs_tol=1e-6)):
+                raise ValueError("F2 或留出概率与相对/绝对计数不一致")
+        else:
+            probabilities.append(pbo["pbo"])
+        if any(type(v) not in (int, float) or not 0 <= v <= 1 for v in probabilities):
             raise ValueError("PBO 或 DSR 超出取值范围")
         if (type(pbo["used_days"]) is not int or pbo["used_days"] <= 0
                 or type(dsr["n_obs"]) is not int or dsr["n_obs"] != pbo["used_days"]):
@@ -158,6 +200,8 @@ def _verify_evidence(row):
         if (not isinstance(bounds, list) or len(bounds) != 2 or bounds != pbo["date_range"]
                 or not row["start"] <= _date(bounds[0]) <= _date(bounds[1]) <= row["end"]):
             raise ValueError("两个统计量的样本窗口不同或超出开发期")
+        if statistics_version == "v9.3" and (bounds != report["dev_range"] or pbo["used_days"] != report.get("input_days")):
+            raise ValueError("v9.3 必须保留完整开发期日历")
 
     if "nav" in row:
         if not isinstance(row["nav"], list) or not row["nav"]:
@@ -178,7 +222,7 @@ def _normalize(kind, item, folder=None):
     row = dict(item)
     common = {"id", "version", "name", "source", "notes", "tags", "start", "end", "synthetic"}
     factor = kind == "factor"
-    fields = {"formula", "horizon", "direction"} if factor else {"rules", "cost", "benchmark", "roles", "selected"}
+    fields = {"formula", "horizon", "direction"} if factor else {"rules", "cost", "benchmark", "roles", "selected", "statistics_version"}
     attachments = ("summary",) if factor else ("report", "nav")
     # 外部记录只能引用明确指定的本地附件，快照还原只读取已嵌入的内容。
     allowed = {key + "_file" for key in attachments} if folder is not None else {*attachments, "hashes"}
@@ -191,6 +235,8 @@ def _normalize(kind, item, folder=None):
             raise ValueError(f"{key} 须为非空字符串且无首尾空白")
     if "synthetic" in row and type(row["synthetic"]) is not bool:
         raise ValueError("synthetic 须为布尔值")
+    if "statistics_version" in row and row["statistics_version"] not in ("v9.2", "v9.3"):
+        raise ValueError("statistics_version 仅支持 v9.2 或 v9.3")
     tags = row.get("tags", [])
     if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() for t in tags):
         raise ValueError("tags 须为非空字符串组成的列表")

@@ -5,6 +5,7 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from datetime import date
 from functools import lru_cache
+from io import BytesIO
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -125,17 +126,32 @@ def load_view(view_dir: Path | None = None, fields=None, *, start: str | None = 
     return manifest, panel
 
 
-def load_benchmark(code: str = "H00852", dates: list[str] | pd.Index | None = None) -> pd.Series:
-    """读取 v9 基准日收盘序列（默认中证1000全收益 H00852）。"""
-    if dates is None or len(dates) == 0:
-        df = pd.read_csv(BENCHMARK_CSV, index_col="date")
+def load_benchmark(code: str = "H00852", dates: list[str] | pd.Index | None = None,
+                   *, calendar: list[str] | pd.Index | None = None) -> pd.Series:
+    """按已知交易日历读取基准点位。dates=None 仅供明确需要整表的旧版离线调用。"""
+    if dates is None:
+        if calendar is not None:
+            raise ValueError("指定开发日历时还要提供明确的请求日期")
+        table = pd.read_csv(BENCHMARK_CSV, index_col="date")
     else:
-        df = pd.read_csv(BENCHMARK_CSV, index_col="date").loc[lambda rows: rows.index <= max(dates)]
-    if code not in df.columns:
-        raise KeyError(f"基准文件缺少列 {code}，可用: {list(df.columns)}")
-    s = df[code]
-    if dates is not None:
-        s = s.reindex(dates)
-        if s.isna().any() or not s.gt(0).all():
-            raise ValueError(f"基准 {code} 在请求日期上存在缺失或非正值")
-    return s
+        requested = list(dates)
+        if not requested or requested != sorted(set(requested)):
+            raise ValueError("请求日期必须非空、唯一且递增")
+        days = list(read_manifest()["dates"] if calendar is None else calendar)
+        if (days != sorted(set(days)) or not set(requested).issubset(days)
+                or any(date.fromisoformat(d).isoformat() != d for d in days)):
+            raise ValueError("请求日期与冻结交易日历不一致")
+        # 与本地引擎一样在字节流层面止于最后获准的交易日。每个交易日只占一行。
+        stop = bisect_right(days, requested[-1])
+        with BENCHMARK_CSV.open("rb", buffering=0) as source:
+            prefix = source.readline() + b"".join(source.readline() for _ in range(stop))
+        table = pd.read_csv(BytesIO(prefix), index_col="date")
+        if table.index.tolist() != days[:stop]:
+            raise ValueError("基准日期与冻结视图前缀不一致")
+    if code not in table:
+        raise KeyError(f"基准文件缺少列 {code}，可用 {list(table.columns)}")
+    levels = table[code] if dates is None else table[code].reindex(requested)
+    levels = pd.to_numeric(levels, errors="raise")
+    if not levels.index.is_unique or not np.isfinite(levels).all() or not levels.gt(0).all():
+        raise ValueError(f"基准 {code} 存在重复日期、缺失、非有限或非正点位")
+    return levels

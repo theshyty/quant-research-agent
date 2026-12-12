@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | [适配器](../engine/data/adapters/local_example.py) `read_manifest(view_dir=None)` | 调用者指定目录下的 `manifest.json` | 冻结清单对象 |
 | 同上 `load_view(view_dir=None, fields=None, *, start=None, end=None)` | 数组列 Parquet、清单；分类字段需字典 | `(manifest, panel)` |
-| 同上 `load_benchmark(code='H00852', dates=None)` | `data/benchmark.csv`，以 `date` 为索引，指数代码为列 | 指定指数的基准水平序列 |
+| 同上 `load_benchmark(code='H00852', dates=None, *, calendar=None)` | `data/benchmark.csv`，以 `date` 为索引，指数代码为列 | 按请求截止日读取并校验日历前缀，返回所选日期点位 |
 | [值域处理](../engine/data/validation.py) `validated_score_inputs(panel)` | 调用者已经对齐的字段 | 对部分非法值掩码后的字段字典 |
 | [标签](../engine/screen/labels.py) `fixed_h_valuation` / `execution_exit` | 复权开盘价、公司行动与执行状态 | 不同用途的收益标签及缺失原因 |
 | [账户](../engine/account/simulator.py) `run_daily_backtest(panel, benchmark, decide_fn, config, ...)` | 同轴行情、状态、基准与目标权重回调 | 账户、订单及审计信息 |
@@ -63,7 +63,7 @@
 
 1. 买入软门槛只使用信号日已知收盘价和历史成交额。成交日的 `eligible`、`traded` 和 `is_st` 需要在对应时钟已经可知，不可以用日终修订状态还原开盘。
 2. 优先提供数值涨跌停价。使用布尔掩码时须匹配执行时钟。若日线无法证明当时可以成交，请先补齐数据或单独说明限制。
-3. 订单的 `execution_clock` 标明 `open`、`close`、`vwap` 或缺 VWAP 时的 `open_proxy`。收盘回退卖出释放的现金不能用于同日早盘交易。
+3. 按指定 `execution_clock` 检查成交价格和限制。缺少指定价格时保留未成交原因，不能用其他时点的价格替代。无历史容量、限价缺失、强制退出受阻时，结合订单记录和剩余持仓核对。
 4. 在 `st_buy_check` 中同时核查 `st_buy_count` 与 `unverified_buy_count`。任何一个非零都无法通过。账本重建另按可卖股数检查当日回转。
 
 ## 从撮合到独立账本核对
@@ -73,6 +73,8 @@
 接入时应以原始成交记录为依据，保存信号日、成交日、方向、数量、成交价、成交金额、优先级和费用分解，并逐日核对现金、持仓与估值。仅有合计费用时，应标明分项证据缺失。用零填满未记录的分项会破坏独立复核的意义。
 
 ## 日期限制的证据边界
+
+基准 CSV 与行情 Parquet 的读取方式不同。调用 `load_benchmark(dates=..., calendar=...)` 时，提供包含起算锚点的请求日和冻结日历，按日历前缀逐行核对。省略日历时从视图清单读取。旧接口不提供日期会读全表，仅用于获准读取全部数据的任务。已由上游截好的文件只能证明本次收到哪些行。不要据此推断上游从未读取窗外数据。
 
 `load_view(start=..., end=...)` 限定表格解码和返回日期，但文件指纹核对会读取整个 Parquet 的字节。不能把该参数描述为“测试集文件字节绝对未读取”。标签成熟、训练隔离、预处理拟合和可知时点仍由研究调用方负责。
 

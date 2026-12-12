@@ -3,6 +3,7 @@
 import re
 
 import math
+from numbers import Real
 
 # 从原版分用途模块提取，常量独立保留，避免引入计算引擎与 Torch。
 ACTIVE, WATCH, DORMANT = "🟢 在役核心", "🟡 衰减观察", "🔴 休眠归档"
@@ -12,7 +13,7 @@ HORIZONS = (1, 3, 5, 10, 20)
 
 
 def _finite(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    return isinstance(value, Real) and not isinstance(value, bool) and math.isfinite(value)
 
 
 USAGE_LABELS = {
@@ -192,6 +193,11 @@ def select_pool(rows, matrix, bucket="all", max_corr=.50, status="active", top_k
     usage = resolve_usage(usage, bucket)
     if not 0 < max_corr <= 1 or (top_k is not None and (type(top_k) is not int or top_k < 1)):
         raise ValueError("相关性限额应在 (0,1]，可选数量上限应为正整数")
+    matrix = matrix.tolist() if hasattr(matrix, "tolist") else matrix
+    if not isinstance(matrix, list) or len(matrix) != len(rows) or any(len(row) != len(rows) for row in matrix):
+        raise ValueError("相关矩阵与因子数量不符")
+    if len({row["factor_id"] for row in rows}) != len(rows):
+        raise ValueError("推荐候选的因子编号重复")
     status_name = {"active": ACTIVE, "watch": WATCH, "dormant": DORMANT, "all": None}[status]
     states = {} if regime_states is None else regime_states
     if not isinstance(states, dict) or any(type(value) is not bool for value in states.values()):

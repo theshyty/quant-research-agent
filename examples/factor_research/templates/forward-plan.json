@@ -1,0 +1,36 @@
+{
+  "batch_id": "",
+  "roles": {
+    "decision_maker": "your-decision-owner",
+    "executor": "your-executor",
+    "reviewer": "your-reviewer"
+  },
+  "owner": "your-decision-owner",
+  "decision_id": null,
+  "start": "",
+  "end": "",
+  "arms": [
+    {
+      "id": "base",
+      "family": "",
+      "formula_sha256": "",
+      "plan_sha256": ""
+    },
+    {
+      "id": "candidate",
+      "family": "",
+      "formula_sha256": "",
+      "plan_sha256": ""
+    }
+  ],
+  "baseline": "base",
+  "baseline_members": [],
+  "trade_rule": "",
+  "cost_rule": "",
+  "metric": "",
+  "criterion": "",
+  "multiplicity": "",
+  "trial_count": null,
+  "minimum_signals": null,
+  "horizon": 5
+}

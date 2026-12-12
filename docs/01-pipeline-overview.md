@@ -1,74 +1,27 @@
-# 01 · 两套独立系统与可选对接
+# 01 · 从一个研究问题开始
 
-自动因子挖掘和日线策略研发是两套独立系统。因子系统研究信号的信息价值，策略系统研究自己的交易假设、组合规则与执行效果。两者各自启动、各自闭环；放在同一仓库不表示合并任务或顺序执行。
+有公式或因子分数时打开左边。已有选股规则、目标权重或账户收益时打开右边。两边都可以独立交付，自行维护研究记录和个人库。
 
-![Separate research systems and optional artifact exchange](assets/pipeline.svg)
+![Two independent research systems and an optional signal exchange](assets/pipeline.svg)
 
-[因子研究模块图](assets/factor-research.svg) · [策略研发模块图](assets/strategy-research.svg) · [策略准入与前向观察图](assets/strategy-admission.svg)
+## 根据手里的证据选入口
 
-| 系统 | 独立入口 | 独立产出 |
+| 手里的材料 | 对应的操作 | 首先要判断的事 |
 | --- | --- | --- |
-| 因子研究系统 | [因子工序](03-factor-research.md)、[因子规范](../specs/factor-research.md) | 因子定义、评价证据、因子资产与本轮因子结论 |
-| 策略研发系统 | [策略四层](05-strategy-layers.md)、[策略规范](../specs/strategy-research.md) | 策略实现、账户与审计证据、策略资产与本轮策略结论 |
+| 因子假设或候选表 | [因子研究图](assets/factor-research.svg) · [操作](factor-workflow.md) | 注册了什么方向、日期和对照，已经接触过哪些结果 |
+| 因子验证结果 | [用途图](assets/factor-validation.svg) · [判据](../specs/factor-research.md) | 证据支持排序、风险、拥挤还是状态判断，能否在原池上提供增量 |
+| 策略假设、行情或模拟账户 | [开发图](assets/strategy-research.svg) · [操作](strategy-workflow.md) | 谁参加选优，哪条路径有机会进入独立样本，首选和回退是否已封存 |
+| 试验账本和样本外结果 | [复核图](assets/strategy-admission.svg) · [决策表](../specs/strategy-admission.md) | 哪些材料缺失，哪项条件阻断，哪些结论可以单独成立 |
+| 希望跨系统复用预测 | [交接图](assets/handoff.svg) · [协议](../specs/research-handoff.md) | 可以在什么时刻、哪个窗口、哪项任务上使用这批信号 |
 
-表中的“代码组件”只表示公开源码存在相应实现，不表示已交付完整调度器或每项研究检查均已自动执行。
+完成个人登记后，两边使用各自的 HTML 看板。因子端同时生成五页 Excel，策略端同时生成 CSV 和 Markdown 汇总。见[个人库](personal-libraries.md)。
 
-[因子回放](factor-replay.md)和[策略回放](strategy-replay.md)分别演示一轮预设任务的执行。上方流程图还包括由外部决策者和研究者负责的环节。
+## 读图方法
 
-## 因子系统的独立闭环
+下载后打开 [workflows.html](workflows.html)。用菜单切换六张图，窄屏可用 **Actual size** 按原尺寸平移。GitHub 阅读器可直接点击上表的 SVG。维护者修改 [draw_workflows.py](assets/draw_workflows.py) 后，在仓库根目录用 `python docs/assets/draw_workflows.py` 重建图形，只需 Python 标准库。
 
-本系统的决策者提出因子假设，锁定本轮切分、预算与判据；本系统的执行者将其转成公式和证据。研究可以以因子资产、否定结果或停止结论结束，无需等待策略端开工。
+- 主路径按证据准备顺序排列。右侧浅黄色分支标出应当补资料、退回或暂停的情形。
+- 角色批准、外部行情和真实账户由使用者负责。只有明确列出命令的步骤可以在终端执行。
+- 一份记录可以保存失败或待复核的结果。个人登记、研究资格、独立计数和资金适用性分别报告。
 
-| 工位 | 输入 → 输出 | 失败去向与实现状态 |
-| --- | --- | --- |
-| 因子假设与任务冻结 | 资料、因子回执 → 本轮因子决策单 | 缺少方向、切分或判据则由因子决策者补齐；[流程规范](../specs/factor-research.md) |
-| 因子数据检查 | 自备数据 → 同轴字段与合法值 | 不符则停止并修正本系统输入；[适配器](../engine/data/adapters/local_example.py)、[值域处理](../engine/data/validation.py) |
-| 公式与候选计算 | 冻结表达式、字段 → 因子分数 | 语法或配额问题交回本系统；[算子](../engine/formula/ops.py)、[结构度量](../engine/formula/ast_structure.py)，完整配额放行仍是批次机制 |
-| 快筛、精验与本系统判定 | 因子分数、标签、对照 → 有效性证据 | 证据不足由因子决策者决定停止、调整或转向；[标签统计](../engine/screen/labels.py)、[因子指标](../engine/factor_lib/metrics.py)，完整阶段调度未公开 |
-| 因子资产 | 经本系统批准的定义与证据 → 分桶、聚类及可选池 | 按本系统的用途、状态和相关性要求处理；[资产组件](../engine/factor_lib/metrics.py)，[个人登记](personal-libraries.md)可用，正式准入需自行接入 |
-| 因子回执与结论 | 实际执行、失败和指纹 → 因子结论及下一轮去向 | 本系统归档或开启新的因子任务；[交付规范的因子模板](../specs/research-delivery.md) |
-
-## 策略系统的独立闭环 · v9.2
-
-本系统从自己的策略假设、自备信号或规则出发。策略决策者锁定登记卡、样本切分和对照，策略执行者按卡核查数据、账本和证据。因子端的输出可以按需引入。
-
-| 工位 | 输入 → 输出 | 失败去向与实现状态 |
-| --- | --- | --- |
-| 策略假设与任务冻结 | 研究地图、失败记录和自备信号 → 假设登记卡、主判据、试验角色与 Test 预算 | 本系统锁定切分、规则、预算和验收；[流程规范](../specs/strategy-research.md) |
-| 策略数据预检 | 自备行情、状态、基准 → 可执行输入检查 | 缺口先在本系统处理；[适配器](../engine/data/adapters/local_example.py)、[资格检查](../engine/account/guards.py)；完整批次预检未公开 |
-| 四层方案与实现 | 策略决策单 → 选池、入场、离场、风控 | 设计问题由策略决策者决定，机械错误由策略执行者修复；[四层说明](05-strategy-layers.md)、[训练案例](../examples/strategy_batch/README.md) |
-| 回测、对照与审计 | 目标权重、行情 → 账户、账本与稳健性证据 | 失败留在策略系统内归因和返工；[撮合](../engine/account/simulator.py)、[账本审计](../engine/account/ledger.py)、[过拟合诊断](../engine/overfit/diagnostics.py) |
-| 对照与归因 | 冻结挑战臂和基线 → 采纳、拒绝或不确定 | 使用预登记主判据，核对 Test 方向和适用的回撤约束。不确定时默认保留简单者，例外见[策略规范 §4.2.1 和 §7.3](../specs/strategy-research.md) |
-| 证据分级 | 连续 Test、可用的历史盲测及前向影子盘 → 样本外证据 | 开发段不并入统计。按 H1–H7、E0–E3、F1–F3 和部署标签分层处理，见[准入流程图](assets/strategy-admission.svg) |
-| 策略资产 | 经本系统验收的规则、参数与证据 → 策略归档 | [证据字段检查](../engine/strategy_lib/evidence.py)、[模型包](../engine/archive/models.py)；完整注册器未公开 |
-| 策略回执与结论 | 实际执行、失败和指纹 → 策略结论及下一轮去向 | 查验登记卡预测，记录失败或后续观察。观察和在用策略按月复核，见[交付规范的策略模板](../specs/research-delivery.md) |
-
-## 两边分别管理角色与验收
-
-每套系统内部都有自己的决策者与执行者；可选独立审核者也分别服务于该系统。审核者仍属于待接入设计，当前公开仓库未实现独立会话调度和自动签发。
-
-| 管理对象 | 因子端 | 策略端 |
-| --- | --- | --- |
-| 研究任务与决策单 | 因子假设、表达范围、用途及停止条件 | 策略假设、规则、对照及停止条件 |
-| Train / Dev / Test | 因子决策者独立锁定 | 策略决策者独立锁定，并核查所用输入的已见范围 |
-| 执行回执 | 因子计算、筛验、偏差与失败 | 策略试验、账户、审计、偏差与失败 |
-| 验收与结论 | 因子有效性、适用边界与资产判定 | 策略执行、费后证据、稳健性与资产判定 |
-
-[决策单](../agents/handoff_templates/decision-brief.md)、[执行回执](../agents/handoff_templates/execution-receipt.md)、[签发单](../agents/handoff_templates/review-signoff.md) 可以复用格式，但实例分别归属本系统。没有一个共同负责人或统一验收总线替两边完成判断。
-
-检查失败首先返回所属系统：输入问题先修输入，机械错误交本系统执行者，研究证据不足交本系统决策者。不得以对方已经通过某项验收为理由省略自己的检查。
-
-## 可选跨线接口
-
-只有在一端明确需要另一端的资产或帮助时，才使用 [跨线对接协议](../specs/research-handoff.md)。该协议定义交换格式与责任边界，不构成双方必须同步执行的依赖。
-
-| 方向 | 可选交接内容 | 接收方责任 |
-| --- | --- | --- |
-| 因子 → 策略 | 因子资产、预测工件及轻量清单 | 核对版本、方向、可知时点、已见范围和用途，决定是否纳入自己的策略任务 |
-| 策略 → 因子 | 归因反馈、信号疑问或定向研究请求 | 因子决策者评估请求，决定是否启动或调整自己的研究任务 |
-
-预测协议使用 `predictions.parquet` 与 `manifest.json`，记录 `signal_date`、`sid`、`score`、`horizon` 等字段，以及 `pit_status`、`seen_range`、`supported_use` 等边界；具体要求以协议为准。接收到预测不等于接收方继承了一个尚未使用的测试集，策略端仍需核查其研究阶段和样本用途。
-
-策略未获得预期结果时，先由策略系统区分执行摩擦、组合规则和信号问题。仅在需要因子端协助时发送归因反馈或请求；对方保留独立研究决策权。共享数据契约、台账或工程函数，也不改变双方任务、切分与验收的独立性。
-
-[因子系统入口](03-factor-research.md) · [策略系统入口](05-strategy-layers.md) · [角色说明](02-roles-and-models.md)
+[下一篇 · 角色分工](02-roles-and-models.md) · [查看实现范围](09-known-limitations.md)

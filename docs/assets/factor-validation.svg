@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1050" width="1120" height="1050" role="img" aria-labelledby="title desc">
+<title id="title">What qualifies a factor for review?</title><desc id="desc">A common input contract leads to four evidence routes. Each role has its own tests and exclusions.</desc>
+<defs>
+<marker id="m405873" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#405873"/></marker>
+<marker id="m00766a" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#00766a"/></marker>
+<marker id="m3157b8" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#3157b8"/></marker>
+<marker id="m98520b" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#98520b"/></marker>
+<marker id="m6948a5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#6948a5"/></marker>
+</defs>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1120" height="1050" rx="0" fill="#f4f7fa" stroke="none" stroke-width="1.4"/>
+<rect x="0" y="0" width="1120" height="121" rx="0" fill="#12283e" stroke="none" stroke-width="1.4"/>
+<rect x="0" y="0" width="9" height="121" rx="0" fill="#45dcc0" stroke="none" stroke-width="1.4"/>
+<text x="36" y="30" text-anchor="start" font-size="14" font-weight="700" letter-spacing="2" fill="#79ebd6">QUANT RESEARCH AGENT</text>
+<text x="1084" y="30" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1" fill="#c0d2ed">WORKFLOW    03 / 06</text>
+<text x="35" y="69" text-anchor="start" font-size="31" font-weight="700" letter-spacing="0" fill="white">What qualifies a factor for review?</text>
+<text x="36" y="100" text-anchor="start" font-size="17" font-weight="400" letter-spacing="0" fill="#d8e4f4">A common input contract leads to four evidence routes. Each role has its own tests and exclusions.</text>
+<rect x="32" y="149" width="1056" height="100" rx="11" fill="#def5ee" stroke="#00766a" stroke-width="1.4"/>
+<text x="50" y="174" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">FROZEN INPUTS</text>
+<text x="50" y="201" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Match the plan, observations and direction</text>
+<text x="50" y="227" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Candidate ID, primary horizon, score direction, fold, baseline members, benchmark, units and evidence hashes</text>
+<polyline points="560,249 560,275" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<polyline points="560,275 157,275 157,304" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<rect x="32" y="306" width="252" height="168" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="331" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">ALPHA RANK</text>
+<text x="50" y="358" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Long-side value</text>
+<text x="50" y="384" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Stability and residual IR</text>
+<text x="50" y="406" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Long-only excess returns</text>
+<text x="50" y="428" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Persistent or conditional</text>
+<text x="50" y="450" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">support across windows</text>
+<polyline points="157,474 157,505 560,505 560,530" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<polyline points="560,275 425,275 425,304" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<rect x="300" y="306" width="252" height="168" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="318" y="331" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">RISK CONTROL</text>
+<text x="318" y="358" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Downside protection</text>
+<text x="318" y="384" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Tail or volatility evidence</text>
+<text x="318" y="406" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Drawdown after exclusion</text>
+<text x="318" y="428" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Net portfolio improvement</text>
+<text x="318" y="450" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Overlap with risk peers</text>
+<polyline points="425,474 425,505 560,505 560,530" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<polyline points="560,275 693,275 693,304" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<rect x="568" y="306" width="252" height="168" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="586" y="331" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">CROWDING</text>
+<text x="586" y="358" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Overheating risk</text>
+<text x="586" y="384" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Tail warning or modifier</text>
+<text x="586" y="406" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Conditional differences</text>
+<text x="586" y="428" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Out-of-sample replication</text>
+<text x="586" y="450" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Effect on the target</text>
+<polyline points="693,474 693,505 560,505 560,530" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<polyline points="560,275 961,275 961,304" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<rect x="836" y="306" width="252" height="168" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="854" y="331" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">MARKET REGIME</text>
+<text x="854" y="358" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Observable states</text>
+<text x="854" y="384" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Known before execution</text>
+<text x="854" y="406" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">State separation in Test</text>
+<text x="854" y="428" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Switching frequency</text>
+<text x="854" y="450" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Three-arm comparison</text>
+<polyline points="961,474 961,505 560,505 560,530" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<rect x="32" y="532" width="683" height="119" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="557" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">PAIRED DIAGNOSTICS</text>
+<text x="50" y="584" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Measure the change against the same baseline</text>
+<text x="50" y="610" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Align the universe, dates, holding clock and fees.</text>
+<text x="50" y="632" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Separate addition, actual replacement and shared style exposure.</text>
+<rect x="761" y="532" width="327" height="119" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="779" y="557" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">INSUFFICIENT EVIDENCE</text>
+<text x="779" y="584" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Return for clarification</text>
+<text x="779" y="610" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">No shared sample or comparable</text>
+<text x="779" y="632" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">net return series means no claim.</text>
+<polyline points="715,591 758,591" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<polyline points="364,651 364,687" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<rect x="32" y="689" width="683" height="117" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="714" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">MECHANICAL CHECK + EXPLICIT REVIEW</text>
+<text x="50" y="741" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Keep rule results and approval separate</text>
+<text x="50" y="767" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check the declared track against the frozen evidence.</text>
+<text x="50" y="789" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Eligibility for each use also depends on its role and exclusions.</text>
+<rect x="761" y="689" width="327" height="117" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="779" y="714" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">REVIEW PENDING</text>
+<text x="779" y="741" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Preserve the record</text>
+<text x="779" y="767" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">A definition or partial study can</text>
+<text x="779" y="789" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">appear in the library with gaps.</text>
+<polyline points="715,748 758,748" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<polyline points="364,806 364,849" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<rect x="32" y="851" width="1056" height="119" rx="11" fill="#def5ee" stroke="#00766a" stroke-width="1.4"/>
+<text x="50" y="876" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">SIX USE LISTS    /    NO FIXED SIZE</text>
+<text x="50" y="903" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Ranking   ·   Tree features   ·   Risk filters   ·   Crowding filters   ·   Regime controls   ·   Conditional scores</text>
+<text x="50" y="929" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Apply cluster and correlation checks within each use. Respect the user&#x27;s explicit maximum, if any.</text>
+<text x="50" y="951" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Only eligible scores get linear weights. An inactive or unknown condition carries zero weight.</text>
+<rect x="32" y="1003" width="1056" height="1" rx="0" fill="#b6c6d5" stroke="none" stroke-width="1.4"/>
+<text x="32" y="1031" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#405873">Forward validation is a separate claim. A prior sample can explain a result but cannot become new data.</text>
+</g></svg>

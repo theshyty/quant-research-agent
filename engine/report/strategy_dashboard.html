@@ -580,8 +580,16 @@
         ['说明',strategy.notes],['基准',personal.benchmark],['成本口径',personal.cost],['标签',personal.tags?.join('、')],
         ['合成标志',personal.synthetic == null ? null : personal.synthetic ? '是' : '否']]),
       cardDetails('候选诊断', [['诊断状态',personal.status ?? '未提供'],['候选',personal.selected],
-        ['窗口',auditSpan(personal.start,personal.end)],['候选数',count(personal.n_candidates)],['有效试验数',number(personal.N_eff,4)],
-        ['PBO',percent(personal.pbo)],['DSR',percent(personal.dsr)],['F2',personal.F2==null?'未提供':personal.F2?'触发':'未触发'],
+        ['统计版本',personal.statistics_version ? personal.statistics_version+(personal.legacy_unversioned?'（旧报告未标版本，按原口径保留）':'') : '未提供'],
+        ['诊断基准',personal.diagnostic_benchmark ?? (personal.statistics_version==='v9.2'?'原始账户收益口径':'未提供')],
+        ['窗口',auditSpan(personal.start,personal.end)],['原始候选数',count(personal.n_candidates)],
+        [personal.statistics_version==='v9.3'?'去重路径数':'旧版参与排名数',count(personal.statistics_version==='v9.3'?personal.n_unique_paths:personal.n_rank_candidates)],
+        ['有效试验数',number(personal.N_eff,4)],
+        ['排名 PBO',personal.pbo_unavailable_reason==='single_unique_path'?'不适用：只有一条不同收益路径；留出检查仍保留':percent(personal.pbo)],
+        [personal.statistics_version==='v9.3'?'相对基准失效概率':'旧版样本外亏损概率',percent(personal.prob_oos_loss)],
+        ['同一赢家绝对亏损概率',percent(personal.prob_absolute_loss)],['DSR',percent(personal.dsr)],
+        [personal.statistics_version==='v9.3'?'F2（相对基准）':'F2（旧版口径）',personal.F2==null?'未提供':personal.F2?'触发':'未触发'],
+        ['路径映射',personal.path_map ? Object.entries(personal.path_map).map(([k,v])=>k+' → '+v).join('、') : null],
         ['证据等级',personal.admission?.grade],['角色',Object.entries(personal.roles ?? {}).map(([k,v])=>k+'='+v).join('、')]])
     ].join('') : '';
     $('bank-benchmarks').textContent = personal ? '自备基准 · ' + (personal.benchmark ?? '未提供') : '原版基准列 · H00852 / H00300';

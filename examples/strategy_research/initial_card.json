@@ -1,0 +1,51 @@
+{
+  "admission_version": "v9.3",
+  "benchmark": "H00852",
+  "hypothesis": "",
+  "mechanism": "",
+  "predictions": [
+    "",
+    "",
+    ""
+  ],
+  "non_return_prediction": null,
+  "kill_criteria": "",
+  "premortem": [
+    "",
+    "",
+    ""
+  ],
+  "expected_effect": "",
+  "primary_metric": "annual_excess",
+  "reference": null,
+  "arms": {
+    "Candidate": "candidate",
+    "Base": "baseline"
+  },
+  "blocks": null,
+  "fallback_candidate": null,
+  "horizon_days": null,
+  "seed": null,
+  "split": {
+    "train": [
+      "",
+      ""
+    ],
+    "dev": [
+      "",
+      ""
+    ],
+    "embargo": [
+      "",
+      ""
+    ],
+    "test": [
+      "",
+      ""
+    ]
+  },
+  "history_policy": null,
+  "history_reason": "",
+  "forward_start": null,
+  "forward_checks": []
+}

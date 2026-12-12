@@ -1,4 +1,6 @@
+"""纯输入的盘前资格、双日 ST 证据与双界估值；不读取私有行情。"""
 from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 
@@ -6,23 +8,13 @@ import pandas as pd
 def build_tradable_buy_universe(
     panel: dict[str, pd.DataFrame],
     *,
-    min_price: float = 2.0,
-    min_adv20: float = 20_000_000.0,
+    min_price: float = 0.0,
+    min_adv20: float = 0.0,
 ) -> pd.DataFrame:
-    """生成 v9 强制双层 ST 防线的【第一层：事前选股买入池掩码】。
-
-    A 级物理铁律（永久保留）：
-    1. is_st == True（ST / *ST / 退市整理期，绝对禁止主动买入！）
-    2. 非 eligible 或停牌/未交易或存在未决复权
-
-    B 级策略软约束（可通过设 <= 0 在‘纯净裸跑’阶段松绑，不再全局写死）：
-    3. min_price > 0 时排除信号日收盘 < min_price（默认 2.0 元）
-    4. min_adv20 > 0 时排除过去 20 日均成交额 < min_adv20（默认 2,000 万元）
-    """
-    is_st = panel["is_st"].fillna(True).astype(bool)
-    eligible = panel["eligible"].fillna(False).astype(bool)
-    traded = panel["traded"].fillna(False).astype(bool)
-    mask = (~is_st) & eligible & traded
+    """事前仅允许已确认非 ST、具备资格且有交易的股票。价格和成交额软筛显式传正值才启用。"""
+    if not np.isfinite([min_price, min_adv20]).all():
+        raise ValueError("价格和成交额筛选值须为有限数")
+    mask = (panel["is_st"].eq(0) & panel["eligible"].eq(1) & panel["traded"].eq(1)).fillna(False)
     if min_price > 0:
         close = panel["close"].astype(float)
         mask = mask & close.ge(min_price)
@@ -32,36 +24,102 @@ def build_tradable_buy_universe(
     return mask
 
 
-def assert_no_st_buys(orders_df: pd.DataFrame, is_st_panel: pd.DataFrame) -> dict:
-    """买单在信号日和成交日都须有明确状态。无法核验与已确认 ST 分开计数。"""
-    if orders_df.empty:
-        return {"passed": True, "st_buy_count": 0, "unverified_buy_count": 0}
-    side_col = "side" if "side" in orders_df.columns else None
-    buys = orders_df[orders_df[side_col].str.upper() == "BUY"] if side_col else orders_df[orders_df["qty"] > 0]
-    violations, unverified = [], []
-    for _, row in buys.iterrows():
-        sid = row.get("sid", row.get("symbol"))
-        missing, hits = [], []
-        for col in ("signal_date", "trade_date" if "trade_date" in row else "date"):
-            day = row.get(col)
-            state = None
-            if pd.notna(sid) and pd.notna(day) and sid in is_st_panel.columns and day in is_st_panel.index:
-                state = is_st_panel.at[day, sid]
-            if pd.isna(state) or state not in (0, 1):
-                missing.append(col)
-            elif state:
-                hits.append({"sid": sid, "date": str(day), "col": col})
-        if missing:
-            unverified.append({"sid": str(sid), "unverified_fields": missing})
-        if hits:
-            violations.append(hits[0])
+def _buy_rows(orders: pd.DataFrame) -> pd.DataFrame:
+    """账户两侧成交量均为正。仅在无 side 的旧格式中用数量符号推断方向。"""
+    if not orders.columns.is_unique or not {"side", "qty"}.intersection(orders.columns):
+        raise ValueError("成交记录须有明确方向且列名唯一")
+    if "qty" in orders:
+        qty = pd.to_numeric(orders["qty"], errors="coerce")
+        if (pd.api.types.is_bool_dtype(qty) or qty.isna().any()
+                or not np.isfinite(qty).all() or (qty % 1 != 0).any()):
+            raise ValueError("qty 须为有限整数")
+        if "status" in orders:
+            status = orders["status"].astype("string").str.strip().str.lower()
+            if ((status.isin(["filled", "partial"]) & qty.eq(0))
+                    | (status.eq("unfilled") & qty.ne(0))).any():
+                raise ValueError("成交状态与 qty 矛盾")
+        if "side" not in orders:
+            return orders.loc[qty > 0]
+    side = orders["side"].astype("string").str.strip().str.upper()
+    if not side.isin(["BUY", "SELL"]).all():
+        raise ValueError("side 须为 BUY 或 SELL")
+    buy = side.eq("BUY")
+    if "qty" in orders:
+        if (buy & qty.lt(0)).any():
+            raise ValueError("BUY 与负数 qty 矛盾")
+        buy &= qty.gt(0)
+    return orders.loc[buy]
+
+
+def _days(values, field: str) -> pd.DatetimeIndex:
+    days = pd.DatetimeIndex(pd.to_datetime(values, format="%Y-%m-%d", errors="coerce"))
+    if days.hasnans or days.tz is not None or not days.equals(days.normalize()):
+        raise ValueError(f"{field} 缺失或不是有效交易日日期")
+    return days
+
+
+def _assert_no_st_buys(orders_df: pd.DataFrame, is_st_panel: pd.DataFrame) -> dict:
+    """逐笔核对买入双日。证据缺失或冲突抛错，已证实的违规按买入笔数计。"""
+    if not len(orders_df):
+        return {"passed": True, "st_buy_count": 0}
+    buys = _buy_rows(orders_df)
+    if not len(buys):
+        return {"passed": True, "st_buy_count": 0, "sample_violations": []}
+    asset_col = "sid" if "sid" in buys else "symbol"
+    trade_col = "trade_date" if "trade_date" in buys else "date"
+    if not {asset_col, "signal_date", trade_col}.issubset(buys):
+        raise ValueError("买入记录缺少证券、信号日或成交日")
+    assets = buys[asset_col]
+    if assets.isna().any() or assets.astype(str).str.strip().eq("").any():
+        raise ValueError("买入证券为空")
+    if asset_col == "sid" and "symbol" in buys and not assets.eq(buys["symbol"]).fillna(False).all():
+        raise ValueError("sid 与 symbol 矛盾")
+    signals = _days(buys["signal_date"], "signal_date")
+    trades = _days(buys[trade_col], trade_col)
+    if "date" in buys and trade_col != "date" and not trades.equals(_days(buys["date"], "date")):
+        raise ValueError("trade_date 与 date 矛盾")
+    if not (signals < trades).all():
+        raise ValueError("买入信号日须早于成交日")
+
+    calendar = _days(is_st_panel.index, "ST 面板日期")
+    if not calendar.is_unique or not is_st_panel.columns.is_unique:
+        raise ValueError("ST 面板日期或证券重复")
+    cols = is_st_panel.columns.get_indexer(assets)
+    if (cols < 0).any():
+        raise ValueError("ST 面板未覆盖买入证券")
+    flags = is_st_panel.to_numpy(copy=False)
+    blocked = np.zeros(len(buys), dtype=bool)
+    violations = []
+    for field, days in (("signal_date", signals), (trade_col, trades)):
+        rows = calendar.get_indexer(days)
+        if (rows < 0).any():
+            raise ValueError(f"ST 面板未覆盖 {field}")
+        values = pd.Series(flags[rows, cols])
+        if not values.isin([0, 1]).all():
+            raise ValueError(f"{field} 的 ST 状态缺失或不是 0/1")
+        hit = values.to_numpy(dtype=bool)
+        for i in np.flatnonzero(hit & ~blocked)[:10 - len(violations)]:
+            violations.append({"sid": assets.iloc[i], "date": days[i].date().isoformat(), "col": field})
+        blocked |= hit
     return {
-        "passed": not (violations or unverified),
-        "st_buy_count": len(violations),
-        "unverified_buy_count": len(unverified),
-        "sample_violations": violations[:10],
-        "sample_unverified": unverified[:10],
+        "passed": not blocked.any(),
+        "st_buy_count": int(blocked.sum()),
+        "sample_violations": violations,
     }
+
+
+def assert_no_st_buys(orders_df: pd.DataFrame, is_st_panel: pd.DataFrame) -> dict:
+    """保留公开版的缺证计数接口，按现行规则拒绝矛盾日期、方向、数量与状态。"""
+    try:
+        return {**_assert_no_st_buys(orders_df, is_st_panel), "unverified_buy_count": 0}
+    except (ValueError, TypeError) as exc:
+        try:
+            count = len(_buy_rows(orders_df))
+        except (ValueError, TypeError):
+            count = len(orders_df)
+        return {"passed": False, "st_buy_count": 0, "unverified_buy_count": count,
+                "sample_violations": [], "sample_unverified": [{"reason": str(exc)}]}
+
 
 
 def two_bound_nav_summary(
@@ -71,20 +129,23 @@ def two_bound_nav_summary(
 ) -> dict:
     """v9 分级估值与双界收益计算：严禁因 <=2% 退市残渣作废整条净值。"""
     nav_upper = nav_mark_to_last.astype(float)
-    unq = unquoted_value.reindex(nav_upper.index).fillna(0.0).astype(float)
-    ratio = (unq / nav_upper.replace(0.0, np.nan)).fillna(0.0)
-    peak_ratio = float(ratio.max())
+    days = nav_upper.index
+    if (len(days) < 2 or days.hasnans or not days.is_monotonic_increasing or not days.is_unique
+            or not unquoted_value.index.is_unique or not benchmark.index.is_unique):
+        raise ValueError("估值日须唯一、非空且按先后排列")
+    # 竞价账户的权益序列以纯现金本金开头，未报价明细从首个实际估值日开始。
+    # 只识别恰好少一个前置锚点的格式，缺任一估值日均不能补零。
+    if len(days) > 1 and unquoted_value.index.equals(days[1:]):
+        unquoted_value = pd.concat([pd.Series([0.], index=days[:1]), unquoted_value])
+    unq = unquoted_value.reindex(days).astype(float)
+    bench = benchmark.reindex(days).astype(float)
+    if (not np.isfinite([nav_upper, unq, bench]).all() or (nav_upper <= 0).any()
+            or (bench <= 0).any() or (unq < 0).any() or (unq > nav_upper).any()):
+        raise ValueError("账户权益、未报价市值或基准缺失或越界")
+    peak_ratio = float((unq / nav_upper).max())
+    nav_lower = nav_upper - unq
 
-    # 保守下界：未报价持仓全部按归零计损
-    nav_lower = (nav_upper - unq).clip(lower=1.0)
-    bench = benchmark.reindex(nav_upper.index).astype(float)
-
-    if len(nav_upper) < 2:
-        raise ValueError("收益区间至少需要期初锚点和一个估值日")
-    endpoints = bench.iloc[[0, -1]]
-    if not np.isfinite(endpoints).all() or not endpoints.gt(0).all():
-        raise ValueError("基准缺少期初锚点或期末的有效点位")
-    years = (len(nav_upper) - 1) / 252.0
+    years = max((len(nav_upper) - 1) / 252.0, 1e-6)
 
     def _stats(nav: pd.Series, base_nav0: float) -> dict:
         cagr = float((nav.iloc[-1] / base_nav0) ** (1.0 / years) - 1.0)

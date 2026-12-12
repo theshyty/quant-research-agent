@@ -6,6 +6,8 @@
 
 ![Factor research workflow and category-specific decisions](assets/factor-research.svg)
 
+[实际操作](factor-workflow.md)从 `python -m engine.factors demo --out runs/factor-study` 开始。研究登记、分数计算和独立复核可以由不同人完成。已有分数可直接交给 CPU 入口，张量模块按需使用。
+
 ## 从决策单到分数
 
 | 环节 | 公开内容 | 使用边界 |
@@ -16,7 +18,7 @@
 | 收益标签 | [`fixed_h_valuation`、`execution_exit`](../engine/screen/labels.py) | 分开处理固定持有期估值标签与带执行障碍的退出标签 |
 | 候选指标 | [`rank_ic`、`hac`](../engine/screen/labels.py)、[因子指标](../engine/factor_lib/metrics.py) | 统计必须在事先确定的样本及用途下解释 |
 
-当前规范限制基础算子、新增算子、表达式深度和可调窗口；其中完整配额审核仍依赖批次任务定义。公开版保留通用结构函数，未将批次常量改写成新的通用接口。不能因为公式能被解析，就宣称它已满足全部研究约束。
+运行[公式预检](../engine/factors/signals/structure.py)可核对表达式结构、算子、窗口预算和与同批参考的重叠。参考缺失、相似度较高或出现新算子时，按[因子规范](../specs/factor-research.md)补充必要的因果与经济含义复核。
 
 ## 样本边界是研究的一部分
 

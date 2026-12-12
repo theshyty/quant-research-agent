@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research workflows · Quant Research Agent</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#12283e;background:#e9eff4;font:16px/1.5 Arial,Helvetica,sans-serif}
+header{background:#12283e;color:#fff;padding:16px max(20px,calc((100% - 1380px)/2));display:flex;align-items:center;gap:12px}
+header svg{height:32px;width:32px} header strong{font-size:18px} header span{margin-left:auto;font-size:14px;color:#bccee2}
+main{margin:22px auto;max-width:1420px;padding:0 20px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:22px}
+aside{align-self:start;position:sticky;top:12px}
+h1{font-size:22px;line-height:1.2;margin:8px 0 17px}
+nav{display:grid;gap:5px}
+a{color:#174f9d;text-underline-offset:3px}
+nav a{display:flex;align-items:center;padding:11px 9px;line-height:1.35;color:inherit;text-decoration:none;border-radius:6px;gap:10px;font-size:15px}
+nav a span{font-weight:bold;color:#546981;font-size:13px}
+nav a[aria-current]{color:#102c43;background:white;box-shadow:inset 4px 0 #00766a;font-weight:bold}
+nav a:hover,button:hover{background:#d8e4ef}
+aside p{font-size:14px;color:#405873}
+.tools{display:flex;gap:14px;align-items:center;justify-content:flex-end;padding:0 0 10px;font-size:14px;flex-wrap:wrap}
+button{color:#12283e;background:white;border:1px solid #99adbe;border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+:focus-visible{outline:3px solid #1976cf;outline-offset:2px}
+article{min-width:0}
+figure{margin:0;background:#f4f7fa;border:1px solid #c4d2de;overflow:auto;border-radius:10px}
+figure img{display:block;width:100%;height:auto}
+figure.actual img{width:1120px;max-width:none}
+.details{margin-top:14px;padding:20px 24px;background:white;border-radius:10px}
+h2{margin:0 0 8px;font-size:19px}
+pre{padding:12px 14px;margin:12px 0;overflow:auto;background:#12283e;color:#d5fff1;border-radius:6px;font-size:14px;line-height:1.6}
+.details p{margin:9px 0} .hint{display:none}
+@media(max-width:900px){
+main{display:block;margin:10px auto;padding:0 12px}aside{position:static}h1{font-size:19px;margin:14px 0 8px}
+nav{grid-template-columns:repeat(2,1fr);gap:4px}nav a{padding:9px 8px;font-size:14px}aside p,header span{display:none}
+.tools{margin:14px 0 0} .details{padding:15px} .hint{display:block;margin-right:auto;color:#405873}
+}
+@media(max-width:540px){nav a{gap:5px;font-size:13px} .hint{width:100%}header{padding:12px 14px}}
+</style>
+</head>
+<body>
+<header>
+<svg aria-hidden="true" viewBox="0 0 32 32"><g fill="none" stroke-width="3"><path stroke="#65dfcf" d="M3 23L13 12L20 16L29 5"/><path stroke="#a1baff" d="M3 9L13 20L20 22L29 28"/></g></svg>
+<strong>Quant Research Agent</strong><span>Offline field guide</span>
+</header>
+<main>
+<aside>
+<h1>Research workflows</h1>
+<nav aria-label="Diagrams">
+<a href="#pipeline"><span>01</span>System overview</a>
+<a href="#factor-research"><span>02</span>Factor research</a>
+<a href="#factor-validation"><span>03</span>Factor evidence</a>
+<a href="#strategy-research"><span>04</span>Daily strategies</a>
+<a href="#strategy-admission"><span>05</span>Strategy review</a>
+<a href="#handoff"><span>06</span>Optional exchange</a>
+</nav>
+<p>Start with either study. Each system has its own inputs, evidence and library.</p>
+<p>Solid arrows follow the workflow. Dashed arrows mark a conditional branch or an optional exchange.</p>
+<p>Use a fresh folder for each example. All sample data are synthetic.</p>
+</aside>
+<article>
+<div class="tools">
+<span class="hint">Use actual size to pan across details.</span>
+<a id="vector" href="assets/pipeline.svg">Open SVG</a>
+<button id="zoom" aria-pressed="false">Actual size</button>
+</div>
+<figure tabindex="0" aria-label="Workflow diagram"><img id="chart" src="assets/pipeline.svg" alt="Independent research systems"></figure>
+<section class="details" aria-live="polite">
+<h2 id="title">Start here</h2>
+<p id="purpose">Choose a diagram for commands and expected results.</p>
+<pre id="command" tabindex="0"></pre>
+<p id="result"></p>
+<a id="guide" href="../README.en.md">Open the guide</a>
+</section>
+</article>
+</main>
+<script>
+const views = {
+  "pipeline": [
+    "Pick one study",
+    "Run either command from the unpacked repository root after installing the dependencies. No database or model credentials are needed.",
+    "python -m engine.factors demo --out runs/factor-study\npython -m engine.strategies demo --out runs/strategy-study",
+    "Each command writes a separate study folder. Inspect the files before preparing your own experiment.",
+    "../README.en.md"
+  ],
+  "factor-research": [
+    "Prepare a factor study",
+    "Inspect the synthetic example before editing a fresh template. Define the prediction horizon, direction and sample boundaries first.",
+    "python -m engine.factors init --out runs/my-factor-study",
+    "Use your own calendar and matured observations. A screen receipt only records completion. An approval must be supplied separately.",
+    "factor-workflow.md"
+  ],
+  "factor-validation": [
+    "See the six use lists",
+    "The reporting example below contains the additional monthly, decay and correlation inputs. A short scoring summary cannot supply these measurements.",
+    "python -m engine.factor_library demo-source --out runs/factor-source\npython -m engine.factor_library render --input runs/factor-source/report.json --out runs/factor-report",
+    "Open runs/factor-report/dashboard.html. The same directory contains the five-sheet workbook. Review the role, horizon and evidence on each row.",
+    "factor-reports.md"
+  ],
+  "strategy-research": [
+    "Register a strategy family",
+    "Inspect the synthetic example first. In your own batch, edit the initial card, plan and participants before registration.",
+    "python -m engine.strategies init --out runs/my-strategy-study",
+    "Supply the account ledger and benchmark before the development review. Save the seal fingerprint outside the study folder before opening Test.",
+    "strategy-workflow.md"
+  ],
+  "strategy-admission": [
+    "Follow a blocked review",
+    "Run the example with a fresh output directory. Trace the same nominee through the screening, development, sealing and review files.",
+    "python -m engine.strategies demo --out runs/review-example",
+    "The demo deliberately leaves F1 unresolved with a conservative failure example. Expect watch in review.json and no production registration.",
+    "../specs/strategy-admission.md"
+  ],
+  "handoff": [
+    "Inspect the optional receiver",
+    "This example creates a separate prediction bundle, verifies the inputs and uses an asset-level signal for one arm.",
+    "python -m engine.handoff demo --out runs/exchange\npython -m engine.strategy_replay demo --bundle runs/exchange/bundle --out runs/linked",
+    "Check signal_targets.csv, orders.csv and receipt.json for the difference between a score, a requested position and a fill.",
+    "../specs/research-handoff.md"
+  ]
+};
+const one = s => document.querySelector(s);
+const links = [...document.querySelectorAll("nav a")];
+function show() {
+  const id = location.hash.slice(1);
+  const key = Object.hasOwn(views,id) ? id : "pipeline";
+  const [title,purpose,command,result,path] = views[key];
+  links.forEach(a => {
+    if (a.hash === "#" + key) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  });
+  const chart = one("#chart");
+  chart.src = "assets/" + key + ".svg";
+  chart.alt = title + ". " + purpose;
+  one("figure").scrollLeft = 0;
+  one("#vector").href = chart.src;
+  one("#title").textContent = title;
+  one("#purpose").textContent = purpose;
+  one("#command").textContent = command;
+  one("#result").textContent = result;
+  one("#guide").href = path;
+  one("#guide").textContent = "Guide · " + path.split("/").pop();
+}
+one("#zoom").onclick = () => {
+  const state = one("figure").classList.toggle("actual");
+  one("#zoom").textContent = state ? "Fit width" : "Actual size";
+  one("#zoom").setAttribute("aria-pressed", String(state));
+};
+window.addEventListener("hashchange",show);
+show();
+</script>
+</body>
+</html>

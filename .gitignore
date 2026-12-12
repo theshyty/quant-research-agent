@@ -1,5 +1,6 @@
 # Local data and research artifacts
 data/
+!/engine/data/
 runs/
 outputs/
 models/
@@ -13,6 +14,14 @@ models/
 *.pkl
 *.joblib
 *.csv
+# Reviewed, redistributable strategy templates only
+!/examples/strategy_research/decision_log.csv
+!/examples/strategy_research/dev_levels.csv
+!/examples/strategy_research/failure_registry.csv
+!/examples/strategy_research/research_map.csv
+!/examples/strategy_research/research_results.csv
+!/examples/strategy_research/test_usage.csv
+!/examples/strategy_research/timing_audit.csv
 *.xlsx
 *.log
 .env

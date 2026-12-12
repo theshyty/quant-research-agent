@@ -1,0 +1,77 @@
+{
+  "batch_id": "SYN-study",
+  "owner": "synthetic-decision-owner",
+  "decision_id": null,
+  "fold": 1,
+  "roles": {
+    "decision_maker": "synthetic-decision-owner",
+    "executor": "synthetic-executor",
+    "reviewer": "synthetic-reviewer"
+  },
+  "split_plan": {
+    "batch_id": "SYN-study",
+    "roles": {
+      "decision_maker": "synthetic-decision-owner",
+      "executor": "synthetic-executor",
+      "reviewer": "synthetic-reviewer"
+    },
+    "owner": "synthetic-decision-owner",
+    "decision_id": "SYNTHETIC-DECLARED-DIRECTION",
+    "view_version": "SYN-synthetic-view",
+    "view_sha256": "5faec4f6ec8c028929c2e9809b3f1689fe0fa118f83d34bfaafbdbb761368afb",
+    "horizons": [
+      5
+    ],
+    "folds": [
+      {
+        "Train": [
+          "2001-01-01",
+          "2001-06-15"
+        ],
+        "Dev": [
+          "2001-06-25",
+          "2002-01-18"
+        ],
+        "Test": [
+          "2002-01-28",
+          "2002-07-12"
+        ]
+      }
+    ],
+    "screen_date": "2001-11-09",
+    "groups": 3,
+    "input_scope": "precut_development",
+    "screen_policy": {
+      "metric": "rank_ic",
+      "minimum": 0.0
+    },
+    "synthetic": true
+  },
+  "baseline_members": [
+    "SYN-base-a",
+    "SYN-base-b"
+  ],
+  "candidates": [
+    {
+      "factor_id": "SYN-positive",
+      "family": "synthetic-price-order",
+      "formula_sha256": "5dbac723c2b23f65e3ef20d18e6dfdf19b9e7e124d3eb68e734f7951065737b4",
+      "plan_sha256": "86fd6b72a1595b559beda257c84223344e1c3cec37ddc03c0e1cc60d797424df",
+      "screen_sha256": "588b56f9bfb34b33129e11ba4290bc0b54ec0156e3ade294d1c9c678bf1e1534",
+      "periods": {
+        "Train": [
+          "2001-01-01",
+          "2001-06-15"
+        ],
+        "Dev": [
+          "2001-06-25",
+          "2002-01-18"
+        ],
+        "Test": [
+          "2002-01-28",
+          "2002-07-12"
+        ]
+      }
+    }
+  ]
+}

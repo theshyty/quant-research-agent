@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 913" width="1120" height="913" role="img" aria-labelledby="title desc">
+<title id="title">Optional exchange of frozen predictions</title><desc id="desc">Use this route only when a strategy needs a signal from another study. Each side keeps its own data.</desc>
+<defs>
+<marker id="m405873" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#405873"/></marker>
+<marker id="m00766a" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#00766a"/></marker>
+<marker id="m3157b8" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#3157b8"/></marker>
+<marker id="m98520b" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#98520b"/></marker>
+<marker id="m6948a5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#6948a5"/></marker>
+</defs>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1120" height="913" rx="0" fill="#f4f7fa" stroke="none" stroke-width="1.4"/>
+<rect x="0" y="0" width="1120" height="121" rx="0" fill="#12283e" stroke="none" stroke-width="1.4"/>
+<rect x="0" y="0" width="9" height="121" rx="0" fill="#45dcc0" stroke="none" stroke-width="1.4"/>
+<text x="36" y="30" text-anchor="start" font-size="14" font-weight="700" letter-spacing="2" fill="#79ebd6">QUANT RESEARCH AGENT</text>
+<text x="1084" y="30" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1" fill="#c0d2ed">WORKFLOW    06 / 06</text>
+<text x="35" y="69" text-anchor="start" font-size="31" font-weight="700" letter-spacing="0" fill="white">Optional exchange of frozen predictions</text>
+<text x="36" y="100" text-anchor="start" font-size="17" font-weight="400" letter-spacing="0" fill="#d8e4f4">Use this route only when a strategy needs a signal from another study. Each side keeps its own data.</text>
+<rect x="32" y="151" width="490" height="119" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="176" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">PRODUCER   /   YOUR OWN RESEARCH</text>
+<text x="50" y="203" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Prepare point-in-time scores</text>
+<text x="50" y="229" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Signal date, asset or scope, horizon and oriented score.</text>
+<text x="50" y="251" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Include the first time each observation can be used.</text>
+<rect x="598" y="151" width="490" height="119" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="616" y="176" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">PRODUCER   /   SUPPLIED METADATA</text>
+<text x="616" y="203" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Define the evidence boundary</text>
+<text x="616" y="229" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Specify view identity, declared purpose and seen dates.</text>
+<text x="616" y="251" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Record the delivery ID and its data fingerprint.</text>
+<polyline points="277,270 277,294 560,294 560,317" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<polyline points="843,270 843,294 560,294 560,317" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
+<rect x="32" y="319" width="1056" height="98" rx="11" fill="#f0eaff" stroke="#6948a5" stroke-width="1.4"/>
+<text x="50" y="344" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#6948a5">ENGINE.HANDOFF   /   PACK</text>
+<text x="50" y="371" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Write one portable bundle</text>
+<text x="50" y="397" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">manifest.json  +  predictions.parquet      ·      float32 scores      ·      Zstandard compression      ·      file fingerprint</text>
+<polyline points="359,417 359,451" fill="none" stroke="#6948a5" stroke-width="2" stroke-linejoin="round" marker-end="url(#m6948a5)"/>
+<rect x="32" y="453" width="650" height="116" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="478" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#6948a5">RECEIVER   /   VERIFY AND READ</text>
+<text x="50" y="505" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Match the task to the frozen inputs</text>
+<text x="50" y="531" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check digest, schema, purpose, horizon and data version.</text>
+<text x="50" y="553" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Compare seen dates with any proposed independent test.</text>
+<polyline points="682,510 732,510" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="735" y="453" width="353" height="116" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="753" y="478" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">MISMATCH</text>
+<text x="753" y="505" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Reject or restrict use</text>
+<text x="753" y="531" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">A missing or overlapping history</text>
+<text x="753" y="553" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">cannot certify an independent test.</text>
+<polyline points="359,569 359,604" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="606" width="650" height="116" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="631" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">OPTIONAL STRATEGY REPLAY   /   DEVELOPMENT</text>
+<text x="50" y="658" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Check the next eligible opening time</text>
+<text x="50" y="684" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">The example maps the highest daily asset score to one target.</text>
+<text x="50" y="706" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check coverage, availability time and the next session.</text>
+<polyline points="682,665 732,665" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="735" y="606" width="353" height="116" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="753" y="631" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">UNSUPPORTED INPUT</text>
+<text x="753" y="658" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Stop this mapping</text>
+<text x="753" y="684" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">No stock mapping for a market signal.</text>
+<text x="753" y="706" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Do not trade an unavailable score.</text>
+<polyline points="359,722 359,753" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="755" width="1056" height="95" rx="11" fill="#e6eeff" stroke="#3157b8" stroke-width="1.4"/>
+<text x="50" y="780" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">ACCOUNT EVIDENCE   /   USER REVIEW</text>
+<text x="50" y="807" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Trace targets to fills, costs and actual holdings</text>
+<text x="50" y="833" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Inspect signal_targets.csv and the replay receipt. Separate signal weakness from execution friction before retrying.</text>
+<rect x="32" y="866" width="1056" height="1" rx="0" fill="#b6c6d5" stroke="none" stroke-width="1.4"/>
+<text x="32" y="894" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#405873">A verified bundle records provenance. It does not approve a factor, a strategy or a live order.</text>
+</g></svg>

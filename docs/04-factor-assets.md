@@ -2,6 +2,8 @@
 
 可复用的因子资产需要同时记录计算定义、用途、研究条件和证据。公开版保留统计、分类、聚类和取池算法；作者实际使用的因子登记表、关联矩阵、状态和结果不在仓库内。
 
+![Factor evidence and six usage lists](assets/factor-validation.svg)
+
 ## 组件入口
 
 | 接口 | 作用 | 调用方需要提供 |
@@ -12,7 +14,7 @@
 | `classify_and_cluster` | 用途分类、状态与聚类 | 指标行和对应相关性矩阵 |
 | `select_pool` | 根据桶、状态、相关性和数量取池 | 与矩阵顺序一致的行记录 |
 
-以上接口均在 [因子指标模块](../engine/factor_lib/metrics.py)。原有默认参数保留在源码中，属于算法接口的默认值，不能据此宣称它们适合任何数据或研究任务。
+[因子指标模块](../engine/factor_lib/metrics.py)和[报表用途筛选](../engine/report/factor_usage.py)共用选取逻辑。按用途过滤状态、覆盖与相关性，默认返回全部符合条件的项目。显式指定 `top_k` 才限制数量。证据不足时允许空池。
 
 ## 流程上的约束
 

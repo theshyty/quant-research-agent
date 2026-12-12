@@ -7,7 +7,7 @@
 | 想用的部分 | 本机要准备什么 | 使用者需提供的文件 |
 | --- | --- | --- |
 | 单条定义、备份、离线报表 | Python 3.11+ 含标准库 `sqlite3`，打开网页用支持 JavaScript 的浏览器 | 一条定义、规则或已有快照。也可先用[两个模板](personal-libraries.md) |
-| 完整数据源、两套回放、单项评估和交接 | 64 位 Python 3.12 为推荐环境，普通 CPU、pip、[四个包](../requirements.txt) | `demo` 自带合成输入，无需数据账号、外部数据库、GPU、模型密钥或 Office |
+| 两项研究演练、报表完整输入、回放、评估和交接 | 64 位 Python 3.12 为推荐环境，普通 CPU、pip、[四个包](../requirements.txt) | `demo` 自带合成输入，无需数据账号、外部数据库、GPU、模型密钥或 Office |
 | 自己的研究 | 上述环境和有权限使用的数据。完整研究还需自己的假设、时点规则、样本与账本 | [评估和诊断文件](README.md)、[行情映射](07-bring-your-own-data.md)或[预先确定的任务](../agents/README.md) |
 | 张量计算、模型或全部测试 | 依下表准备可选依赖，部分模块需要 CUDA | 模型参数和运行资源由调用者准备 |
 
@@ -40,6 +40,13 @@ python -m engine.strategy_replay demo --out runs/first-strategy
 
 本次在 Windows 的既有环境验证。未在全新机器、macOS 或 Linux 上安装实测，依赖没有锁定到全平台版本。内存和磁盘用量随面板、候选和曲线规模变化，没有测定通用最低配置。
 
+安装完成后选择任意一项运行。详细输出与逐步换表见[因子操作](factor-workflow.md)和[策略操作](strategy-workflow.md)。
+
+```sh
+python -m engine.factors demo --out runs/factor-study
+python -m engine.strategies demo --out runs/strategy-study
+```
+
 ## 依赖按组件选择
 
 | 依赖 | 用途 | 前提 |
@@ -66,8 +73,6 @@ python -c "import torch, pytest; raise SystemExit(pytest.main(['tests','-q','-p'
 ```
 
 [测试目录](../tests/README.md) 列出覆盖范围。测试使用合成输入和临时参数包，不需要作者数据库。它们不是市场回测，不能说明策略盈利、历史数据完整或所有硬件均兼容。
-
-[测试说明](../tests/README.md)列出生成、归档、统计和回放的核查范围。个人记录及合成看板可单独验证。完整输入中的 Parquet 表需要 PyArrow。
 
 ### 首版验证记录
 

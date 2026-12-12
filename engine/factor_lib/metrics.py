@@ -7,9 +7,7 @@ import pandas as pd
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 from scipy.stats import rankdata
-import torch
 
-from engine.formula.ops import percentile_rank
 
 
 HORIZONS = (1, 3, 5, 10, 20)
@@ -51,6 +49,7 @@ def series_stats(values, horizon=5):
 
 def pearson_rows(x, y, minimum=MIN_STOCKS):
     """忽略配对缺失；零方差留空，不把常数因子伪装成零相关。"""
+    import torch
     known = torch.isfinite(x) & torch.isfinite(y)
     n = known.sum(-1)
     x0, y0 = torch.where(known, x, 0).double(), torch.where(known, y, 0).double()
@@ -63,6 +62,7 @@ def pearson_rows(x, y, minimum=MIN_STOCKS):
 
 
 def paired_rank_ic(x, y):
+    import torch
     shared = torch.isfinite(x) & torch.isfinite(y)
     return pearson_rows(percentile_rank(torch.where(shared, x, torch.nan)),
                         percentile_rank(torch.where(shared, y, torch.nan)))
@@ -70,6 +70,7 @@ def paired_rank_ic(x, y):
 
 def groups_on_signal(score):
     """每组尽量等人数。并列值只按证券轴稳定排序，不使用未来收益打破并列。"""
+    import torch
     order = torch.argsort(score, dim=-1, stable=True)
     count = torch.isfinite(score).sum(-1, keepdim=True)
     position = torch.arange(score.shape[-1], device=score.device)[None, :]
@@ -79,6 +80,7 @@ def groups_on_signal(score):
 
 
 def group_returns(groups, label, score):
+    import torch
     shared = torch.isfinite(label) & torch.isfinite(score)
     sums = torch.zeros((len(label), 10), device=label.device, dtype=torch.float64)
     counts = torch.zeros_like(sums)
@@ -296,6 +298,7 @@ class Examiner:
 
 def _sorted_rank_layout(ranks):
     """每个因子每天只排序一次；为共同样本重排秩保留并列块边界。"""
+    import torch
     ordered, indices = ranks.sort(dim=-1)
     size = ranks.shape[-1]
     positions = torch.arange(size, device=ranks.device, dtype=torch.int64)
@@ -309,6 +312,7 @@ def _sorted_rank_layout(ranks):
 
 
 def _subset_rank(shared, indices, left, right):
+    import torch
     selected = shared.gather(-1, indices)
     cumulative = selected.cumsum(-1, dtype=torch.int32)
     before = torch.nn.functional.pad(cumulative[..., :-1], (1, 0))
@@ -319,6 +323,7 @@ def _subset_rank(shared, indices, left, right):
 
 def daily_correlation_matrix(rank_panels, pairs=None):
     """每对因子的共同股票重新排秩，再对每日精确Spearman等权平均。"""
+    import torch
     factors, days, _ = rank_panels.shape
     if pairs is None:
         pairs = [(i, j) for i in range(factors) for j in range(i + 1, factors)]
@@ -454,34 +459,13 @@ def classify_and_cluster(rows, matrix):
     return clusters
 
 
-def select_pool(rows, matrix, bucket="all", max_corr=.50, status="active", top_k=30):
-    status_name = {"active": ACTIVE, "watch": WATCH, "dormant": DORMANT, "all": None}[status]
-    candidates = [i for i, r in enumerate(rows) if (status_name is None or r["lifecycle_status"] == status_name)
-                  and (bucket == "all" or r["strategy_bucket"] == bucket) and r["is_cluster_rep"]
-                  and (r.get("admission_tier") != ALPHA_TRACK_B or bucket == CONDITIONAL_BUCKET)]
-    candidates.sort(key=lambda i: (-rows[i]["composite_score"], rows[i]["factor_id"]))
-    selected, counts = [], {}
-    for i in candidates:
-        cluster = rows[i]["cluster_id"]
-        if counts.get(cluster, 0) >= 1:
-            continue
-        if any(not np.isfinite(matrix[i, j]) or abs(matrix[i, j]) >= max_corr for j in selected):
-            continue
-        selected.append(i)
-        counts[cluster] = counts.get(cluster, 0) + 1
-        if len(selected) >= top_k:
-            break
-    weight = np.asarray([max(rows[i]["composite_score"], 1e-8) for i in selected])
-    weight = weight / weight.sum() if len(weight) else weight
-    output = []
-    for i, w in zip(selected, weight):
-        row = rows[i]
-        item = {key: row[key] for key in ("factor_id", "cn_name", "direction", "strategy_bucket", "cluster_id",
-                                         "rank_ic_ir", "g10_ann_excess_h00852", "recent_12m_rank_ic", "formula", "tags")}
-        item.update(suggested_weight=float(w), recommended_lane="线性底仓 / 浅树GBDT",
-                    score_normalization="按direction对齐后，逐日截面秩转[-1,1]")
-        if row.get("admission_tier") == ALPHA_TRACK_B:
-            item.update({key: row[key] for key in ("admission_tier", "applicable_regime", "off_behavior")})
-            item["recommended_lane"] = "指定体制 ON 时启用"
-        output.append(item)
-    return output
+def select_pool(rows, matrix, bucket="all", max_corr=.50, status="active", top_k=None, *, usage=None, regime_states=None):
+    """Compatibility entry: the report and metric APIs use one usage-aware selector."""
+    from engine.report.factor_usage import select_pool as choose
+    return choose(rows, matrix, bucket, max_corr, status, top_k, usage=usage, regime_states=regime_states)
+
+
+def percentile_rank(values, **kwargs):
+    """Lazy compatibility wrapper; only numerical GPU calls load Torch."""
+    from engine.formula.ops import percentile_rank as calculate
+    return calculate(values, **kwargs)

@@ -260,8 +260,15 @@ def _personal(row, taken):
     report = row.get("report") or {}
     personal = {key: row.get(key) for key in keys}
     if report:
+        cscv = report["pbo_cscv"]
         personal.update(n_candidates=report.get("n_candidates"), N_eff=report.get("N_eff"),
-                        pbo=report["pbo_cscv"].get("pbo"), dsr=report["dsr"].get("dsr"),
+                        statistics_version=report.get("statistics_version", "v9.2"),
+                        legacy_unversioned="statistics_version" not in report,
+                        diagnostic_benchmark=report.get("benchmark"), path_map=report.get("path_map"),
+                        pbo=cscv.get("pbo"), pbo_unavailable_reason=cscv.get("pbo_unavailable_reason"),
+                        n_unique_paths=cscv.get("n_trials") if report.get("statistics_version") == "v9.3" else None,
+                        n_rank_candidates=cscv.get("n_trials"), prob_oos_loss=cscv.get("prob_oos_loss"),
+                        prob_absolute_loss=cscv.get("prob_absolute_loss"), dsr=report["dsr"].get("dsr"),
                         F2=report.get("F2"), status=report.get("status"), admission=report.get("admission"))
     spec = _spec({"strategy_id": sid, "strategy_name": row["name"], "status": "personal",
                   "notes": row.get("notes"), "personal": personal, "strategy_type": "个人登记",

@@ -72,6 +72,7 @@ def _demo(out, bundle, test):
         "synthetic": True, "market": "market.csv", "market_sha256": _digest(out / "market.csv"),
         "benchmark": "Synthetic Index", "first_trade_date": days[21], "last_trade_date": days[-1],
         "test": test, "blocks": 12, "selected": "A",
+        "statistics_version": "v9.3",
         "account": {
             "initial_cash": 1_000_000, "cash_reserve_ratio": .02, "min_order_notional": 1000,
             "commission_rate": .00025, "min_commission": 5, "slippage_mult": 1,
@@ -102,8 +103,12 @@ def _date(value):
 
 
 def _decision(task):
+    version_field = " statistics_version" if isinstance(task, dict) and "statistics_version" in task else ""
     _keys(task, "schema decision decision_by id version name synthetic market market_sha256 benchmark "
-          "first_trade_date last_trade_date test blocks selected account arms signal", "task")
+          "first_trade_date last_trade_date test blocks selected account arms signal" + version_field, "task")
+    version = task.get("statistics_version", "v9.2")
+    if version not in ("v9.2", "v9.3"):
+        raise ValueError("statistics_version 仅支持 v9.2 或 v9.3；旧任务缺省为 v9.2")
     if task["schema"] != "strategy-replay-v1" or task["decision"] != "replay_once":
         raise ValueError("需要 strategy-replay-v1 和明确的 replay_once 决定")
     for key in ("id", "version", "name", "market", "benchmark", "decision_by", "selected"):
@@ -146,8 +151,10 @@ def _decision(task):
         if (not isinstance(weights, dict) or any(not _number(v) or v < 0 for v in weights.values())
                 or sum(weights.values()) > 1 - config.cash_reserve_ratio + 1e-12):
             raise ValueError(f"{name} 权重须非负，合计不得超过扣除现金预留后的仓位")
-    if list(roles.values()).count("candidate") < 2 or "baseline" not in roles.values():
-        raise ValueError("至少需要两个候选和一个基线")
+    if list(roles.values()).count("candidate") < (1 if version == "v9.3" else 2):
+        raise ValueError("v9.3 至少需要一个候选；v9.2 至少需要两个候选")
+    if version == "v9.2" and "baseline" not in roles.values():
+        raise ValueError("v9.2 回放至少需要一个基线账户")
     if roles.get(task["selected"]) != "candidate":
         raise ValueError("selected 必须事前指定一个候选")
     return config, roles
@@ -170,8 +177,9 @@ def _market(path, task):
     if not data.columns.is_unique or set(fields) - set(data):
         raise ValueError(f"行情须包含唯一列 {fields}")
     data = data[fields].copy()
-    if data.empty or data.isna().any().any() or data.duplicated(["date", "sid"]).any():
-        raise ValueError("行情不能为空、缺值或重复 date + sid")
+    if (data.empty or data[["date", "sid", *flags, "benchmark"]].isna().any().any()
+            or data.duplicated(["date", "sid"]).any()):
+        raise ValueError("行情不能为空、缺少日期/证券/状态/基准或重复 date + sid")
     if not all(isinstance(sid, str) and sid.strip() == sid and sid for sid in data["sid"].unique()):
         raise ValueError("sid 必须是保留前导零的非空字符串")
     data["date"] = data["date"].astype(str)
@@ -191,14 +199,16 @@ def _market(path, task):
     if any(pd.api.types.is_bool_dtype(data[key]) or pd.api.types.is_complex_dtype(data[key]) for key in numeric):
         raise ValueError("价格、金额和基准不能为布尔值或复数")
     data[numeric] = data[numeric].astype(float)
-    if (not np.isfinite(data[numeric].to_numpy()).all() or (data[numeric] < 0).any().any()
-            or (data[["open", "close", "limit_down", "benchmark"]] <= 0).any().any()
-            or (data["limit_down"] >= data["limit_up"]).any()
+    # 缺报价、限价或历史成交额交给账户留下受阻证据，不换价、不填容量。
+    if (np.isinf(data[numeric].to_numpy()).any() or (data[numeric] < 0).any().any()
+            or (data[["open", "close", "benchmark"]] <= 0).any().any()
+            or ((data["limit_down"] > 0) & (data["limit_down"] >= data["limit_up"])).any()
             or (data["traded"].astype(bool) & (data["total_turnover"] == 0)).any()):
         raise ValueError("价格、成交额、限价或基准点位无效")
     traded = data["traded"].astype(bool)
     for key in ("open", "close"):
-        if (traded & ~data[key].between(data["limit_down"], data["limit_up"])).any():
+        known = data[[key, "limit_down", "limit_up"]].notna().all(axis=1) & data["limit_down"].gt(0) & data["limit_up"].gt(0)
+        if (traded & known & ~data[key].between(data["limit_down"], data["limit_up"])).any():
             raise ValueError(f"{key} 越过当日限价")
     if data.groupby("date")["benchmark"].nunique().gt(1).any():
         raise ValueError("同一交易日的基准点位不一致")
@@ -259,7 +269,7 @@ def _signals(task, root, panel, receipt):
 def _replay(task, panel, bench, config, targets, receipt):
     """同窗独立启动各账户。每天以未报价归零的下界净值计算费后日收益。"""
     arms = receipt["execution"]["arms"]
-    orders, returns = [], {}
+    orders, unfilled, pending, returns = [], [], [], {}
     selected_nav = None
     dates = list(bench.index)
     anchor = dates[dates.index(task["first_trade_date"]) - 1]
@@ -280,14 +290,25 @@ def _replay(task, panel, bench, config, targets, receipt):
         fills = result["orders_df"]
         if not fills.empty:
             orders.append(fills.assign(arm=name))
+        if not result["unfilled_df"].empty:
+            unfilled.append(result["unfilled_df"].assign(arm=name))
+        pending.extend({"arm": name, "sid": sid, "shares": shares, "as_of": task["last_trade_date"],
+                        "reason": "ST_FORCE_EXIT_PENDING"}
+                       for sid, shares in result["pending_st_exit_shares"].items())
         arms[name] = {
             "orders": len(fills), "total_fees_cny": result["total_fees_cny"],
             "st_check": result["st_buy_check"], "valuation": result["valuation"],
+            "unfilled": len(result["unfilled_df"]), "pending_st_exits": result["pending_st_exits"],
+            "pending_st_exit_shares": result["pending_st_exit_shares"],
+            "capacity_basis": result["capacity_basis"], "execution_clock": result["execution_clock"],
         }
     columns = ["arm", "signal_date", "trade_date", "sid", "side", "qty", "price",
-               "notional", "fee", "commission", "reason", "execution_clock"]
+               "notional", "fee", "commission", "reason", "execution_clock", "capacity_observations"]
     ledger = pd.concat(orders, ignore_index=True)[columns] if orders else pd.DataFrame(columns=columns)
-    return pd.DataFrame(returns), selected_nav, ledger
+    blocked_columns = ["arm", "signal_date", "trade_date", "sid", "side", "reason", "execution_clock", "forced_exit"]
+    blocked = pd.concat(unfilled, ignore_index=True)[blocked_columns] if unfilled else pd.DataFrame(columns=blocked_columns)
+    pending = pd.DataFrame(pending, columns=["arm", "sid", "shares", "as_of", "reason"])
+    return pd.DataFrame(returns), selected_nav, ledger, blocked, pending
 
 
 def _record(task, roles):
@@ -297,7 +318,7 @@ def _record(task, roles):
     if signal:
         rules += (f" {signal['arm']} 遇期限 {signal['horizon']} 的信号时仅配最高分，目标权重 "
                   f"{signal['weight']}，同分按代码升序。其余日期回到预设权重。")
-    return {
+    record = {
         "id": task["id"], "version": task["version"], "name": task["name"], "rules": rules,
         "benchmark": task["benchmark"],
         "cost": (f"佣金率 {params['commission_rate']}，最低 {params['min_commission']} 元。"
@@ -308,6 +329,9 @@ def _record(task, roles):
         "notes": "仅开发期账户回放，净值从期初 1 起算，未报价持仓按归零下界估值。未作研究准入。",
         "synthetic": task["synthetic"], "report_file": "report.json", "nav_file": "nav.csv",
     }
+    if "statistics_version" in task:
+        record["statistics_version"] = task["statistics_version"]
+    return record
 
 
 def execute(out, *, task_path=None, bundle=None, test=None):
@@ -332,6 +356,7 @@ def execute(out, *, task_path=None, bundle=None, test=None):
         config, roles = _decision(task)
         receipt["decision"] = {k: task[k] for k in ("id", "version", "decision", "decision_by", "selected", "synthetic")}
         receipt["decision"]["roles"] = roles
+        receipt["decision"]["statistics_version"] = task.get("statistics_version", "v9.2")
         stage = "market"
         source = root / task["market"]
         market_hash = _digest(source)
@@ -350,21 +375,29 @@ def execute(out, *, task_path=None, bundle=None, test=None):
         _write(out / "task.json", task)
         receipt["inputs"]["task_sha256"] = _digest(out / "task.json")
         stage = "account"
-        trials, nav, orders = _replay(task, panel, bench, config, targets, receipt)
+        trials, nav, orders, unfilled, pending = _replay(task, panel, bench, config, targets, receipt)
         stage = "diagnostics"
-        report = diagnose(trials, roles, task["selected"], blocks=task["blocks"])
+        benchmark_returns = bench.pct_change(fill_method=None).reindex(trials.index)
+        version = task.get("statistics_version", "v9.2")
+        report = diagnose(trials, roles, task["selected"], blocks=task["blocks"], version=version,
+                          **({"benchmark": benchmark_returns, "benchmark_name": task["benchmark"]}
+                             if version == "v9.3" else {}))
         report["synthetic_only"] = task["synthetic"]
         stage = "outputs"
         trials.to_csv(out / "trials.csv", index_label="date", lineterminator="\n")
         nav.rename("nav").to_csv(out / "nav.csv", index_label="date", lineterminator="\n")
         orders.to_csv(out / "orders.csv", index=False, lineterminator="\n")
+        unfilled.to_csv(out / "unfilled.csv", index=False, lineterminator="\n")
+        pending.to_csv(out / "pending_exits.csv", index=False, lineterminator="\n")
+        benchmark_returns.rename("benchmark_return").to_csv(out / "benchmark.csv", index_label="date", lineterminator="\n")
         if targets:
             pd.DataFrame(targets.values()).to_csv(out / "signal_targets.csv", index=False, lineterminator="\n")
         _write(out / "roles.json", roles)
         _write(out / "report.json", report)
         _write(out / "records.json", [_record(task, roles)])
         receipt["execution"].update(days=len(trials), signal_days_checked=len(targets),
-                                    diagnostic_status=report["status"], F2=report["F2"])
+                                    diagnostic_status=report["status"], F2=report["F2"], statistics_version=version,
+                                    benchmark=task["benchmark"], unfilled=len(unfilled), pending_exits=len(pending))
         receipt.update(status="completed", stop_reason="frozen_task_complete",
                        next_decision="请决策者复核成本、成交及诊断，再决定登记、停止或另发任务。")
     except (ValueError, TypeError, KeyError, OSError, OverflowError, AssertionError, ImportError) as exc:

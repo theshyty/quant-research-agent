@@ -1,0 +1,39 @@
+{
+  "factor_id": "",
+  "family_id": "",
+  "cn_name": "",
+  "logic_1line": "",
+  "batch_id": "",
+  "backend": "classic",
+  "formula": "",
+  "windows": [],
+  "value_scope": "stock",
+  "direction": 1,
+  "primary_horizon": 5,
+  "factor_category": "alpha_rank",
+  "admission_tier": "alpha_track_a_all_weather",
+  "roles": {
+    "decision_maker": "your-decision-owner",
+    "executor": "your-executor",
+    "reviewer": "your-reviewer"
+  },
+  "benchmark": "H00852",
+  "benchmark_verified": false,
+  "tags": [],
+  "parents": [],
+  "transform_type": "raw",
+  "train_dev_test_split": {
+    "Train": [
+      "",
+      ""
+    ],
+    "Dev": [
+      "",
+      ""
+    ],
+    "Test": [
+      "",
+      ""
+    ]
+  }
+}

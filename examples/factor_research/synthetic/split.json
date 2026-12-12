@@ -1,0 +1,39 @@
+{
+  "batch_id": "SYN-study",
+  "roles": {
+    "decision_maker": "synthetic-decision-owner",
+    "executor": "synthetic-executor",
+    "reviewer": "synthetic-reviewer"
+  },
+  "owner": "synthetic-decision-owner",
+  "decision_id": "SYNTHETIC-DECLARED-DIRECTION",
+  "view_version": "SYN-synthetic-view",
+  "view_sha256": "5faec4f6ec8c028929c2e9809b3f1689fe0fa118f83d34bfaafbdbb761368afb",
+  "horizons": [
+    5
+  ],
+  "folds": [
+    {
+      "Train": [
+        "2001-01-01",
+        "2001-06-15"
+      ],
+      "Dev": [
+        "2001-06-25",
+        "2002-01-18"
+      ],
+      "Test": [
+        "2002-01-28",
+        "2002-07-12"
+      ]
+    }
+  ],
+  "screen_date": "2001-11-09",
+  "groups": 3,
+  "input_scope": "precut_development",
+  "screen_policy": {
+    "metric": "rank_ic",
+    "minimum": 0.0
+  },
+  "synthetic": true
+}

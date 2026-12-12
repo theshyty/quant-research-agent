@@ -1,0 +1,44 @@
+{
+  "factor_id": "SYN-positive",
+  "family_id": "synthetic-price-order",
+  "cn_name": "合成价格序列",
+  "logic_1line": "预先定义的合成价格均值，仅验证接口",
+  "batch_id": "SYN-study",
+  "backend": "classic",
+  "formula": "ts_mean(close, 3)",
+  "windows": [
+    3
+  ],
+  "value_scope": "stock",
+  "direction": 1,
+  "primary_horizon": 5,
+  "factor_category": "alpha_rank",
+  "admission_tier": "alpha_track_a_all_weather",
+  "tags": [
+    "合成演示"
+  ],
+  "parents": [],
+  "transform_type": "raw",
+  "train_dev_test_split": {
+    "Train": [
+      "2001-01-01",
+      "2001-06-15"
+    ],
+    "Dev": [
+      "2001-06-25",
+      "2002-01-18"
+    ],
+    "Test": [
+      "2002-01-28",
+      "2002-07-12"
+    ]
+  },
+  "roles": {
+    "decision_maker": "synthetic-decision-owner",
+    "executor": "synthetic-executor",
+    "reviewer": "synthetic-reviewer"
+  },
+  "benchmark": "H00852",
+  "benchmark_verified": false,
+  "synthetic": true
+}

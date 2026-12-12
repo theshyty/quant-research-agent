@@ -8,6 +8,8 @@
 
 | 起点 | 入口 | 预期产物 |
 | --- | --- | --- |
+| 想开始一项因子研究 | [因子六阶段](factor-workflow.md) | 切分、预检、抽检、配对诊断、用途、前向登记 |
+| 想复核一批策略 | [策略六阶段](strategy-workflow.md) | 登记卡、抽检、Dev 结果、封存指纹、复核报告 |
 | 有行情，想从预设候选算因子 | [因子回放](factor-replay.md) | 逐候选统计、失败原因、可登记记录 |
 | 有行情和目标权重，想做账户回放 | [策略回放](strategy-replay.md) | 成交、净值、试验角色和诊断 |
 | 已有自己的因子库或策略库 | [因子结果接入](factor-reports.md)或[策略结果接入](strategy-reports.md) | 直接生成原版 HTML，因子端带五页 Excel，策略端带汇总 CSV 与 Markdown |
@@ -26,7 +28,7 @@ cd quant-research-agent
 在自己的 Python 3.11+ 环境中执行一次 `python -m pip install -r requirements.txt`。[基本依赖](../requirements.txt)只包括 NumPy、pandas、SciPy、PyArrow。下面的例子独立运行，任选一项。命令中的 `python` 应指向安装这些包的解释器。
 
 - `demo` 生成一份可替换的合成输入。先查看输出，再复制输入到自己的工作目录。
-- `run` 读取你指定的文件。示例路径可换成带引号的绝对路径。所有 `--out` 都要求**新目录**，已有结果原样保留。
+- `run` 读取你指定的文件。示例路径可换成带引号的绝对路径。演练使用新目录。分阶段命令如要求 `--out` 指向文件，请按相应指南给出新文件名。
 - 保持自己的数据库和真实文件在本机。使用下文的文件入口时不必编写数据库适配器，也不用改 `configs/`。本文中日期为 YYYY-MM-DD，收益用小数表示，0.01 表示 1%。
 
 <a id="factor"></a>
@@ -88,7 +90,25 @@ print(result.daily_ic[["ic", "common"]].head())
 
 ## 策略诊断
 
-**只需要自己的回测收益。** 即使策略完全由交易规则驱动，也能使用这个入口。先用合成例子了解字段。
+使用自己的费后日收益、角色和基准即可复核选优过程。无需先安装或运行因子研究流程。
+
+### 新研究用 v9.3
+
+先生成一份完整合成账本，再单独复算其中的开发期。
+
+```sh
+python -m engine.strategies demo --out runs/strategy-study
+python -m engine.strategy_eval run --version v9.3 --trials runs/strategy-study/trial_returns.parquet --roles runs/strategy-study/roles.json --selected Demo --benchmark runs/strategy-study/benchmark.csv --benchmark-name Synthetic_H00852 --out runs/strategy-diagnostic
+```
+
+打开 `runs/strategy-diagnostic/report.json`，与批次 `dev.json` 的开发期审计比较。只让候选参加选优，保留重复路径与原名的对应关系。单一有效路径可以做留出检查，排名 PBO 为空。F2 使用同一赢家的留出超额失效频率，绝对亏损另列。开发期各折按超额均值与跟踪误差之比选优。报告中的信息比率供诊断，不能当成年化收益差用于配对判胜。
+
+独立诊断传 `date,benchmark_return` **日收益小数**。完整研究批次传 `date,H00852` **指数点位**，留好首个计算日前的锚点。按[填表说明](strategy-workflow.md)准备真实信息。缺基准或授权时保留缺口。
+
+<details>
+<summary>复现旧版 v9.2 的诊断、判胜和证据字段</summary>
+
+下列例子、指标解释和无版本参数的旧命令仅供[历史复现](../specs/strategy-v92.md)。新研究使用上方 v9.3 命令。
 
 ```sh
 python -m engine.strategy_eval demo --out runs/strategy-demo
@@ -160,6 +180,8 @@ python -m engine.strategy_eval run --trials runs/strategy-demo/trials.csv --role
 
 </details>
 
+</details>
+
 ## 常见问题
 
 | 症状 | 先检查什么 |
@@ -203,7 +225,7 @@ python -m engine.archive.models inspect --model-dir data/my_model
 
 ## 架构与深入阅读
 
-**英文图示**　[系统总览](assets/pipeline.svg) · [因子研究](assets/factor-research.svg) · [策略研发](assets/strategy-research.svg) · [证据准入](assets/strategy-admission.svg)
+**英文图示**　[离线导航](workflows.html) · [系统总览](assets/pipeline.svg) · [因子研究](assets/factor-research.svg) · [因子验证](assets/factor-validation.svg) · [策略研发](assets/strategy-research.svg) · [策略准入](assets/strategy-admission.svg) · [可选交接](assets/handoff.svg)
 
 | 编号 | 文档 | 重点 |
 | --- | --- | --- |
@@ -211,8 +233,8 @@ python -m engine.archive.models inspect --model-dir data/my_model
 | 02 | [角色与模型](02-roles-and-models.md) | 分工理由、交接契约和替换 |
 | 03 | [因子研究](03-factor-research.md) | 假设、公式、样本边界与统计 |
 | 04 | [因子资产](04-factor-assets.md) | 分类、相关性、聚类与取池 |
-| 05 | [策略四层](05-strategy-layers.md) | v9.2 登记卡、选池、入场、离场、风控和统一对照 |
-| 06 | [审计与归档](06-audit-and-archive.md) | 账本、过拟合诊断、证据等级、部署标签和影子盘 |
+| 05 | [策略四层](05-strategy-layers.md) | v9.3 登记卡、选池、入场、离场、风控和开发对照 |
+| 06 | [审计与归档](06-audit-and-archive.md) | 账本、独立性、证据等级、阻断与前向复核 |
 | 07 | [自备数据](07-bring-your-own-data.md) | 字段、轴和接入点 |
 | 08 | [运行环境](08-environment.md) | 依赖与验证入口 |
 | 09 | [已知限制](09-known-limitations.md) | 未提供及未验证的部分 |

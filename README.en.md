@@ -1,67 +1,107 @@
 # Quant Research Agent
 
-Two independent systems for A-share research. **Factor research** tests whether a signal carries information. **Daily strategy research** tests whether a trading rule survives execution costs and out-of-sample checks.
+**Two independent research systems for daily A-share data** · [中文](README.md) · [Download ZIP](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip) · [Setup](docs/08-environment.md)
 
-## Generate the original reports using your own data
+Does a new signal add anything to an existing pool? Does a strategy still beat its benchmark after costs, repeated trials and a held-out review?
 
-[Download main](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip), unpack it and open a terminal in the directory with `requirements.txt`. Use Python 3.11+ with SQLite. Run `python -m pip install -r requirements.txt` to install the four CPU dependencies. Pick either system. No author database, GPU, API key, Node runtime or Excel installation is needed.
+Use **factor research** to register a hypothesis, inspect formulas, screen supplied scores and examine the evidence for each proposed use. Use **strategy research** to replay target weights or review accounts, trace how a winner was selected and see which claims survive independent checks. Start with either system. The [verified signal bundle](specs/research-handoff.md) is optional.
 
-**Factor library** — open `data/factors/dashboard.html` and `data/factors/因子总表_v9.xlsx`. The workbook includes diagnostics, monthly Rank IC and excess returns, clusters and a selection pool.
+A researcher or external agent chooses hypotheses, freezes decision criteria and authorizes sensitive steps. The code runs calculations, checks evidence and explains where to stop. Both synthetic studies work without database credentials, a model API, a broker or a GPU.
+
+![Independent systems with separate inputs, decisions and personal libraries](docs/assets/pipeline.svg)
+
+[Factor workflow](docs/assets/factor-research.svg) · [Factor evidence](docs/assets/factor-validation.svg) · [Strategy workflow](docs/assets/strategy-research.svg) · [Strategy review](docs/assets/strategy-admission.svg) · [Optional exchange](docs/assets/handoff.svg)
+
+## Run a synthetic study
+
+Unpack the ZIP and open a terminal in the directory containing `requirements.txt`. Use an isolated 64-bit Python 3.11+ environment. We recommend 3.12. Install NumPy, pandas, SciPy and PyArrow with the following command.
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+Pick either command below. Use a fresh output directory for each run. Open `docs/workflows.html` locally to browse all six diagrams and their commands offline. Most detailed guides and generated reports are in Chinese.
+
+### Factor research
+
+```sh
+python -m engine.factors demo --out runs/factor-study
+```
+
+Start with `runs/factor-study/receipt.json`. Two synthetic score panels illustrate a pass and a rejection. Inspect the completed development screens, the audit queue and the pending evidence. A frozen forward study still needs new observations. [Factor guide](docs/factor-workflow.md)
+
+<details>
+<summary>View the research steps and factor evidence rules</summary>
+
+![Factor stages with inputs and pause conditions](docs/assets/factor-research.svg)
+
+![Evidence routes and six separate uses](docs/assets/factor-validation.svg)
+
+</details>
+
+### Daily strategy research
+
+```sh
+python -m engine.strategies demo --out runs/strategy-study
+```
+
+Follow `screen.json`, `dev.json`, `seal.json` and `review.json`. The nominee ends at **watch**. Removing the account's only stock leaves no portfolio to check. A marked placeholder blocks the F1 outlier check. The demo leaves the personal strategy library untouched. [Strategy guide](docs/strategy-workflow.md)
+
+<details>
+<summary>View the strategy steps and v9.3 review rules</summary>
+
+![Account inputs and a sealed strategy review](docs/assets/strategy-research.svg)
+
+![Strategy v9.3 evidence and blocking conditions](docs/assets/strategy-admission.svg)
+
+</details>
+
+## Start with your own work
+
+For editable templates, replace `demo` with `init` in the chosen command and point `--out` to a new directory. Use your own sources, participants and approval records.
+
+| What you have | First step | What to inspect |
+| --- | --- | --- |
+| A hypothesis and trading calendar | [Create a factor study](docs/factor-workflow.md) | Direction, horizon, label maturity, baseline and split |
+| Scores, forward labels and eligibility | [Evaluate a cross section](docs/README.md#factor) | Matched observations, rank IC and quantile returns |
+| Prices and a fixed formula list | [Replay a factor batch](docs/factor-replay.md) | Per-candidate outcomes, including failures |
+| Target weights and market data | [Replay an account](docs/strategy-replay.md) | T+1, execution clock, blocked orders, costs and equity |
+| Net daily returns for several accounts | [Diagnose selection](docs/README.md#strategy) | Roles, aligned benchmark, duplicate paths and held-out losses |
+| A research card and independent evidence | [Review a strategy](docs/strategy-workflow.md) | Sealed nomination, evidence grades and red flags |
+| Existing results | [Manage a local library](docs/personal-libraries.md) | Missing inputs, provenance and report files |
+| An agent or research team | [Assign roles](agents/README.md) | Decisions, execution receipts and independent review |
+
+## Keep your own library
+
+Each library owns its records. Factor registration refreshes an offline dashboard and a five-sheet Excel workbook. Strategy registration refreshes an offline dashboard and CSV and Markdown summaries. A saved record can be incomplete. Registration alone gives it no research approval.
+
+<details>
+<summary>Try both report formats with synthetic inputs</summary>
+
+Run the commands for your chosen system. Skip `init` for an existing library. The last command in each block renders the same reports directly from a file without using the library.
 
 ```sh
 python -m engine.factor_library demo-source --out runs/factor-source
 python -m engine.factor_library init --library data/factors
 python -m engine.factor_library add --library data/factors --input runs/factor-source/report.json
+python -m engine.factor_library render --input runs/factor-source/report.json --out runs/factor-report
 ```
-
-**Strategy library** — open `data/strategies/dashboard.html` and the adjacent CSV and Markdown summaries. Compare account sizes, sample windows, returns and drawdowns.
 
 ```sh
 python -m engine.strategy_library demo-source --out runs/strategy-source
 python -m engine.strategy_library init --library data/strategies
 python -m engine.strategy_library add --library data/strategies --input runs/strategy-source/report.json
-```
-
-Initialize each library once. The sample inputs are synthetic. Replace their files and edit the relative paths in `report.json`. See the [factor inputs](docs/factor-reports.md), [strategy inputs](docs/strategy-reports.md) or the [library guide](docs/personal-libraries.md). If you already have your own storage, use `render` to skip the SQLite library. The examples above and below use the same templates.
-
-```sh
-python -m engine.factor_library render --input runs/factor-source/report.json --out runs/factor-report
 python -m engine.strategy_library render --input runs/strategy-source/report.json --out runs/strategy-report
 ```
 
-To start one frozen task from synthetic market data instead, use `python -m engine.factor_replay demo --out runs/factor-replay` or `python -m engine.strategy_replay demo --out runs/strategy-replay`. Check the receipt and register the generated `records.json` with `add` if desired. Missing evidence stays unavailable. A person or external agent decides what to try next.
+Open `dashboard.html` in the chosen output directory. Replace the example with your own [factor inputs](docs/factor-reports.md) or [strategy results](docs/strategy-reports.md), keeping keys, units and relative paths consistent.
 
-## Work with existing scores, returns or predictions
+</details>
 
-From the repository root, use Python 3.11+ and install the four CPU dependencies. Pick any one demo. Each writes synthetic inputs and results to a new directory. No author database, account, API key or GPU is required.
+## What the checks mean
 
-```sh
-python -m pip install -r requirements.txt
-python -m engine.factor_eval demo --out runs/factor-demo
-python -m engine.strategy_eval demo --out runs/strategy-demo
-python -m engine.handoff demo --out runs/handoff-demo
-```
+- [Factor rules](specs/factor-research.md) distinguish development screens, historical comparisons and genuinely new forward observations. Each use has its own evidence requirements and no default quota.
+- [Strategy v9.3](specs/strategy-research.md) measures held-out underperformance against a benchmark and reports the same winner's absolute losses separately. A single unique path has no rank-based PBO. Existing [v9.2 records](specs/strategy-v92.md) keep their original definitions.
+- Bring your own point-in-time data, complete account evidence and independent approvals. The software has no broker connection or live order interface. See [scope and limitations](docs/09-known-limitations.md).
 
-| Task | Replace these inputs | Inspect |
-| --- | --- | --- |
-| [Factor evaluation](docs/README.md#factor) | `input.csv` with signal dates, security IDs, scores and mature labels | `daily_ic.csv`, `group_counts.csv`, `summary.json` |
-| [Strategy diagnostics](docs/README.md#strategy) | `trials.csv`, `roles.json` and your preregistered candidate | `report.json` for sample dates, effective trial count and selection risk |
-| [Optional exchange](specs/research-handoff.md#exchange) | `predictions.csv` and `input_manifest.json` | `bundle/` and receiver checks for hashes, timing and prior sample use |
-
-Use a fresh output path on each run. For your own inputs, see `python -m engine.factor_eval run --help`, `python -m engine.strategy_eval run --help` or `python -m engine.handoff pack --help`. A file check or a statistical grade cannot authorize research, trading or deployment.
-
-![Independent factor and strategy research systems](docs/assets/pipeline.svg)
-
-| Start here | Follow the process | Read the specification |
-| --- | --- | --- |
-| [Factor research](docs/03-factor-research.md) | [From a hypothesis to a factor record](docs/assets/factor-research.svg) | [Factor research v9](specs/factor-research.md) |
-| [Strategy development](docs/05-strategy-layers.md) | [From a trading hypothesis to a decision](docs/assets/strategy-research.svg) | [Daily strategy engine v9.2](specs/strategy-research.md) |
-| [Strategy admission](docs/06-audit-and-archive.md) | [Integrity, evidence, flags and forward review](docs/assets/strategy-admission.svg) | [Evidence and deployment criteria](specs/strategy-research.md) |
-
-Each system owns its decisions, data, validation windows and archive. A strategy can start with its own signals or rules. A factor study can finish without a strategy run. The [optional handoff](specs/research-handoff.md) carries frozen artifacts or feedback. The recipient independently checks timing, versions and prior sample use.
-
-The strategy specification adds a preregistered research card, separate roles for candidate and diagnostic trials, and a three-way comparison. Admission considers seven integrity checks, an out-of-sample evidence grade and three potential blockers. Deployment labels describe capacity and operating limits. The factor specification remains at v9.
-
-**Bring your own data.** The diagrams describe the research process. The repository provides [reusable components](engine/README.md) and two [worked stages](examples/README.md). Full orchestration, an independent reviewer service, the author's databases, private research results and fitted models are outside the public package. The strategy appendix reports the author's simulations. They have not been independently reproduced. Review [known issues](docs/09-known-limitations.md) before relying on the execution or audit outputs.
-
-[中文主页](README.md) · [Data contract](docs/07-bring-your-own-data.md) · [Environment and tests](docs/08-environment.md) · [Limitations](docs/09-known-limitations.md) · [Provenance](PROVENANCE.md) · [Changelog](CHANGELOG.md)
+[Source map](engine/README.md) · [Examples](examples/README.md) · [Tests](tests/README.md) · [Provenance](PROVENANCE.md) · [Changes](CHANGELOG.md)

@@ -3,6 +3,12 @@
 测试使用合成输入和临时目录。Windows 验证结果见[运行环境](../docs/08-environment.md)。
 
 | 文件 | 覆盖范围 |
+| [因子研究](test_factor_workflow.py) | 交易日、结构、筛选、抽检、审批、基线和前向登记 |
+| [基准前缀](test_benchmark_prefix.py) | 请求截止日、日历核对与越界读取 |
+| [日线成交](test_execution_boundaries.py) | 缺指定价格、缺容量、缺限价和无法退出 |
+| [策略抽样](test_strategy_screening.py)与[独立性](test_strategy_independence.py) | 纸面筛选、账户配对及候选冲突 |
+| [v9.3 统计](test_strategy_statistics_v93.py)与[单一路径](test_strategy_single_path.py) | 基准、角色、试验数、相对失效、旧版快照与看板 |
+| [策略研究](test_strategy_workflow.py) | 登记、封存篡改、独立样本与分期复核 |
 | --- | --- |
 | [因子回放](test_factor_replay.py) | 冻结候选、成熟标签、因果时点、历史不足及原样重放 |
 | [策略回放](test_strategy_replay.py) | 账户和费用、角色、任务指纹、可选交接和样本冲突 |
@@ -18,6 +24,12 @@
 | [test_models.py](test_models.py) | 模型保存/恢复、清单、指纹篡改、折日期、路径和大小边界 |
 | [test_overfitting.py](test_overfitting.py) | CSCV 对照计算、诊断接口、DSR、延迟/参数邻域及账户预设 |
 | [test_account_analytics.py](test_account_analytics.py) | 共同样本相关性、区间定位、合成账本费用与公司行动、ST 和退市检查 |
+
+新工作流的定向检查使用以下命令。请先安装[基础依赖](../requirements.txt)和 pytest。
+
+```sh
+python -m pytest -q tests/test_factor_workflow.py tests/test_strategy_workflow.py tests/test_strategy_statistics_v93.py tests/test_strategy_single_path.py tests/test_strategy_screening.py tests/test_strategy_independence.py tests/test_benchmark_prefix.py tests/test_execution_boundaries.py
+```
 
 只验证基础命令时，在安装[基础依赖](../requirements.txt)和 pytest 后，从仓库根目录运行以下命令。
 

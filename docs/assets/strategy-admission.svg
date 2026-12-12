@@ -1,108 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1410" viewBox="0 0 1100 1410" role="img" aria-labelledby="title desc">
-  <title id="title">Strategy admission and forward review</title>
-  <desc id="desc">Check integrity first. Exclude Dev from the evidence window. Grade out-of-sample evidence, check three red flags, and label deployment constraints separately. Watch and active records receive monthly forward reviews.</desc>
-  <defs>
-    <style>text{font-family:Arial,Helvetica,sans-serif} .mono{font-family:Consolas,"Liberation Mono",monospace;letter-spacing:1px}</style>
-    <marker id="tip-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#00705e"/></marker>
-    <marker id="tip-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#2057a4"/></marker>
-    <marker id="tip-ink" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#12263c"/></marker>
-    <marker id="tip-dim" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#53677b"/></marker>
-    <marker id="tip-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#93500e"/></marker>
-    <marker id="tip-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#aa3840"/></marker>
-    <marker id="tip-white" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#ffffff"/></marker>
-  </defs>
-  <rect x="0" y="0" width="1100" height="1410" rx="0" fill="#f8fafc" stroke="none" stroke-width="1.5"/>
-  <rect x="0" y="0" width="1100" height="118" rx="0" fill="#12263c" stroke="none" stroke-width="1.5"/>
-  <rect x="0" y="0" width="9" height="118" rx="0" fill="#6ab0fc" stroke="none" stroke-width="1.5"/>
-  <text x="32" y="30" font-size="15" fill="#aacee1" font-weight="700" text-anchor="start" class="mono">STRATEGY ADMISSION    /    V9.2    /    SECTIONS 7.1-7.6</text>
-  <text x="32" y="68" font-size="32" fill="#ffffff" font-weight="700" text-anchor="start">Which strategies qualify for active status?</text>
-  <text x="32" y="97" font-size="18" fill="#dbe7f1" font-weight="400" text-anchor="start">The decision maker reviews the evidence. The executor supplies the records and checks.</text>
-  <rect x="28" y="142" width="700" height="234" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <text x="48" y="173" font-size="16" fill="#2057a4" font-weight="700" text-anchor="start" class="mono">01   /   INTEGRITY</text>
-  <text x="48" y="206" font-size="23" fill="#2057a4" font-weight="700" text-anchor="start">All seven checks must pass</text>
-  <text x="48" y="236" font-size="18" fill="#405972" font-weight="400" text-anchor="start">H1 + H2   Zero ST purchases and zero delisted purchases.</text>
-  <text x="48" y="260" font-size="18" fill="#405972" font-weight="400" text-anchor="start">H3   Peak unquoted exposure at or below 5% for both S1 and S4.</text>
-  <text x="48" y="284" font-size="18" fill="#405972" font-weight="400" text-anchor="start">H4   Reconcile orders, cash and holdings with the frozen data.</text>
-  <text x="48" y="308" font-size="18" fill="#405972" font-weight="400" text-anchor="start">H5   Keep embargo, Test and historical holdout data sealed in Dev.</text>
-  <text x="48" y="332" font-size="18" fill="#405972" font-weight="400" text-anchor="start">H6   Register the research card and the role of every trial.</text>
-  <text x="48" y="356" font-size="18" fill="#405972" font-weight="400" text-anchor="start">H7   Verify the model bundle or record an explicit exemption.</text>
-  <path d="M729 259h39" fill="none" stroke="#aa3840" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-red)"/>
-  <rect x="770" y="142" width="302" height="234" rx="11" fill="#fff0ef" stroke="#e9babb" stroke-width="1.5"/>
-  <text x="789" y="171" font-size="15" fill="#aa3840" font-weight="700" text-anchor="start" class="mono">ANY CHECK FAILS</text>
-  <text x="789" y="202" font-size="22" fill="#aa3840" font-weight="700" text-anchor="start">Stop without a grade</text>
-  <text x="789" y="231" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Fix the source or execution</text>
-  <text x="789" y="254" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">error. Rebuild affected</text>
-  <text x="789" y="277" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">evidence before grading.</text>
-  <text x="789" y="300" font-size="17" fill="#12263c" font-weight="400" text-anchor="start"></text>
-  <text x="789" y="323" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">A missing record cannot</text>
-  <text x="789" y="346" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">count as a passed check.</text>
-  <path d="M380 376v30" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="408" width="700" height="174" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <text x="48" y="439" font-size="16" fill="#2057a4" font-weight="700" text-anchor="start" class="mono">02   /   OUT-OF-SAMPLE WINDOW</text>
-  <text x="48" y="472" font-size="23" fill="#2057a4" font-weight="700" text-anchor="start">Combine eligible observations in U</text>
-  <text x="48" y="501" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Start with continuous Test. Add eligible historical holdout data</text>
-  <text x="48" y="523" font-size="18" fill="#405972" font-weight="400" text-anchor="start">and forward shadow observations as they become available.</text>
-  <text x="48" y="545" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Compute the HAC t-statistic and deflated Sharpe probability.</text>
-  <text x="48" y="567" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Use the larger of cumulative Test candidates and effective trials.</text>
-  <path d="M729 495h39" fill="none" stroke="#93500e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-amber)"/>
-  <rect x="770" y="408" width="302" height="174" rx="11" fill="#fff6e6" stroke="#e4c491" stroke-width="1.5"/>
-  <text x="789" y="437" font-size="15" fill="#93500e" font-weight="700" text-anchor="start" class="mono">EXCLUDED FROM U</text>
-  <text x="789" y="468" font-size="22" fill="#93500e" font-weight="700" text-anchor="start">Development data</text>
-  <text x="789" y="497" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Dev informed selection.</text>
-  <text x="789" y="520" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Keep it out of U. Report</text>
-  <text x="789" y="543" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">any missing historical</text>
-  <text x="789" y="566" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">coverage separately.</text>
-  <path d="M380 582v30" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="614" width="700" height="197" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <text x="48" y="645" font-size="16" fill="#2057a4" font-weight="700" text-anchor="start" class="mono">03   /   STATISTICAL EVIDENCE</text>
-  <text x="48" y="678" font-size="23" fill="#2057a4" font-weight="700" text-anchor="start">Assign the highest grade supported</text>
-  <text x="48" y="709" font-size="18" fill="#12263c" font-weight="400" text-anchor="start">E3    t ≥ 1.65 and DSR ≥ 0.95</text>
-  <text x="48" y="734" font-size="18" fill="#12263c" font-weight="400" text-anchor="start">E2    t ≥ 1.28 and DSR ≥ 0.90</text>
-  <text x="48" y="759" font-size="18" fill="#12263c" font-weight="400" text-anchor="start">E1    Positive t, below the required grade      /      E0    t ≤ 0</text>
-  <text x="48" y="790" font-size="17" fill="#405972" font-weight="700" text-anchor="start">Without a stated mechanism, require E3 thresholds for eligibility.</text>
-  <path d="M729 712.5h39" fill="none" stroke="#93500e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-amber)"/>
-  <rect x="770" y="614" width="302" height="197" rx="11" fill="#fff6e6" stroke="#e4c491" stroke-width="1.5"/>
-  <text x="789" y="643" font-size="15" fill="#93500e" font-weight="700" text-anchor="start" class="mono">BELOW E2</text>
-  <text x="789" y="674" font-size="22" fill="#93500e" font-weight="700" text-anchor="start">Close or watch</text>
-  <text x="789" y="703" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">E0 closes the study.</text>
-  <text x="789" y="726" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Record the failure reason.</text>
-  <text x="789" y="749" font-size="17" fill="#12263c" font-weight="400" text-anchor="start"></text>
-  <text x="789" y="772" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">E1 moves to watch and</text>
-  <text x="789" y="795" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">collects forward evidence.</text>
-  <path d="M380 811v30" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="843" width="700" height="183" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <text x="48" y="874" font-size="16" fill="#2057a4" font-weight="700" text-anchor="start" class="mono">04   /   E2 OR E3</text>
-  <text x="48" y="907" font-size="23" fill="#2057a4" font-weight="700" text-anchor="start">Check the three fatal flags</text>
-  <text x="48" y="936" font-size="18" fill="#12263c" font-weight="400" text-anchor="start">F1   Adjusted excess vanishes in either core tail-removal test.</text>
-  <text x="48" y="960" font-size="18" fill="#12263c" font-weight="400" text-anchor="start">F2   CSCV out-of-sample loss probability is at least 30%.</text>
-  <text x="48" y="984" font-size="18" fill="#12263c" font-weight="400" text-anchor="start">F3   The historical holdout excess-return t-statistic is below -1.0.</text>
-  <text x="48" y="1006" font-size="17" fill="#405972" font-weight="700" text-anchor="start">F1 is report-only during calibration. Enable it after formal sign-off.</text>
-  <path d="M729 934.5h39" fill="none" stroke="#aa3840" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-red)"/>
-  <rect x="770" y="843" width="302" height="183" rx="11" fill="#fff0ef" stroke="#e9babb" stroke-width="1.5"/>
-  <text x="789" y="872" font-size="15" fill="#aa3840" font-weight="700" text-anchor="start" class="mono">ANY APPLICABLE FLAG</text>
-  <text x="789" y="903" font-size="22" fill="#aa3840" font-weight="700" text-anchor="start">At most watch</text>
-  <text x="789" y="932" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Explain the flag. A high</text>
-  <text x="789" y="955" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">PBO alone does not trigger</text>
-  <text x="789" y="978" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">F2. Review the loss rate</text>
-  <text x="789" y="1001" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">alongside the ranking.</text>
-  <path d="M380 1026v30" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="1058" width="700" height="151" rx="11" fill="#edf8f4" stroke="#9bcfc0" stroke-width="1.5"/>
-  <text x="48" y="1089" font-size="16" fill="#00705e" font-weight="700" text-anchor="start" class="mono">05   /   NO BLOCKING FLAGS</text>
-  <text x="48" y="1122" font-size="23" fill="#00705e" font-weight="700" text-anchor="start">Review for active status</text>
-  <text x="48" y="1150" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Confirm required evidence, the prediction checks and any status cap.</text>
-  <text x="48" y="1173" font-size="18" fill="#405972" font-weight="400" text-anchor="start">A primary metric changed after seeing Dev caps the study at watch.</text>
-  <text x="48" y="1196" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Archive the decision and keep the frozen parameters.</text>
-  <path d="M729 1133.5h39" fill="none" stroke="#00705e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-teal)"/>
-  <rect x="770" y="1058" width="302" height="151" rx="11" fill="#edf8f4" stroke="#9bcfc0" stroke-width="1.5"/>
-  <text x="789" y="1087" font-size="15" fill="#00705e" font-weight="700" text-anchor="start" class="mono">LABELS ONLY</text>
-  <text x="789" y="1118" font-size="22" fill="#00705e" font-weight="700" text-anchor="start">Record use limits</text>
-  <text x="789" y="1147" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Capacity, Top 10 / Top 20,</text>
-  <text x="789" y="1170" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">execution sensitivity and</text>
-  <text x="789" y="1193" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">historical coverage.</text>
-  <path d="M380 1209v29" fill="none" stroke="#00705e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-teal)"/>
-  <rect x="28" y="1240" width="1044" height="146" rx="11" fill="#12263c" stroke="none" stroke-width="1.5"/>
-  <text x="49" y="1272" font-size="16" fill="#adcfeb" font-weight="700" text-anchor="start" class="mono">WATCH + ACTIVE    /    MONTHLY FORWARD REVIEW</text>
-  <text x="49" y="1306" font-size="18" fill="#ffffff" font-weight="400" text-anchor="start">Append shadow results to U. Request promotion when evidence qualifies and the decision maker confirms.</text>
-  <text x="49" y="1333" font-size="18" fill="#ffffff" font-weight="400" text-anchor="start">Move active records to watch if forward t ≤ -1.28 or a new blocking flag appears.</text>
-  <text x="49" y="1360" font-size="18" fill="#ffffff" font-weight="400" text-anchor="start">Request review when shadow CDaR exceeds the 95th percentile of the bootstrap distribution for U.</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1195" width="1120" height="1195" role="img" aria-labelledby="title desc">
+<title id="title">From trial selection to a review decision</title><desc id="desc">Strategy v9.3   /   The same winning path is measured against the benchmark and against zero.</desc>
+<defs>
+<marker id="m405873" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#405873"/></marker>
+<marker id="m00766a" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#00766a"/></marker>
+<marker id="m3157b8" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#3157b8"/></marker>
+<marker id="m98520b" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#98520b"/></marker>
+<marker id="m6948a5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#6948a5"/></marker>
+</defs>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1120" height="1195" rx="0" fill="#f4f7fa" stroke="none" stroke-width="1.4"/>
+<rect x="0" y="0" width="1120" height="121" rx="0" fill="#12283e" stroke="none" stroke-width="1.4"/>
+<rect x="0" y="0" width="9" height="121" rx="0" fill="#45dcc0" stroke="none" stroke-width="1.4"/>
+<text x="36" y="30" text-anchor="start" font-size="14" font-weight="700" letter-spacing="2" fill="#79ebd6">QUANT RESEARCH AGENT</text>
+<text x="1084" y="30" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1" fill="#c0d2ed">WORKFLOW    05 / 06</text>
+<text x="35" y="69" text-anchor="start" font-size="31" font-weight="700" letter-spacing="0" fill="white">From trial selection to a review decision</text>
+<text x="36" y="100" text-anchor="start" font-size="17" font-weight="400" letter-spacing="0" fill="#d8e4f4">Strategy v9.3   /   The same winning path is measured against the benchmark and against zero.</text>
+<rect x="32" y="148" width="620" height="118" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="173" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">D1 TO D3   /   DEVELOPMENT</text>
+<text x="50" y="200" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Is there an eligible nominee?</text>
+<text x="50" y="226" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Freeze roles. Deduplicate identical paths and retain aliases.</text>
+<text x="50" y="248" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">New ideas also need a same-window check against peers.</text>
+<polyline points="652,207 712,207" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="715" y="148" width="373" height="118" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="733" y="173" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">IF BLOCKED</text>
+<text x="733" y="200" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Return to development</text>
+<text x="733" y="226" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Keep the failed or missing arms in the</text>
+<text x="733" y="248" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">record. Preserve the holdout budget.</text>
+<polyline points="342,266 342,291" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="293" width="620" height="118" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="318" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">F2   /   SELECTION RISK</text>
+<text x="50" y="345" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Does the selected path lose its edge?</text>
+<text x="50" y="371" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Rank by excess IR on selection blocks. Check the winner</text>
+<text x="50" y="393" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">on held-out blocks. Report absolute losses separately.</text>
+<polyline points="652,352 712,352" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="715" y="293" width="373" height="118" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="733" y="318" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">IF BLOCKED</text>
+<text x="733" y="345" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Relative failure at or above 30%</text>
+<text x="733" y="371" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Flag F2. A single path still gets a holdout</text>
+<text x="733" y="393" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">check, with no ranking PBO.</text>
+<polyline points="342,411 342,436" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="438" width="620" height="118" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="463" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">H1 TO H7   /   INTEGRITY</text>
+<text x="50" y="490" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Can the researcher verify the account?</text>
+<text x="50" y="516" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check time boundaries, ST, delistings and unquoted holdings.</text>
+<text x="50" y="538" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Reconcile the ledger, frozen inputs, models and test usage.</text>
+<polyline points="652,497 712,497" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="715" y="438" width="373" height="118" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="733" y="463" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">IF BLOCKED</text>
+<text x="733" y="490" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Suspend the affected review</text>
+<text x="733" y="516" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">User-supplied checks cannot prove their</text>
+<text x="733" y="538" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">own origin. Inspect the source records.</text>
+<polyline points="342,556 342,581" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="583" width="620" height="118" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="608" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">P AND C   /   PREDICTIONS AND COMPARISONS</text>
+<text x="50" y="635" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Does the mechanism survive its checks?</text>
+<text x="50" y="661" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Count missing predictions in the denominator. Require more</text>
+<text x="50" y="683" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">than half to hold. Compare challengers under the fixed metric.</text>
+<polyline points="652,642 712,642" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="715" y="583" width="373" height="118" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="733" y="608" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">IF BLOCKED</text>
+<text x="733" y="635" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Retain the baseline</text>
+<text x="733" y="661" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Report failed and uncertain comparisons.</text>
+<text x="733" y="683" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Do not switch the metric after Test.</text>
+<polyline points="342,701 342,726" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="728" width="620" height="118" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="753" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">U AND E   /   INDEPENDENT EVIDENCE</text>
+<text x="50" y="780" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Do both statistical checks pass?</text>
+<text x="50" y="806" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Use continuous Test and eligible historical or forward segments.</text>
+<text x="50" y="828" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Compute segmented HAC t and DSR with max(N_test, N_eff).</text>
+<polyline points="652,787 712,787" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="715" y="728" width="373" height="118" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="733" y="753" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">IF BLOCKED</text>
+<text x="733" y="780" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">E0 closes the study</text>
+<text x="733" y="806" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">E1 remains on watch. E2 requires a</text>
+<text x="733" y="828" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">declared mechanism. E2 and E3 proceed.</text>
+<polyline points="342,846 342,871" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="873" width="620" height="118" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="50" y="898" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">F1 TO F3   /   RED FLAGS</text>
+<text x="50" y="925" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Check every remaining blocker</text>
+<text x="50" y="951" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check extreme concentration, the development result and</text>
+<text x="50" y="973" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">historical reversal. Record when an era could not be tested.</text>
+<polyline points="652,932 712,932" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="715" y="873" width="373" height="118" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="733" y="898" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">IF BLOCKED</text>
+<text x="733" y="925" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">At most a watch decision</text>
+<text x="733" y="951" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">List all flags. A missing historical test</text>
+<text x="733" y="973" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">cannot count as a pass.</text>
+<polyline points="342,991 342,1016" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="1018" width="1056" height="105" rx="11" fill="#e6eeff" stroke="#3157b8" stroke-width="1.4"/>
+<text x="51" y="1043" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">ELIGIBLE FOR REVIEW   /   THREE FURTHER DECISIONS</text>
+<text x="51" y="1073" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">R  ·  Registration</text>
+<text x="51" y="1099" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Verify the source package.</text>
+<text x="379" y="1073" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">I  ·  Independent count</text>
+<text x="379" y="1099" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check for distinct risk drivers.</text>
+<text x="710" y="1073" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">L  ·  Account suitability</text>
+<text x="710" y="1099" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Require measured account evidence.</text>
+<rect x="32" y="1148" width="1056" height="1" rx="0" fill="#b6c6d5" stroke="none" stroke-width="1.4"/>
+<text x="32" y="1176" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#405873">The decision table defines the thresholds. Human review, formal registration and capital allocation remain separate.</text>
+</g></svg>

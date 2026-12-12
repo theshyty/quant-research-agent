@@ -1,0 +1,34 @@
+{
+  "batch_id": "",
+  "roles": {
+    "decision_maker": "your-decision-owner",
+    "executor": "your-executor",
+    "reviewer": "your-reviewer"
+  },
+  "owner": "your-decision-owner",
+  "decision_id": null,
+  "view_version": "",
+  "view_sha256": "",
+  "horizons": [
+    5
+  ],
+  "input_scope": "precut_development",
+  "groups": 3,
+  "screen_date": "",
+  "folds": [
+    {
+      "Train": [
+        "",
+        ""
+      ],
+      "Dev": [
+        "",
+        ""
+      ],
+      "Test": [
+        "",
+        ""
+      ]
+    }
+  ]
+}

@@ -6,6 +6,8 @@
 
 | 直接运行 | 在自己的 Python 工程中复用 |
 | --- | --- |
+| [engine.factors](factors/__main__.py) | [六步操作](../docs/factor-workflow.md) · [流程编排](factors/workflow.py) · [样本登记与前向状态](factors/validation/registry.py) |
+| [engine.strategies](strategies/__main__.py) | [六步操作](../docs/strategy-workflow.md) · [流程编排](strategies/workflow.py) · [封存证据](strategies/registration/freeze.py) |
 | [engine.factor_replay](factor_replay.py) | `demo`、`run_task` 计算预设候选，输出可登记记录与回执 |
 | [engine.strategy_replay](strategy_replay.py) | `execute` 单独运行多臂账户，按需读取冻结预测 |
 | [engine.factor_library](factor_library.py)、[engine.strategy_library](strategy_library.py) | 两端复用[个人登记逻辑](personal_library.py)，各自调用原版模板和表格代码，支持整库登记和直接生成 |
@@ -26,6 +28,9 @@
 
 | 阅读入口 | 提供的能力 |
 | --- | --- |
+| [公式结构](factors/signals/structure.py)、[分数检查](factors/screening/scores.py)、[抽检](factors/screening/audit.py) | 登记后的结构与预算、开发评分、分层抽查 |
+| [精验准备](factors/validation/prepare.py)、[配对诊断](factors/evaluation/diagnostics.py)、[分类判据](factors/evaluation/admission.py) | 基线与规则、可比证据、按类别检查 |
+| [用途筛选](report/factor_usage.py) | 指标和报表共用各用途的入选规则 |
 | [字段处理](data/validation.py) | 因子输入的合法值处理 |
 | [公式算子](formula/ops.py)、[结构度量](formula/ast_structure.py) | 表达式解析、张量计算及 AST 基础度量 |
 | [标签与统计](screen/labels.py) | 固定期和执行退出标签、IC、HAC、分组收益 |
@@ -38,6 +43,8 @@
 
 | 阅读入口 | 提供的能力 |
 | --- | --- |
+| [登记](strategies/registration/records.py)、[抽检](strategies/development/screening.py)、[独立性](strategies/selection/independence.py) | 试验角色、抽样与配对、开发候选的冲突检查 |
+| [统计](strategy_lib/statistics.py)、[复核](strategies/admission/strategy_admission.py) | 开发期超额选优、去重、样本外证据和阻断项 |
 | [分析](strategy_lib/analytics.py)、[曲线](strategy_lib/curves.py)、[证据](strategy_lib/evidence.py) | 策略区间/相关性分析、曲线结构及准入字段检查 |
 | [撮合](account/simulator.py)、[资格](account/guards.py)、[账本](account/ledger.py)、[集中度](account/concentration.py) | 连续账户、ST 防线、现金与退市核对、小账户对照 |
 | [过拟合诊断](overfit/diagnostics.py) | PBO/CSCV、DSR、极值月、延迟和参数邻域 |

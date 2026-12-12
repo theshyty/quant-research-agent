@@ -60,10 +60,11 @@ def test_intraday_reopening_cannot_prove_an_opening_fill(side, day, limit):
         assert orders["side"].tolist() == ["BUY"]
 
 
-def test_close_fallback_proceeds_cannot_fund_earlier_open_orders():
+def test_missing_open_does_not_invent_sale_or_fund_earlier_orders():
     panel, benchmark = _market(3)
     for frame in panel.values():
         frame["BBB"] = frame["AAA"]
+    panel["total_turnover"].iloc[:, :] = 200_000_000.0
     panel["open"].iat[2, 0] = np.nan
     config = AccountConfig.pure_alpha(initial_cash=300_000, execution_clock="open")
     result = run_daily_backtest(
@@ -71,19 +72,21 @@ def test_close_fallback_proceeds_cannot_fund_earlier_open_orders():
         config,
     )
     fills = result["orders_df"]
-    assert list(zip(fills["sid"], fills["side"])) == [("AAA", "BUY"), ("AAA", "SELL")]
-    assert fills["execution_clock"].tolist() == ["open", "close"]
-    assert result["nav_df"]["n_positions"].iloc[-1] == 0
+    assert list(zip(fills["sid"], fills["side"])) == [("AAA", "BUY")]
+    assert fills["execution_clock"].tolist() == ["open"]
+    assert result["nav_df"]["n_positions"].iloc[-1] == 1
+    assert result["unfilled_df"]["reason"].tolist() == ["missing_open_price"]
 
 
-def test_forced_sale_uses_first_verified_later_price_after_opening_limit():
+def test_forced_sale_stays_pending_after_opening_limit_even_if_close_recovers():
     panel, benchmark = _market(3)
     panel["is_st"].iat[2, 0] = True
     panel["open"].iat[2, 0] = panel["low"].iat[2, 0] = 9.0
-    fills = _one_trade(panel, benchmark)["orders_df"]
-    assert fills["reason"].tolist() == ["SIGNAL_BUY", "ST_FORCE_EXIT"]
-    assert fills["execution_clock"].iloc[-1] == "close"
-    assert fills["price"].iloc[-1] == panel["close"].iat[2, 0]
+    result = _one_trade(panel, benchmark)
+    assert result["orders_df"]["reason"].tolist() == ["SIGNAL_BUY"]
+    assert result["unfilled_df"]["reason"].tolist() == ["limit_down"]
+    assert result["unfilled_df"]["forced_exit"].all()
+    assert result["pending_st_exits"] == ["AAA"]
 
 
 def test_forced_sale_stays_pending_until_first_tradable_session():
@@ -98,11 +101,60 @@ def test_forced_sale_stays_pending_until_first_tradable_session():
     assert fills["trade_date"].iloc[-1] == benchmark.index[4]
 
 
-def test_missing_vwap_reports_that_the_open_proxy_was_used():
+def test_missing_vwap_is_an_unfilled_order_without_open_proxy():
     panel, benchmark = _market(2)
     config = AccountConfig.pure_alpha(initial_cash=1_000_000)
-    fills = _one_trade(panel, benchmark, config=config)["orders_df"]
-    assert fills["execution_clock"].tolist() == ["open_proxy"]
+    result = _one_trade(panel, benchmark, config=config)
+    assert result["orders_df"].empty
+    assert result["unfilled_df"]["reason"].tolist() == ["missing_vwap_price"]
+
+
+@pytest.mark.parametrize("missing", ["numeric", "mask", "absent"])
+def test_unknown_limit_is_preserved_as_unfilled(missing):
+    panel, benchmark = _market(2)
+    if missing == "numeric":
+        panel["limit_up"].iat[1, 0] = np.nan
+    elif missing == "mask":
+        panel.pop("limit_up")
+        panel["limit_up_hit"] = pd.DataFrame([False, None], index=benchmark.index, columns=["AAA"])
+    else:
+        panel.pop("limit_up")
+    result = _one_trade(panel, benchmark)
+    assert result["orders_df"].empty
+    assert result["unfilled_df"]["reason"].tolist() == ["missing_limit_up"]
+
+
+def test_no_history_means_no_proxy_capacity_and_current_day_cannot_supply_it():
+    panel, benchmark = _market(2)
+    panel["total_turnover"].iat[0, 0] = np.nan
+    panel["total_turnover"].iat[1, 0] = 9_000_000_000.0
+    result = _one_trade(panel, benchmark)
+    assert result["orders_df"].empty
+    assert result["unfilled_df"]["reason"].tolist() == ["no_capacity"]
+    assert result["capacity_basis"] == "signal_turnover_mean_20d_min1_x0.10"
+
+
+def test_st_rejection_does_not_renormalize_the_other_target_using_future_state():
+    panel, benchmark = _market(2)
+    for frame in panel.values():
+        frame["BBB"] = frame["AAA"]
+    panel["total_turnover"].iloc[:, :] = 1_000_000_000.0
+    config = AccountConfig.pure_alpha(initial_cash=1_000_000, execution_clock="open")
+    decide = lambda _: {"AAA": .9, "BBB": .9}
+    reference = run_daily_backtest(panel, benchmark, decide, config)["orders_df"]
+    panel["is_st"].at[benchmark.index[1], "AAA"] = True
+    result = run_daily_backtest(panel, benchmark, decide, config)
+    assert result["orders_df"].sid.tolist() == ["BBB"]
+    assert result["orders_df"].qty.iloc[0] == reference.loc[reference.sid == "BBB", "qty"].iloc[0]
+    assert result["unfilled_df"].reason.tolist() == ["st"]
+
+
+@pytest.mark.parametrize("change", [{"qty": -1}, {"signal_date": "2025-01-03"}, {"symbol": "OTHER"}])
+def test_contradictory_buy_evidence_cannot_pass_st_audit(change):
+    panel, benchmark = _market(2)
+    order = {"side": "BUY", "qty": 100, "sid": "AAA", "signal_date": benchmark.index[0], "trade_date": benchmark.index[1]}
+    result = assert_no_st_buys(pd.DataFrame([{**order, **change}]), panel["is_st"])
+    assert not result["passed"] and result["unverified_buy_count"] == 1
 
 
 def test_first_execution_counts_for_return_drawdown_benchmark_and_turnover():
@@ -123,14 +175,16 @@ def test_first_execution_counts_for_return_drawdown_benchmark_and_turnover():
 
 
 @pytest.mark.parametrize("force_exit", [False, True])
-def test_zero_share_capacity_blocks_normal_sale_but_not_st_exit(force_exit):
+def test_zero_share_capacity_blocks_both_normal_and_forced_sales(force_exit):
     panel, benchmark = _market(22)
     # 第一天的大成交额滚出 20 日窗口，普通卖单的可成交上限不足一股。
     panel["total_turnover"].iloc[:, 0] = 100.0
     panel["total_turnover"].iat[0, 0] = 1_000_000_000.0
     panel["is_st"].iat[-1, 0] = force_exit
-    orders = _one_trade(panel, benchmark, first=20)["orders_df"]
-    assert list(orders["reason"]) == (["SIGNAL_BUY", "ST_FORCE_EXIT"] if force_exit else ["SIGNAL_BUY"])
+    result = _one_trade(panel, benchmark, first=20)
+    assert list(result["orders_df"]["reason"]) == ["SIGNAL_BUY"]
+    assert result["unfilled_df"]["reason"].tolist() == ["no_capacity"]
+    assert result["pending_st_exits"] == (["AAA"] if force_exit else [])
 
 
 @pytest.mark.parametrize("gap", ["sid", "signal_date", "trade_date", "missing_signal", "unknown", "nan"])

@@ -1,0 +1,37 @@
+{
+  "participants": {
+    "decision_maker": "",
+    "executor": "",
+    "reviewer": "",
+    "decision_id": ""
+  },
+  "queue": "new",
+  "target": null,
+  "priority": [
+    "Candidate"
+  ],
+  "budget": null,
+  "active": null,
+  "min_days": null,
+  "policy": {
+    "seed": null,
+    "pass_min": null,
+    "near_min": null,
+    "near_budget": null,
+    "far_budget": null
+  },
+  "taxonomy": {
+    "Candidate": {
+      "universe_domain": "",
+      "signal_paradigm": "",
+      "holding_horizon": "",
+      "position_regime": ""
+    }
+  },
+  "artifacts": {
+    "code": [],
+    "inputs": [],
+    "parameters": [],
+    "signals": []
+  }
+}

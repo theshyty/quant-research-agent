@@ -4,6 +4,8 @@
 
 [开始交接](#exchange) · [数据格式](../docs/07-bring-your-own-data.md) · [使用说明](../docs/README.md) · [工具源码](../engine/handoff.py)
 
+![Optional signal exchange with verification and return paths](../docs/assets/handoff.svg)
+
 ## 1. 双方先约定什么
 
 接收的是指定的冻结工件及证据，不是对方数据库、运行目录或后续研究任务。

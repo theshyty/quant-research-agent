@@ -47,7 +47,7 @@ def test_standalone_reconciles_orders_returns_nav_and_record(standalone):
     assert receipt["stop_reason"] and receipt["next_decision"] and receipt["failures"] == []
     record, = _load(standalone / "records.json")
     assert set(record) == set(("id version name rules benchmark cost roles selected start end tags "
-                               "source notes synthetic report_file nav_file").split())
+                               "source notes synthetic report_file nav_file statistics_version").split())
     assert record["synthetic"] is True and record["cost"]
     report = _load(standalone / record["report_file"])
     nav = pd.read_csv(standalone / record["nav_file"])
@@ -60,6 +60,10 @@ def test_standalone_reconciles_orders_returns_nav_and_record(standalone):
     assert report["input_days"] == report["dsr"]["n_obs"] == len(trials) == 120
     assert report["selected_trial"] == record["selected"] == task["selected"] == "A"
     assert report["admission"] is None and report["synthetic_only"] is True
+    assert report["statistics_version"] == record["statistics_version"] == "v9.3"
+    assert report["benchmark"] == task["benchmark"]
+    assert (standalone / "unfilled.csv").is_file() and (standalone / "pending_exits.csv").is_file()
+    assert pd.read_csv(standalone / "benchmark.csv").date.tolist() == list(trials.index)
     np.testing.assert_allclose(nav["nav"].pct_change().iloc[1:], trials.A, atol=1e-14)
 
     # Independently reconstruct first-day P&L, including every fee and the cash anchor.
@@ -81,7 +85,7 @@ def test_replaying_task_is_deterministic_and_cannot_overwrite(standalone, tmp_pa
     out = tmp_path / "run"
     args = ["run", "--task", str(standalone / "task.json"), "--out", str(out)]
     assert strategy_replay.main(args) == 0
-    for name in ["orders.csv", "nav.csv", "trials.csv", "report.json", "roles.json", "records.json"]:
+    for name in ["orders.csv", "unfilled.csv", "pending_exits.csv", "benchmark.csv", "nav.csv", "trials.csv", "report.json", "roles.json", "records.json"]:
         assert _sha(standalone / name) == _sha(out / name)
     assert not (out / "market.csv").exists()
     rerun_task = _load(out / "task.json")
@@ -89,6 +93,57 @@ def test_replaying_task_is_deterministic_and_cannot_overwrite(standalone, tmp_pa
     before = _sha(out / "receipt.json")
     assert strategy_replay.main(args) == 2
     assert _sha(out / "receipt.json") == before
+
+
+@pytest.mark.parametrize("duplicate", [False, True])
+def test_single_or_duplicate_candidate_paths_keep_holdout_checks(standalone, tmp_path, duplicate):
+    task = _custom(standalone)
+    task["arms"] = {"A": task["arms"]["A"]}
+    if duplicate:
+        task["arms"]["same"] = task["arms"]["A"]
+    out = tmp_path / "single"
+    result = strategy_replay.execute(out, task_path=_write(tmp_path / "task.json", task))
+    assert result["status"] == "completed", result
+    report = _load(out / "report.json")
+    assert report["n_candidates"] == (2 if duplicate else 1)
+    assert report["N_eff"] == report["pbo_cscv"]["n_trials"] == 1
+    assert report["pbo_cscv"]["pbo"] is None
+    assert report["pbo_cscv"]["pbo_unavailable_reason"] == "single_unique_path"
+    assert report["pbo_cscv"]["n_splits"] > 0 and isinstance(report["F2"], bool)
+
+
+def test_unversioned_task_keeps_v92_statistics(standalone, tmp_path):
+    task = _custom(standalone)
+    task.pop("statistics_version")
+    out = tmp_path / "legacy"
+    result = strategy_replay.execute(out, task_path=_write(tmp_path / "task.json", task))
+    assert result["status"] == "completed"
+    report = _load(out / "report.json")
+    assert report["statistics_version"] == "v9.2"
+    assert "path_map" not in report and report["pbo_cscv"]["pbo"] is not None
+    assert "statistics_version" not in _load(out / "records.json")[0]
+
+
+def test_replay_exports_unfilled_orders_and_pending_forced_exit(standalone, tmp_path):
+    task = _custom(standalone)
+    quotes = pd.read_csv(task["market"], dtype={"sid": str})
+    first = (quotes.sid == "000001") & (quotes.date == task["first_trade_date"])
+    quotes.loc[first, "open"] = np.nan
+    last = (quotes.sid == "000001") & (quotes.date == task["last_trade_date"])
+    quotes.loc[last, "is_st"] = 1
+    quotes.loc[last, "open"] = quotes.loc[last, "limit_down"]
+    source = tmp_path / "missing.csv"
+    quotes.to_csv(source, index=False)
+    task.update(market=source.name, market_sha256=_sha(source))
+    out = tmp_path / "blocked_orders"
+    result = strategy_replay.execute(out, task_path=_write(tmp_path / "task.json", task))
+    assert result["status"] == "completed", result
+    blocked = pd.read_csv(out / "unfilled.csv", dtype={"sid": str})
+    assert {"missing_open_price", "limit_down"} <= set(blocked.reason)
+    forced = blocked[(blocked.trade_date == task["last_trade_date"]) & (blocked.sid == "000001")]
+    assert forced.forced_exit.all()
+    pending = pd.read_csv(out / "pending_exits.csv", dtype={"sid": str})
+    assert "000001" in set(pending.sid) and pending.shares.gt(0).all()
 
 
 def test_replace_market_and_frozen_weights_without_editing_code(standalone, tmp_path):

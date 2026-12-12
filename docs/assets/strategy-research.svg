@@ -1,165 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1555" viewBox="0 0 1100 1555" role="img" aria-labelledby="title desc">
-  <title id="title">From a trading hypothesis to a decision</title>
-  <desc id="desc">Strategy research starts with preflight and a registered hypothesis. The team defines four strategy layers, runs the baseline, explores only on Dev, compares frozen alternatives on out-of-sample windows, then reviews attribution, evidence and operating limits.</desc>
-  <defs>
-    <style>text{font-family:Arial,Helvetica,sans-serif} .mono{font-family:Consolas,"Liberation Mono",monospace;letter-spacing:1px}</style>
-    <marker id="tip-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#00705e"/></marker>
-    <marker id="tip-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#2057a4"/></marker>
-    <marker id="tip-ink" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#12263c"/></marker>
-    <marker id="tip-dim" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#53677b"/></marker>
-    <marker id="tip-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#93500e"/></marker>
-    <marker id="tip-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#aa3840"/></marker>
-    <marker id="tip-white" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 L7 3.5 L0 7Z" fill="#ffffff"/></marker>
-  </defs>
-  <rect x="0" y="0" width="1100" height="1555" rx="0" fill="#f8fafc" stroke="none" stroke-width="1.5"/>
-  <rect x="0" y="0" width="1100" height="118" rx="0" fill="#12263c" stroke="none" stroke-width="1.5"/>
-  <rect x="0" y="0" width="9" height="118" rx="0" fill="#6ab0fc" stroke="none" stroke-width="1.5"/>
-  <text x="32" y="30" font-size="15" fill="#aacee1" font-weight="700" text-anchor="start" class="mono">DAILY STRATEGY RESEARCH    /    V9.2    /    PROCESS SPECIFICATION</text>
-  <text x="32" y="68" font-size="32" fill="#ffffff" font-weight="700" text-anchor="start">From a trading hypothesis to a decision</text>
-  <text x="32" y="97" font-size="18" fill="#dbe7f1" font-weight="400" text-anchor="start">Start with your own rules or signals. A frozen factor package is an optional input.</text>
-  <text x="33" y="147" font-size="15" fill="#2057a4" font-weight="700" text-anchor="start" class="mono">RESEARCH SEQUENCE</text>
-  <text x="780" y="147" font-size="15" fill="#53677b" font-weight="700" text-anchor="start" class="mono">DECISIONS &amp; EXCEPTIONS</text>
-  <path d="M383 296v24" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="164" width="706" height="132" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <rect x="28" y="164" width="7" height="132" rx="3" fill="#2057a4" stroke="none" stroke-width="1.5"/>
-  <circle cx="67" cy="196" r="19" fill="#2057a4"/>
-  <text x="67" y="202" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">01</text>
-  <text x="99" y="203" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Verify the market data</text>
-  <text x="714" y="201" font-size="15" fill="#2057a4" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
-  <text x="53" y="235" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Align calendars, prices, benchmarks, trade status and adjustment data.</text>
-  <text x="53" y="259" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Confirm what was known at each order time. Seal future observations.</text>
-  <text x="53" y="283" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Return a data receipt so the decision maker can select a direction.</text>
-  <path d="M735 230h35" fill="none" stroke="#aa3840" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-red)"/>
-  <rect x="772" y="164" width="300" height="132" rx="11" fill="#fff0ef" stroke="#edbec2" stroke-width="1.5"/>
-  <text x="788" y="196.5" font-size="15" fill="#aa3840" font-weight="700" text-anchor="start" class="mono">PREFLIGHT FAILED</text>
-  <text x="788" y="226.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Stop and identify missing</text>
-  <text x="788" y="249.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">fields or timing errors.</text>
-  <text x="788" y="272.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Recheck before any trial.</text>
-  <path d="M383 454v24" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="322" width="706" height="132" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <rect x="28" y="322" width="7" height="132" rx="3" fill="#2057a4" stroke="none" stroke-width="1.5"/>
-  <circle cx="67" cy="354" r="19" fill="#2057a4"/>
-  <text x="67" y="360" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">02</text>
-  <text x="99" y="361" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Freeze the research card</text>
-  <text x="714" y="359" font-size="15" fill="#2057a4" font-weight="700" text-anchor="end" class="mono">DECISION MAKER</text>
-  <text x="53" y="393" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Review past failures. Log a mechanism and at least three predictions.</text>
-  <text x="53" y="417" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Set a primary metric, trial roles, stop rules and a Test budget.</text>
-  <text x="53" y="441" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Lock Train, Dev, the embargo and Test. Log any later amendment.</text>
-  <path d="M735 388h35" fill="none" stroke="#93500e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-amber)"/>
-  <rect x="772" y="322" width="300" height="132" rx="11" fill="#fff6e6" stroke="#e3c092" stroke-width="1.5"/>
-  <text x="788" y="354.5" font-size="15" fill="#93500e" font-weight="700" text-anchor="start" class="mono">AFTER SEEING DEV</text>
-  <text x="788" y="384.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">A primary metric change</text>
-  <text x="788" y="407.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">caps the outcome at watch.</text>
-  <text x="788" y="430.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Record the reason and date.</text>
-  <path d="M383 636v24" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="480" width="706" height="156" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <rect x="28" y="480" width="7" height="156" rx="3" fill="#2057a4" stroke="none" stroke-width="1.5"/>
-  <circle cx="67" cy="512" r="19" fill="#2057a4"/>
-  <text x="67" y="518" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">03</text>
-  <text x="99" y="519" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Separate the four layers</text>
-  <text x="714" y="517" font-size="15" fill="#2057a4" font-weight="700" text-anchor="end" class="mono">DESIGN + EXECUTION</text>
-  <rect x="50" y="536" width="159.5" height="85" rx="6" fill="#eef5ff" stroke="none" stroke-width="1.5"/>
-  <text x="62" y="562" font-size="18" fill="#2057a4" font-weight="700" text-anchor="start">L1   Universe</text>
-  <text x="62" y="587" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Eligibility and</text>
-  <text x="62" y="610" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">market segment</text>
-  <rect x="215" y="536" width="159.5" height="85" rx="6" fill="#eef5ff" stroke="none" stroke-width="1.5"/>
-  <text x="227" y="562" font-size="18" fill="#2057a4" font-weight="700" text-anchor="start">L2   Entry</text>
-  <text x="227" y="587" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Rule trigger</text>
-  <text x="227" y="610" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">or ranking</text>
-  <rect x="380" y="536" width="159.5" height="85" rx="6" fill="#eef5ff" stroke="none" stroke-width="1.5"/>
-  <text x="392" y="562" font-size="18" fill="#2057a4" font-weight="700" text-anchor="start">L3   Exit</text>
-  <text x="392" y="587" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Holding path</text>
-  <text x="392" y="610" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">and priority</text>
-  <rect x="545" y="536" width="159.5" height="85" rx="6" fill="#eef5ff" stroke="none" stroke-width="1.5"/>
-  <text x="557" y="562" font-size="18" fill="#2057a4" font-weight="700" text-anchor="start">L4   Risk</text>
-  <text x="557" y="587" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Hard rules and</text>
-  <text x="557" y="610" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">optional limits</text>
-  <path d="M735 558h35" fill="none" stroke="#2057a4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="772" y="480" width="300" height="156" rx="11" fill="#eef5ff" stroke="#acc6e9" stroke-width="1.5"/>
-  <text x="788" y="524.5" font-size="15" fill="#2057a4" font-weight="700" text-anchor="start" class="mono">CONTROLLED COMPARISON</text>
-  <text x="788" y="554.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Keep the universe, costs,</text>
-  <text x="788" y="577.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">execution clock and dates</text>
-  <text x="788" y="600.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">matched across alternatives.</text>
-  <path d="M383 794v24" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="662" width="706" height="132" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <rect x="28" y="662" width="7" height="132" rx="3" fill="#2057a4" stroke="none" stroke-width="1.5"/>
-  <circle cx="67" cy="694" r="19" fill="#2057a4"/>
-  <text x="67" y="700" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">04</text>
-  <text x="99" y="701" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Run the first baseline</text>
-  <text x="714" y="699" font-size="15" fill="#2057a4" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
-  <text x="53" y="733" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Freeze targets at the close. Execute from the next trading day.</text>
-  <text x="53" y="757" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Check lot sizes, price limits, fees, ST exclusions and forced exits.</text>
-  <text x="53" y="781" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Rebuild fills, cash and positions. Report both valuation bounds.</text>
-  <path d="M735 728h35" fill="none" stroke="#aa3840" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-red)"/>
-  <rect x="772" y="662" width="300" height="132" rx="11" fill="#fff0ef" stroke="#edbec2" stroke-width="1.5"/>
-  <text x="788" y="694.5" font-size="15" fill="#aa3840" font-weight="700" text-anchor="start" class="mono">STOP THE BASELINE</text>
-  <text x="788" y="724.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Investigate any forbidden</text>
-  <text x="788" y="747.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">purchase, trapped position</text>
-  <text x="788" y="770.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">or unquoted peak above 5%.</text>
-  <path d="M383 952v24" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="820" width="706" height="132" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <rect x="28" y="820" width="7" height="132" rx="3" fill="#2057a4" stroke="none" stroke-width="1.5"/>
-  <circle cx="67" cy="852" r="19" fill="#2057a4"/>
-  <text x="67" y="858" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">05</text>
-  <text x="99" y="859" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Explore alternatives on Dev</text>
-  <text x="714" y="857" font-size="15" fill="#2057a4" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
-  <text x="53" y="891" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Compare model families, exit rules, position sizing and turnover.</text>
-  <text x="53" y="915" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Separate market timing from style risk. Match mean exposure.</text>
-  <text x="53" y="939" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Log every trial, including controls, failures and abandoned variants.</text>
-  <path d="M735 886h35" fill="none" stroke="#aa3840" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-red)"/>
-  <rect x="772" y="820" width="300" height="132" rx="11" fill="#fff0ef" stroke="#edbec2" stroke-width="1.5"/>
-  <text x="788" y="852.5" font-size="15" fill="#aa3840" font-weight="700" text-anchor="start" class="mono">STOP RULE REACHED</text>
-  <text x="788" y="882.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Log the failure and close</text>
-  <text x="788" y="905.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">the direction. Keep Test</text>
-  <text x="788" y="928.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">sealed during exploration.</text>
-  <path d="M383 1110v24" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="978" width="706" height="132" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <rect x="28" y="978" width="7" height="132" rx="3" fill="#2057a4" stroke="none" stroke-width="1.5"/>
-  <circle cx="67" cy="1010" r="19" fill="#2057a4"/>
-  <text x="67" y="1016" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">06</text>
-  <text x="99" y="1017" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Evaluate frozen candidates</text>
-  <text x="714" y="1015" font-size="15" fill="#2057a4" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
-  <text x="53" y="1049" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Use continuous Test and eligible historical or forward observations.</text>
-  <text x="53" y="1073" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Replay the main and stress accounts plus Top 10 and Top 20 portfolios.</text>
-  <text x="53" y="1097" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Compare the registered metric and check the drawdown constraint.</text>
-  <path d="M735 1044h35" fill="none" stroke="#93500e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-amber)"/>
-  <rect x="772" y="978" width="300" height="132" rx="11" fill="#fff6e6" stroke="#e3c092" stroke-width="1.5"/>
-  <text x="788" y="1010.5" font-size="15" fill="#93500e" font-weight="700" text-anchor="start" class="mono">THREE POSSIBLE RESULTS</text>
-  <text x="788" y="1040.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Adopt, reject or mark the</text>
-  <text x="788" y="1063.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">comparison inconclusive.</text>
-  <text x="788" y="1086.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">If unsure, keep the baseline.</text>
-  <path d="M383 1268v24" fill="none" stroke="#2057a4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="28" y="1136" width="706" height="132" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <rect x="28" y="1136" width="7" height="132" rx="3" fill="#2057a4" stroke="none" stroke-width="1.5"/>
-  <circle cx="67" cy="1168" r="19" fill="#2057a4"/>
-  <text x="67" y="1174" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">07</text>
-  <text x="99" y="1175" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Explain the result</text>
-  <text x="714" y="1173" font-size="15" fill="#2057a4" font-weight="700" text-anchor="end" class="mono">EXECUTOR</text>
-  <text x="53" y="1207" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Separate execution costs, slippage, cash drag and style exposure.</text>
-  <text x="53" y="1231" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Review yearly results, market regimes and each registered prediction.</text>
-  <text x="53" y="1255" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Return the audit, trial counts, evidence grade and red flags.</text>
-  <path d="M735 1202h35" fill="none" stroke="#93500e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-amber)"/>
-  <rect x="772" y="1136" width="300" height="132" rx="11" fill="#fff6e6" stroke="#e3c092" stroke-width="1.5"/>
-  <text x="788" y="1168.5" font-size="15" fill="#93500e" font-weight="700" text-anchor="start" class="mono">PREDICTIONS FAILED</text>
-  <text x="788" y="1198.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Check style exposure before</text>
-  <text x="788" y="1221.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">accepting an explanation.</text>
-  <text x="788" y="1244.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Do not tune on Test.</text>
-  <rect x="28" y="1294" width="706" height="132" rx="11" fill="#ffffff" stroke="#acc6e9" stroke-width="1.5"/>
-  <rect x="28" y="1294" width="7" height="132" rx="3" fill="#2057a4" stroke="none" stroke-width="1.5"/>
-  <circle cx="67" cy="1326" r="19" fill="#2057a4"/>
-  <text x="67" y="1332" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="mono">08</text>
-  <text x="99" y="1333" font-size="24" fill="#12263c" font-weight="700" text-anchor="start">Decide and archive</text>
-  <text x="714" y="1331" font-size="15" fill="#2057a4" font-weight="700" text-anchor="end" class="mono">DECISION MAKER</text>
-  <text x="53" y="1365" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Apply the admission rules. Record the decision and its rationale.</text>
-  <text x="53" y="1389" font-size="18" fill="#405972" font-weight="400" text-anchor="start">Keep model folds, manifests, ledgers, the report and the failure log.</text>
-  <text x="53" y="1413" font-size="18" fill="#405972" font-weight="400" text-anchor="start">For watch or active records, start monthly forward reviews.</text>
-  <path d="M735 1360h35" fill="none" stroke="#2057a4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)"/>
-  <rect x="772" y="1294" width="300" height="132" rx="11" fill="#eef5ff" stroke="#acc6e9" stroke-width="1.5"/>
-  <text x="788" y="1326.5" font-size="15" fill="#2057a4" font-weight="700" text-anchor="start" class="mono">A NEW ITERATION</text>
-  <text x="788" y="1356.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Revisit a specific issue</text>
-  <text x="788" y="1379.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">at most twice per direction.</text>
-  <text x="788" y="1402.5" font-size="17" fill="#12263c" font-weight="400" text-anchor="start">Issue a fresh decision brief.</text>
-  <rect x="28" y="1452" width="1044" height="83" rx="11" fill="#12263c" stroke="none" stroke-width="1.5"/>
-  <text x="50" y="1482" font-size="15" fill="#adcfeb" font-weight="700" text-anchor="start" class="mono">SEPARATE DECISIONS    /    SECTIONS 7.1-7.6</text>
-  <text x="50" y="1512" font-size="19" fill="#ffffff" font-weight="600" text-anchor="start">A comparison selects a variant. Admission requires separate evidence and integrity checks.</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1112" width="1120" height="1112" role="img" aria-labelledby="title desc">
+<title id="title">Daily strategy research and execution</title><desc id="desc">The workflow checks evidence supplied by the researcher. The synthetic demo provides its own example account.</desc>
+<defs>
+<marker id="m405873" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#405873"/></marker>
+<marker id="m00766a" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#00766a"/></marker>
+<marker id="m3157b8" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#3157b8"/></marker>
+<marker id="m98520b" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#98520b"/></marker>
+<marker id="m6948a5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#6948a5"/></marker>
+</defs>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1120" height="1112" rx="0" fill="#f4f7fa" stroke="none" stroke-width="1.4"/>
+<rect x="0" y="0" width="1120" height="121" rx="0" fill="#12283e" stroke="none" stroke-width="1.4"/>
+<rect x="0" y="0" width="9" height="121" rx="0" fill="#45dcc0" stroke="none" stroke-width="1.4"/>
+<text x="36" y="30" text-anchor="start" font-size="14" font-weight="700" letter-spacing="2" fill="#79ebd6">QUANT RESEARCH AGENT</text>
+<text x="1084" y="30" text-anchor="end" font-size="14" font-weight="700" letter-spacing="1" fill="#c0d2ed">WORKFLOW    04 / 06</text>
+<text x="35" y="69" text-anchor="start" font-size="31" font-weight="700" letter-spacing="0" fill="white">Daily strategy research and execution</text>
+<text x="36" y="100" text-anchor="start" font-size="17" font-weight="400" letter-spacing="0" fill="#d8e4f4">The workflow checks evidence supplied by the researcher. The synthetic demo provides its own example account.</text>
+<text x="34" y="157" text-anchor="start" font-size="14" font-weight="700" letter-spacing="1" fill="#405873">STAGE</text>
+<text x="250" y="157" text-anchor="start" font-size="14" font-weight="700" letter-spacing="1" fill="#405873">ACTION AND EVIDENCE</text>
+<text x="817" y="157" text-anchor="start" font-size="14" font-weight="700" letter-spacing="1" fill="#405873">IF BLOCKED</text>
+<rect x="32" y="174" width="194" height="121" rx="10" fill="#e6eeff" stroke="none" stroke-width="1.4"/>
+<text x="49" y="204" text-anchor="start" font-size="16" font-weight="700" letter-spacing="0" fill="#3157b8">01</text>
+<text x="49" y="241" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Registration</text>
+<text x="49" y="268" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Decision maker</text>
+<rect x="250" y="174" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="268" y="199" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">INIT   /   REGISTER</text>
+<text x="268" y="226" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Freeze one family of trials</text>
+<text x="268" y="252" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Define the mechanism, predictions and stop conditions.</text>
+<text x="268" y="274" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Lock roles, priority, budget and the comparison metric.</text>
+<polyline points="772,234 811,234" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="814" y="174" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="832" y="199" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>
+<text x="832" y="226" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Complete the card</text>
+<text x="832" y="252" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Missing choices must be</text>
+<text x="832" y="274" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">fixed before screening.</text>
+<polyline points="511,295 511,321" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="323" width="194" height="121" rx="10" fill="#e6eeff" stroke="none" stroke-width="1.4"/>
+<text x="49" y="353" text-anchor="start" font-size="16" font-weight="700" letter-spacing="0" fill="#3157b8">02</text>
+<text x="49" y="390" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Account</text>
+<text x="49" y="417" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">User inputs</text>
+<rect x="250" y="323" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="268" y="348" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">STRATEGY REPLAY OR YOUR OWN SIMULATOR</text>
+<text x="268" y="375" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Construct a time-consistent account</text>
+<text x="268" y="401" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Universe, entry, exit and risk run on declared clocks.</text>
+<text x="268" y="423" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Record blocked orders, fees, holdings and daily returns.</text>
+<polyline points="772,383 811,383" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="814" y="323" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="832" y="348" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>
+<text x="832" y="375" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Check execution</text>
+<text x="832" y="401" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Do not infer a fill from a</text>
+<text x="832" y="423" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">later price or quote.</text>
+<polyline points="511,444 511,470" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="472" width="194" height="121" rx="10" fill="#e6eeff" stroke="none" stroke-width="1.4"/>
+<text x="49" y="502" text-anchor="start" font-size="16" font-weight="700" letter-spacing="0" fill="#3157b8">03</text>
+<text x="49" y="539" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Development</text>
+<text x="49" y="566" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Dev data only</text>
+<rect x="250" y="472" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="268" y="497" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">SCREEN   /   DEV     ·     D1 AND D2</text>
+<text x="268" y="524" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Sample paper results and audit actual returns</text>
+<text x="268" y="550" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Keep the candidate, baseline and diagnostic roles separate.</text>
+<text x="268" y="572" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Deduplicate paths and check excess returns on held-out days.</text>
+<polyline points="772,532 811,532" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="814" y="472" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="832" y="497" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>
+<text x="832" y="524" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Record the reason</text>
+<text x="832" y="550" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Distinguish untested arms</text>
+<text x="832" y="572" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">from failed accounts.</text>
+<polyline points="511,593 511,619" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="621" width="194" height="121" rx="10" fill="#e6eeff" stroke="none" stroke-width="1.4"/>
+<text x="49" y="651" text-anchor="start" font-size="16" font-weight="700" letter-spacing="0" fill="#3157b8">04</text>
+<text x="49" y="688" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Selection</text>
+<text x="49" y="715" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Before Test</text>
+<rect x="250" y="621" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="268" y="646" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">DEV   /   SEAL     ·     D3</text>
+<text x="268" y="673" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Check the queue and seal a nominee</text>
+<text x="268" y="699" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">New ideas face peers and incumbents on the same dates.</text>
+<text x="268" y="721" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Keep replacements and portfolio additions in separate queues.</text>
+<polyline points="772,681 811,681" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="814" y="621" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="832" y="646" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>
+<text x="832" y="673" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Do not open Test</text>
+<text x="832" y="699" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Resolve conflicts, missing</text>
+<text x="832" y="721" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">peers or exhausted budget.</text>
+<polyline points="511,742 511,768" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="770" width="194" height="121" rx="10" fill="#e6eeff" stroke="none" stroke-width="1.4"/>
+<text x="49" y="800" text-anchor="start" font-size="16" font-weight="700" letter-spacing="0" fill="#3157b8">05</text>
+<text x="49" y="837" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Review</text>
+<text x="49" y="864" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Sealed evidence</text>
+<rect x="250" y="770" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="268" y="795" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">REVIEW   /   OPTIONAL FORWARD CHECK</text>
+<text x="268" y="822" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Recompute the registered evidence</text>
+<text x="268" y="848" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Verify hashes, continuous Test returns and benchmark levels.</text>
+<text x="268" y="870" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check predictions, comparison, evidence grade and flags.</text>
+<polyline points="772,830 811,830" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="814" y="770" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="832" y="795" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>
+<text x="832" y="822" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Keep all blockers</text>
+<text x="832" y="848" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Incomplete or altered inputs</text>
+<text x="832" y="870" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">stop the affected review.</text>
+<polyline points="511,891 511,917" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
+<rect x="32" y="919" width="194" height="121" rx="10" fill="#e6eeff" stroke="none" stroke-width="1.4"/>
+<text x="49" y="949" text-anchor="start" font-size="16" font-weight="700" letter-spacing="0" fill="#3157b8">06</text>
+<text x="49" y="986" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Archive</text>
+<text x="49" y="1013" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">User decision</text>
+<rect x="250" y="919" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
+<text x="268" y="944" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">STRATEGY LIBRARY   /   REPORTS</text>
+<text x="268" y="971" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Record results, including unsuccessful trials</text>
+<text x="268" y="997" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Separate review eligibility, registration and independence.</text>
+<text x="268" y="1019" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Export account views, CSV and Markdown from supplied data.</text>
+<polyline points="772,979 811,979" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
+<rect x="814" y="919" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
+<text x="832" y="944" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>
+<text x="832" y="971" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Restrict claims</text>
+<text x="832" y="997" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Missing stress tests leave</text>
+<text x="832" y="1019" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">capacity labels unverified.</text>
+<rect x="32" y="1065" width="1056" height="1" rx="0" fill="#b6c6d5" stroke="none" stroke-width="1.4"/>
+<text x="32" y="1093" text-anchor="start" font-size="15" font-weight="400" letter-spacing="0" fill="#405873">Review does not write to a production bank or place trades. The user decides whether to register a personal result.</text>
+</g></svg>

@@ -362,6 +362,64 @@ def _performance_degradation(is_best_scores, oos_selected_scores):
     }
 
 
+def _dev_cscv(raw: pd.DataFrame, excess: pd.DataFrame, n_blocks: int) -> dict:
+    """v9.3 按选段超额 IR 确定一名赢家，在互补的留出段同时核验两种亏损。"""
+    if len(raw) < 5 * n_blocks:
+        raise ValueError(f"Dev 至少需要 {5 * n_blocks} 行，保证每块不少于 5 日")
+    # 余数逐一分给最前面的块，两半可有不同天数，不截掉任何估值日。
+    parts = np.array_split(excess.to_numpy(), n_blocks)
+    lengths = np.array([len(x) for x in parts])
+    sums = np.array([x.sum(axis=0) for x in parts])
+    absolute = np.array([x.sum(axis=0) for x in np.array_split(raw.to_numpy(), n_blocks)])
+    means = sums / lengths[:, None]
+    within = np.array([np.square(x - mu).sum(axis=0) for x, mu in zip(parts, means, strict=True)])
+
+    n_trials = len(raw.columns)
+    n_splits = comb(n_blocks, n_blocks // 2)
+    scores = np.empty((n_splits, n_trials))
+    excess_loss = np.empty_like(scores, dtype=bool)
+    absolute_loss = np.empty_like(scores, dtype=bool)
+    for i, selected in enumerate(combinations(range(n_blocks), n_blocks // 2)):
+        idx = list(selected)
+        weights = lengths[idx, None]
+        days = int(weights.sum())
+        total = sums[idx].sum(axis=0)
+        mu = total / days
+        # 用块内离差及块均值的偏移合成样本方差，避免平方和相减的精度损失。
+        ss = (within[idx] + weights * np.square(means[idx] - mu)).sum(axis=0)
+        sd = np.sqrt(ss / (days - 1))
+        # 跟踪误差退化时按极限排序，超额恒为零计 0。分数只在内部用于排序。
+        scores[i] = np.where(mu == 0, 0., np.copysign(np.inf, mu))
+        np.divide(mu, sd, out=scores[i], where=sd > 1e-14)
+        excess_loss[i] = total <= 0
+        absolute_loss[i] = absolute[idx].sum(axis=0) <= 0
+
+    # 等长半块组合的字典序逆序恰为补集。并列时由冻结账本列序选首名。
+    winners = scores.argmax(axis=1)
+    held = (np.arange(n_splits - 1, -1, -1), winners)
+    loss_count = int(excess_loss[held].sum())
+    absolute_count = int(absolute_loss[held].sum())
+    pbo = None
+    if n_trials > 1:
+        # 留出段升序平均秩 / (N+1) <= 1/2，含中位数平局。
+        chosen = scores[held][:, None]
+        below = (scores[::-1] < chosen).sum(axis=1)
+        tied = (scores[::-1] == chosen).sum(axis=1)
+        pbo = float(np.mean(2 * below + tied <= n_trials))
+    counts = np.bincount(winners, minlength=n_trials)
+    return {
+        "schema": "v9.3_cscv", "metric": "information_ratio", "n_blocks": int(n_blocks),
+        "block_lengths": lengths.tolist(), "used_days": len(raw), "n_trials": n_trials,
+        "n_splits": n_splits, "pbo": pbo, "prob_oos_loss": loss_count / n_splits,
+        "prob_absolute_loss": absolute_count / n_splits,
+        "n_oos_loss": loss_count, "n_absolute_loss": absolute_count,
+        "date_range": [str(raw.index[0]), str(raw.index[-1])],
+        "trimmed_leading_days": 0, "oos_loss_basis": "mean_daily_excess_return",
+        "pbo_unavailable_reason": "single_unique_path" if n_trials == 1 else None,
+        "selection_counts": dict(zip(raw.columns, counts.tolist(), strict=True)),
+    }
+
+
 def compute_deflated_sharpe_ratio(
     returns: pd.Series | np.ndarray,
     n_trials: int | float,

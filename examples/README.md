@@ -1,5 +1,12 @@
 # 示例入口
 
+| 需要什么 | 从这里取 | 使用办法 |
+| --- | --- | --- |
+| 因子研究的输入与预期结果 | [空模板与合成样例](factor_research/README.md) | 按[因子演练](../docs/factor-workflow.md)重算，查看拒绝与待核验的情况 |
+| 策略研究的 13 份文件 | [研究卡、账户结构与 CSV 空表头](strategy_research/) | 按[策略演练](../docs/strategy-workflow.md)创建自己的副本，分步填表 |
+
+对真实研究使用 `init` 形成独立副本，保证示例文件可重复使用。将自己的数据与审批保存在仓库以外或已忽略的本机目录。
+
 只想存一条自己的记录时，复制 [factor_record.json](factor_record.json) 或 [strategy_record.json](strategy_record.json)，按[登记说明](../docs/personal-libraries.md)替换字段。示例只含文字定义。
 
 想在普通 CPU 上从合成行情开始时，选择[因子回放](../docs/factor-replay.md)或[策略回放](../docs/strategy-replay.md)。每组会生成自己的可替换输入、决策单和回执。

@@ -14,9 +14,14 @@ import sys
 import numpy as np
 import pandas as pd
 
-from .strategy_lib.statistics import compare_many, evidence
 from .overfit.diagnostics import compute_trial_dsr
-from .strategy_lib.statistics import trial_audit
+from .strategy_lib.statistics import (
+    compare_many_v92,
+    evidence,
+    information_ratio_diagnostic,
+    trial_audit,
+    trial_audit_v93,
+)
 
 
 def _unique(items):
@@ -35,7 +40,7 @@ def _read_json(path):
     return data
 
 
-def _daily_file(path):
+def _daily_file(path, *, round_trip=False):
     """读取一日一行的宽表。拒绝重复列，防止 CSV 自动给重名方案改名。"""
     path = Path(path)
     if path.suffix.lower() == ".csv":
@@ -43,7 +48,9 @@ def _daily_file(path):
             header = next(csv.reader(stream), [])
         if len(set(header)) != len(header) or any(not k.strip() for k in header):
             raise ValueError("CSV 列名重复或为空")
-        table = pd.read_csv(path, dtype={"date": str})
+        # v9.3 逐列按写入的浮点数复原，避免近似路径被解析器提前合并。
+        converters = {name: float for name in header if name != "date"} if round_trip else None
+        table = pd.read_csv(path, dtype={"date": str}, converters=converters)
     elif path.suffix.lower() in (".parquet", ".pq"):
         table = pd.read_parquet(path)
     else:
@@ -81,7 +88,7 @@ def _check_returns(table):
             raise ValueError(f"{name} 须为日收益小数，不接受布尔值或复数")
 
 
-def diagnose(trials, roles, selected, blocks=12):
+def diagnose(trials, roles, selected, blocks=12, *, benchmark=None, benchmark_name="H00852", version=None):
     """Dev 全量账本留在输入侧。全部候选使用同一组完整日期，禁止自动补缺或增删试验。"""
     trials = _calendar(trials)
     if type(blocks) is not int or blocks not in (12, 16):
@@ -100,6 +107,25 @@ def diagnose(trials, roles, selected, blocks=12):
     _check_returns(trials)
     if not np.isfinite(trials.to_numpy(dtype=float)).all() or (trials.astype(float) < -1).any().any():
         raise ValueError("账本必须是完整的同窗日收益小数，不允许缺失或小于 -100%")
+    if version is None:
+        version = "v9.3" if benchmark is not None else "v9.2"
+    if version == "v9.3":
+        if not isinstance(benchmark, pd.Series) or not isinstance(benchmark_name, str) or not benchmark_name.strip():
+            raise ValueError("v9.3 需提供带日期的完整基准日收益和基准名称")
+        daily = _calendar(benchmark.to_frame("benchmark_return"))["benchmark_return"]
+        report = trial_audit_v93(trials, roles, daily, blocks)
+        # 先保留首个完全相同的账户路径，再以同一基准、同一日历计算有效秩和 DSR。
+        paths = report["path_map"]
+        excess = trials[list(dict.fromkeys(paths.values()))].astype(float).sub(daily.astype(float), axis=0)
+        dsr = compute_trial_dsr(excess, paths[selected], report["N_eff"], full_precision=True)
+        ratio = information_ratio_diagnostic({"test": trials[selected]}, {"test": daily})
+        report.update(statistics_version=version, benchmark=benchmark_name, selected_trial=selected,
+                      information_ratio_diagnostic=ratio, dsr=dsr, input_days=len(trials),
+                      dev_range=[trials.index[0], trials.index[-1]], admission=None,
+                      status="diagnostics_only", research_authorization=False)
+        return report
+    if version != "v9.2" or benchmark is not None or benchmark_name != "H00852":
+        raise ValueError("支持 v9.3 超额诊断或 v9.2 原始收益复现，v9.2 不接收基准")
     # 只去掉开头不足整块的日期。全部列在原账本保留，DSR 与 CSCV 使用同一窗口。
     offset = len(trials) % blocks
     used = trials.iloc[offset:].astype(float)
@@ -112,7 +138,7 @@ def diagnose(trials, roles, selected, blocks=12):
     report["F2"] = cscv["n_oos_nonpositive"] * 10 >= 3 * cscv["n_splits"]
     report["plateau"] = cscv["pbo"] >= .50 and not report["F2"]
     dsr = compute_trial_dsr(candidates, selected, report["N_eff"], full_precision=True)
-    report.update(selected_trial=selected, dsr=dsr, input_days=len(trials),
+    report.update(statistics_version=version, selected_trial=selected, dsr=dsr, input_days=len(trials),
                   dev_range=[trials.index[0], trials.index[-1]],
                   admission=None, status="diagnostics_only", research_authorization=False)
     return report
@@ -130,6 +156,8 @@ def _field(checks, name, kind):
 
 def assess(report, oos, checks):
     """用已核验的账户及审计字段检查 §7。只给出复核建议，不写策略库或签发。"""
+    if report.get("statistics_version", "v9.2") != "v9.2":
+        raise ValueError("旧版补充证据仅适用 v9.2，v9.3 请使用 python -m engine.strategies review")
     if not isinstance(checks, dict) or checks.get("selected") != report["selected_trial"]:
         raise ValueError("补充证据须对应 selected 候选")
     selected = report["selected_trial"]
@@ -221,7 +249,7 @@ def assess(report, oos, checks):
         columns = [c for c in data if c not in ("window", "excess", baseline)]
         if any(roles.get(c) != "candidate" for c in columns):
             raise ValueError("附加对照列必须是已登记的候选臂")
-        result["comparisons"] = compare_many(
+        result["comparisons"] = compare_many_v92(
             {col: {k: f[col] for k, f in segments.items()} for col in columns},
             {k: f[baseline] for k, f in segments.items()}, metric=_field(checks, "primary_metric", str))
     return result
@@ -269,6 +297,9 @@ def main(argv=None):
     run.add_argument("--roles", type=Path, help="试验列名到角色的 JSON，Parquet 已登记角色时可省")
     run.add_argument("--selected", required=True, help="事前选定的候选列名")
     run.add_argument("--blocks", type=int, choices=(12, 16), default=12)
+    run.add_argument("--version", choices=("v9.2", "v9.3"), help="带基准默认 v9.3，无基准按 v9.2 复现")
+    run.add_argument("--benchmark", type=Path, help="v9.3 逐日基准，date,benchmark_return 两列")
+    run.add_argument("--benchmark-name", help="基准名称，默认 H00852，其他基准仅作诊断")
     run.add_argument("--oos", type=Path, help="可选样本外日收益表，与 --checks 同时提供")
     run.add_argument("--checks", type=Path, help="已审计字段 JSON，与 --oos 同时提供")
     run.add_argument("--out", type=Path, required=True, help="新的输出目录")
@@ -281,15 +312,29 @@ def main(argv=None):
         else:
             if bool(args.oos) != bool(args.checks):
                 raise ValueError("--oos 和 --checks 须一起提供")
-            trials = _daily_file(args.trials)
+            if args.benchmark_name is not None and args.benchmark is None:
+                raise ValueError("--benchmark-name 需要 --benchmark")
+            if args.oos and (args.benchmark or args.version == "v9.3"):
+                raise ValueError("--oos 只适用于 v9.2，v9.3 请使用 python -m engine.strategies review")
+            benchmark = None
+            if args.benchmark:
+                table = _daily_file(args.benchmark, round_trip=True)
+                if list(table) != ["benchmark_return"]:
+                    raise ValueError("基准文件需要 date 和 benchmark_return 两列")
+                benchmark = table["benchmark_return"]
+            trials = _daily_file(args.trials, round_trip=benchmark is not None)
             roles = _read_json(args.roles) if args.roles else trials.attrs.get("roles")
-            report = diagnose(trials, roles, args.selected, args.blocks)
+            name = "H00852" if args.benchmark_name is None else args.benchmark_name
+            report = diagnose(trials, roles, args.selected, args.blocks, benchmark=benchmark,
+                              benchmark_name=name, version=args.version)
             oos = _daily_file(args.oos) if args.oos else None
             checks = _read_json(args.checks) if args.checks else None
         if checks is not None:
             report["admission"] = assess(report, oos, checks)
             report["status"] = report["admission"]["status"]
             report["synthetic_only"] = checks.get("synthetic_only") is True
+        if trials.attrs.get("synthetic_only") is True:
+            report["synthetic_only"] = True
         # 先完成计算和序列化，再创建新目录。绝不覆盖使用者的账本。
         content = _dump(report)
         args.out.mkdir(parents=True, exist_ok=False)
@@ -300,6 +345,7 @@ def main(argv=None):
             (args.out / "checks.json").write_text(_dump(checks), encoding="utf-8")
         (args.out / "report.json").write_text(content, encoding="utf-8")
         print(_dump({"status": report["status"], "n_candidates": report["n_candidates"],
+                     "statistics_version": report["statistics_version"],
                      "N_eff": report["N_eff"], "F2": report["F2"],
                      "synthetic_only": report.get("synthetic_only", False),
                      "report": str(args.out / "report.json")}), end="")

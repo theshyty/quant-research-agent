@@ -67,6 +67,7 @@ python -m engine.strategy_library show --library data/strategies --id example-st
 | `tags`、`source`、`notes`、`synthetic` | 两端可选 | 字符串数组、来源、备注、是否合成。空值直接省略 |
 | `benchmark`、`cost` | 策略可选 | 文本写清基准、费用及滑点口径 |
 | `roles`、`selected` | 策略可选 | 成对填写，如 `{"A":"candidate","B":"candidate","Base":"baseline"}` 和 `"A"`。另可用 `diagnostic`。附报告时可由报告补齐 |
+| `statistics_version` | 策略可选 | `v9.3` 或 `v9.2`。提供时须与附带报告一致；旧记录省略该字段仍可读取，不会补写改变原指纹 |
 | `summary_file` | 因子可选 | [因子评估](README.md#factor)生成的 `summary.json`，方向和期限须一致 |
 | `report_file` | 策略可选 | [策略诊断](README.md#strategy)生成的 `report.json`，同时核对角色、所选候选和样本信息 |
 | `nav_file` | 策略可选 | UTF-8 CSV，仅 `date,nav` 两列。日期唯一且递增，净值为正有限数，允许期初点 |
@@ -74,6 +75,10 @@ python -m engine.strategy_library show --library data/strategies --id example-st
 三个 `*_file` 使用**相对于记录文件的路径**，附件必须位于该文件同级或子目录。例如 `data/my-factor.json` 中写 `"summary_file":"eval/summary.json"`，实际读取 `data/eval/summary.json`。读取后将内容和摘要保存进记录。曲线是使用者提供的独立资料，程序不从净值反推成交或鉴定它与报告出自同一账户。保存前应自行核对日期、交易规则和来源。
 
 已有完整演示结果时，[因子回放](factor-replay.md)或[策略回放](strategy-replay.md)生成的 `records.json` 已写好相对路径。保持其目录结构，直接把它交给同一端的 `add`。
+
+v9.3 策略报告可以只有一个候选，也可以包含多条完全相同的收益路径。个人库核对原候选数、`path_map`、去重路径数、有效试验数和完整开发日期。只有一条不同路径时，`pbo_cscv.pbo` 必须为 `null`，`pbo_unavailable_reason` 为 `single_unique_path`；这表示无法做排名比较，不表示 PBO 为零或免做留出检查。相对基准失效概率和同一赢家绝对亏损概率分别保存，F2 按相对计数核对。基准名称与记录冲突时停止登记。
+
+原版策略看板的“候选诊断”会展示统计版本、基准、路径映射及 PBO 缺项原因。没有版本字段的旧报告按 v9.2 原口径标注，原始内容与附件摘要保留。混合新旧记录的快照可以备份和恢复，不会用新版统计覆盖历史结果；缺少基准和研究证据也不会因个人登记而升级结论。
 
 ### 手头是表格
 
