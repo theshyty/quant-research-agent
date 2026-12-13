@@ -1,5 +1,7 @@
 # 工程组件导航
 
+[扩展模块](../docs/research-controls.md) · [数据时钟](data/fundamentals.py) · [周期](factors/signals/periods.py) · [快筛路线](factors/screening/routes.py) · [保护目标](strategies/admission/objectives.py) · [模型](strategies/development/sequence_models.py) · [离场与仓位](strategies/execution/variants.py) · [待审](review_queue.py)
+
 这里同仓收录两套独立系统使用的工程组件。模块分类用于源码导航，不构成“先因子、后策略”的统一调度。每套系统接受自己的输入和配置，维护自己的任务与产物，不连接作者数据库。
 
 要直接用自己的文件运行，请先选择[因子分数计算](../docs/README.md#factor)、[策略收益诊断](../docs/README.md#strategy)、[行情和规则接入](../docs/README.md#market)或[参数包检查](../docs/README.md#model)。下面的表按实现位置列出源码。

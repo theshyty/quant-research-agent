@@ -19,12 +19,12 @@
 <text x="50" y="176" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">PRODUCER   /   YOUR OWN RESEARCH</text>
 <text x="50" y="203" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Prepare point-in-time scores</text>
 <text x="50" y="229" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Signal date, asset or scope, horizon and oriented score.</text>
-<text x="50" y="251" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Include the first time each observation can be used.</text>
+<text x="50" y="251" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Separate report availability from closing valuations.</text>
 <rect x="598" y="151" width="490" height="119" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="616" y="176" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">PRODUCER   /   SUPPLIED METADATA</text>
 <text x="616" y="203" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Define the evidence boundary</text>
 <text x="616" y="229" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Specify view identity, declared purpose and seen dates.</text>
-<text x="616" y="251" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Record the delivery ID and its data fingerprint.</text>
+<text x="616" y="251" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Separate lookback, horizon and rebalance interval.</text>
 <polyline points="277,270 277,294 560,294 560,317" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
 <polyline points="843,270 843,294 560,294 560,317" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
 <rect x="32" y="319" width="1056" height="98" rx="11" fill="#f0eaff" stroke="#6948a5" stroke-width="1.4"/>

@@ -1,5 +1,7 @@
 # 策略研究工作流
 
+[保护目标与人工复核](research-controls.md)介绍目标登记、模型比较、离场和仓位对照。review 增加 --queue 目录选项，user_review 不覆盖原始评级。
+
 策略端独立运行。你可以直接提供费后日收益，也可以从研究卡开始，逐步核验纸面抽检、账户结果、候选独立性及样本外证据。程序使用本地文件，研究者负责提出假设、锁定时间窗、出具账户证据和批准揭晓。
 
 | 手上的材料 | 从哪里开始 | 可核对的结果 |
@@ -26,7 +28,7 @@ python -m engine.strategy_eval run --version v9.3 --trials runs/strategy-study/t
 | `dev.json` | `sampled_missed=1`，`not_simulated=1`，`ready_ids=["Demo"]`。90 个开发日分成 12 块，924 次互补留出，单一路径的 `pbo=null` |
 | `daily.csv`、`orders.csv`、`unfilled.csv` | 逐日现金与持仓估值、成交、拒单或未成交原因。空表保留表头 |
 | `seal.json` | 开发证据摘要及逐项 SHA-256。命令另打印这份文件自身的 `seal_sha256` |
-| `review.json` | 连续 Test 共 95 日。即使合成统计等级为 E3，单只股票剔除后也没有可复核组合。演练用标有 `synthetic_placeholder` 的保守 F1 占位，唯一阻断为 `F1`，状态 `watch`，不会写库 |
+| `review.json` | 连续 Test 共 95 日。即使合成统计等级为 E3，单只股票剔除后也没有可复核组合。演练用标有 `synthetic_placeholder` 的保守 F1 占位，唯一阻断为 `F1`，状态 `watch`，另列 `user_review.status=pending_user_review`，不会写库 |
 | `runs/strategy-diagnostic/report.json` | 对照 `dev.json` 中的 `overfitting_audit`，两者的 `path_map`、`N_eff`、`pbo_cscv`、`F2`、`plateau` 应相同。该命令仅诊断 Dev |
 
 ## 有费后日收益时直接诊断
@@ -65,7 +67,7 @@ python -m engine.strategies init --out runs/my-study
 | `checks.json` | 经批准后写入按原顺序核对的预测、外部 Full 极值校准及可选历史复放汇总 |
 | `timing_audit.csv`、`test_usage.csv` | 分别记录各来源读取、拟合、打分与隔离窗口行数，以及 Test 使用历史、授权和来源 |
 | `research_results.csv`、`decision_log.csv` | 人工维护全方案结果、执行决定、理由及证据位置 |
-| `research_map.csv`、`failure_registry.csv` | 人工维护四维路线、失败原因及再次尝试条件 |
+| `research_map.csv`、`failure_registry.csv` | 人工维护分类、扩展维度、失败原因及再次尝试条件 |
 
 最后三行的六张 CSV 是核查记录。CLI 不会替使用者填写这些记录或验证签字。真实数据的来源、时点、交易日完整性、账户对账和审批材料仍须外部核实。
 
@@ -114,9 +116,9 @@ with target.open("xb") as output:
 python -m engine.strategies dev --batch runs/my-study --out runs/my-study/dev.json
 ```
 
-1. D1 由逐日费后账户复算年化超额。若同时提交 `net_excess`，须与复算一致。只有净超额为正、机制和增量均已确认才通过。未模拟、已模拟待核、失败和抽样漏选分开统计。
-2. D2 对所有正式候选复算相对留出检验。F2 触发时停止，高原只保留事前指定且实测通过的回退候选。
-3. D3 按冻结优先序，将新增候选与现役对象和已选代表逐一比较。四维标签为 `universe_domain`、`signal_paradigm`、`holding_horizon`、`position_regime`。差异至少两维，且前三维至少有一维不同。使用未舍入的有符号超额相关，超过 0.60 会冲突。原始相关、残差相关和 beta 差另列。替换与组合队列按登记预算分流，`selection=null`。
+1. D1 由逐日费后账户复算年化超额。若同时提交 `net_excess`，须与复算一致。收益路线须有正净超额。防守与组合按同窗保护证据判定。各路线须确认机制与增量。未模拟、已模拟待核、失败和抽样漏选分开统计。
+2. D2 对所有正式候选复算相对留出检验。收益路线遇 F2 停止，保护路线保留收益诊断。收益路线出现高原只保留事前指定且实测通过的回退候选。
+3. D3 按冻结优先序，将新增候选与现役对象和已选代表逐一比较。基础标签为 `universe_domain`、`signal_paradigm`、`holding_horizon`、`position_regime`。可增列 objective、entry_clock、exit_rule、risk_overlay、allocation、model_family，双方都有的字段才比较。扣除目标与模型名，差异至少两维，且前三维至少有一维不同。使用未舍入的有符号超额相关，超过 0.60 会冲突。原始相关、残差相关和 beta 差另列。替换与组合队列按登记预算分流，`selection=null`。
 
 `dev` 先检查 Parquet 日期列，再解码开发账户收益。基准读取器在获准末日停止。录入方负责核对完整市场交易日历，程序只能比较已提供的日期。若 `ready_ids` 为空，请检查 `blockers`、`pairing` 和 `selection.pairs`，保留本批失败记录。
 

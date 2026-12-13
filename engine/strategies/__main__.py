@@ -40,6 +40,7 @@ def main(argv=None):
         if stage == "review":
             command.add_argument("--seal-sha256", required=True, help="封存时另存的指纹")
             command.add_argument("--forward-end", help="已到的事前复核日，默认只复核原始窗口")
+            command.add_argument("--queue", type=Path, help="可选，另存完整待审证据的个人目录")
             command.add_argument("--account-analysis", type=Path, help="可选。合并本批账户核验与独立压力诊断")
     args = parser.parse_args(argv)
     try:
@@ -53,6 +54,10 @@ def main(argv=None):
             result = review(args.batch, args.seal_sha256, forward_end=args.forward_end)
             if args.account_analysis:
                 result = compose_analytics(read_json(args.account_analysis), result)
+            if args.queue:
+                from ..review_queue import queue_review
+                source = args.batch / "research_card.json"
+                result["review_file"] = str(queue_review("strategy", result, source, args.queue))
         else:
             result = {"register": register, "screen": screen, "dev": develop, "seal": seal}[args.stage](args.batch)
         if args.stage in ("screen", "dev", "review") and args.out:

@@ -1,5 +1,7 @@
 # 日线策略引擎 v9.3 证据附录
 
+[保护目标材料](../docs/research-controls.md)随初始卡冻结 objective，另列 entry_clock、exit_rule、risk_overlay、allocation、model_family 等策略分类。以实际账户与对照日账复核，待审材料连同全部原始问题交使用者终审。
+
 [主规程](strategy-research.md) · [准入决策表](strategy-admission.md) · [方法手册](strategy-methods.md)
 
 本页说明交给谁、传什么、怎样复核。所有字段和数值均使用未舍入原值。研究记录以实际发生顺序保存，禁止覆盖旧版证据。示例只演示格式，不能用作实际交易日期或策略授权。
@@ -28,7 +30,7 @@ python -m engine.strategies init --out runs/my-strategy-study
 | `prior_tests / N_test_prior / test_use` | 历次重叠使用的对象列表，每项含唯一 `id`、起止 `start,end`、正整数 `count`。每组保留关联的原始登记与授权。次数合计填第二项，使用记录条数加一填第三项。无既往使用时分别为 []、0、1 |
 | `history_policy` | 未见且可复放填 `independent`，已参与设计填 `diagnostic`，两者须登记 `history_dates`（首末收益日）与 `history_n_returns`（日历笔数）。缺依赖字段填 `unavailable` 和 `history_reason`，不得看到回放结果后改填 |
 | `forward_start / forward_checks` | 前向起点与严格递增的正式复核日列表。暂不做前向复核填空列表。首次检查即使用起点至检查日的全部交易日，此后只追加 |
-| `strategy_taxonomy` | 规格四维字段为 `universe_domain`、`signal_paradigm`、`holding_horizon`、`position_regime`。记录具体差异，不以标签改名构造独立性 |
+| `strategy_taxonomy` | 基础四维字段为 `universe_domain`、`signal_paradigm`、`holding_horizon`、`position_regime`。记录具体差异，不以标签改名构造独立性 |
 
 ## B　逐日底表和复算
 

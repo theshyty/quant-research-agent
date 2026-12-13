@@ -1,5 +1,6 @@
 {
   "admission_version": "v9.3",
+  "objective": {"kind": "return"},
   "benchmark": "H00852",
   "hypothesis": "",
   "mechanism": "",

@@ -47,9 +47,12 @@ def report_catalog(catalog, pools):
     """离线看板和 Excel 用同一份有效分桶、用途与各池结果，保留历史目录原值。"""
     by_role = {role: {item["factor_id"]: item for item in members} for role, members in pools.items()}
     rows = []
-    for stored in catalog["factors"]:
+    from ..factors.signals.periods import classify
+    items = [dict(item) for item in catalog["factors"]]
+    classify(items)
+    for original, stored in zip(catalog["factors"], items, strict=True):
         fid = stored["factor_id"]
-        row = {**stored, "registered_bucket": stored["strategy_bucket"], **usage_profile(stored)}
+        row = {**stored, "registered_bucket": original["strategy_bucket"], **usage_profile(stored)}
         row["selected_uses"] = [role for role in USAGES if fid in by_role[role]]
         row["linear_weight"] = by_role["linear"].get(fid, {}).get("suggested_weight", 0.)
         row["gate_state"] = by_role["conditional"].get(fid, {}).get("gate_state")
@@ -109,6 +112,8 @@ def excel_payload(catalog, monthly, clusters, pool):
         ("主期限依据", "horizon_evidence", "text", 32),
         ("终审多期或单期", "approved_horizons_label", "text", 20),
         ("状态绑定或适用条件", "applicable_regime", "text", 48),
+        ("信息周期", "information_period", "text", 18),
+        ("信息窗口", "information_window", "text", 22),
         ("条件开关", "gate_state", "text", 15),
         ("关闭行为", "off_behavior", "text", 18),
         ("线性互斥项", "linear_exclusions", "text", 42),

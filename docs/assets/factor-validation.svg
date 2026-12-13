@@ -71,13 +71,13 @@
 <rect x="32" y="689" width="683" height="117" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="50" y="714" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">MECHANICAL CHECK + EXPLICIT REVIEW</text>
 <text x="50" y="741" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Keep rule results and approval separate</text>
-<text x="50" y="767" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check the declared track against the frozen evidence.</text>
-<text x="50" y="789" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Eligibility for each use also depends on its role and exclusions.</text>
+<text x="50" y="767" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Hard checks and evidence must be complete.</text>
+<text x="50" y="789" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">At least 90% of soft checks can qualify for human review.</text>
 <rect x="761" y="689" width="327" height="117" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
 <text x="779" y="714" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">REVIEW PENDING</text>
 <text x="779" y="741" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Preserve the record</text>
-<text x="779" y="767" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">A definition or partial study can</text>
-<text x="779" y="789" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">appear in the library with gaps.</text>
+<text x="779" y="767" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Review never approves a trade.</text>
+<text x="779" y="789" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Keep every failed test visible.</text>
 <polyline points="715,748 758,748" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <polyline points="364,806 364,849" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
 <rect x="32" y="851" width="1056" height="119" rx="11" fill="#def5ee" stroke="#00766a" stroke-width="1.4"/>

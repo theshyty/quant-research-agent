@@ -9,7 +9,7 @@ from numbers import Real
 ACTIVE, WATCH, DORMANT = "🟢 在役核心", "🟡 衰减观察", "🔴 休眠归档"
 ALPHA_TRACK_B = "alpha_track_b_conditional_regime"
 CONDITIONAL_BUCKET = "条件周期-状态门控"
-HORIZONS = (1, 3, 5, 10, 20)
+HORIZONS = (1, 3, 5, 10, 20, 40, 60, 120)
 
 
 def _finite(value):
@@ -162,7 +162,7 @@ def usage_profile(row):
     elif "linear" not in allowed:
         bucket = "辅助-风控择时" if category != "alpha_rank" else "选股-模型特征"
     elif primary is not None:
-        bucket = "选股-短线(H1-H3)" if primary <= 3 else "选股-中短(H5-H10)" if primary <= 10 else "选股-中频(H20)"
+        bucket = f"选股-预测H{primary}"
     elif approved:
         bucket = "选股-多期(" + "/".join(f"H{x}" for x in approved) + ")"
     else:
@@ -188,7 +188,7 @@ def strategy_bucket_for(row):
 
 
 def select_pool(rows, matrix, bucket="all", max_corr=.50, status="active", top_k=None, *,
-                usage=None, regime_states=None):
+                usage=None, regime_states=None, information_period=None):
     """先按用途与状态选出候选，再执行代表、相关性和数量限制。"""
     usage = resolve_usage(usage, bucket)
     if not 0 < max_corr <= 1 or (top_k is not None and (type(top_k) is not int or top_k < 1)):
@@ -198,12 +198,20 @@ def select_pool(rows, matrix, bucket="all", max_corr=.50, status="active", top_k
         raise ValueError("相关矩阵与因子数量不符")
     if len({row["factor_id"] for row in rows}) != len(rows):
         raise ValueError("推荐候选的因子编号重复")
+    if information_period is not None:
+        if information_period not in ("短线", "偏短线", "中线", "长线"):
+            raise ValueError("未知信息周期")
+        from ..factors.signals.periods import classify
+        rows = [dict(row) for row in rows]
+        classify(rows)
     status_name = {"active": ACTIVE, "watch": WATCH, "dormant": DORMANT, "all": None}[status]
     states = {} if regime_states is None else regime_states
     if not isinstance(states, dict) or any(type(value) is not bool for value in states.values()):
         raise ValueError("体制状态须为编号到布尔值的映射")
     profiles = {}
     for i, row in enumerate(rows):
+        if information_period and row["information_period"] != information_period:
+            continue
         if row.get("_pool_blocked"):
             continue
         if (status_name is not None and row["lifecycle_status"] != status_name) or not row["is_cluster_rep"]:

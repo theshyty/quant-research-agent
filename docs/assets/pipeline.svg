@@ -22,12 +22,12 @@
 <rect x="32" y="221" width="512" height="101" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="50" y="246" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">01   /   DEFINE</text>
 <text x="50" y="273" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Freeze a testable signal</text>
-<text x="50" y="299" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Direction, holding horizon, trading calendar and splits</text>
+<text x="50" y="299" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Data clock, lookback, forecast horizon and split</text>
 <polyline points="288,322 288,342" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
 <rect x="32" y="344" width="512" height="101" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="50" y="369" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">02   /   SCREEN</text>
 <text x="50" y="396" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Measure predictive power</text>
-<text x="50" y="422" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Formula checks, mature labels, Rank IC and review sampling</text>
+<text x="50" y="422" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Stable, recent or event evidence on mature days</text>
 <polyline points="288,445 288,465" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
 <rect x="32" y="467" width="512" height="101" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="50" y="492" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">03   /   VERIFY</text>
@@ -44,18 +44,18 @@
 <polyline points="832,199 832,219" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
 <rect x="576" y="221" width="512" height="101" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="594" y="246" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">01   /   REGISTER</text>
-<text x="594" y="273" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Fix the hypothesis and budget</text>
-<text x="594" y="299" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Candidate roles, baseline, dates and falsifiable predictions</text>
+<text x="594" y="273" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Choose the goal and budget</text>
+<text x="594" y="299" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Return, downside protection or portfolio contribution</text>
 <polyline points="832,322 832,342" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
 <rect x="576" y="344" width="512" height="101" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="594" y="369" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">02   /   SIMULATE</text>
 <text x="594" y="396" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Reconcile trading constraints</text>
-<text x="594" y="422" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Eligibility, fills, costs, unfilled orders and account returns</text>
+<text x="594" y="422" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Compare exits and sizing with fills, costs and blocks</text>
 <polyline points="832,445 832,465" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
 <rect x="576" y="467" width="512" height="101" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="594" y="492" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">03   /   REVIEW</text>
 <text x="594" y="519" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Select, seal and recheck</text>
-<text x="594" y="545" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Excess returns, independence, holdout risk and red flags</text>
+<text x="594" y="545" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Keep all flags visible in the human review queue</text>
 <polyline points="832,568 832,588" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
 <rect x="576" y="590" width="512" height="101" rx="11" fill="#e6eeff" stroke="#3157b8" stroke-width="1.4"/>
 <text x="594" y="615" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">04   /   KEEP</text>

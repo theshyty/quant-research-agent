@@ -5,6 +5,7 @@ from math import isclose
 import pandas as pd
 import pyarrow.parquet as pq
 
+from .admission.objectives import objective, protection, review_case
 from .admission.strategy_admission import assess_v93, audit_development
 from .development.screening import screen_candidates
 from .registration.freeze import final_card, registered, save_seal, verify_seal
@@ -71,9 +72,16 @@ def develop(batch):
     trials = _dev_ledger(batch / "trial_returns.parquet", dates)
     audit, market = audit_development(initial, trials, levels)
     accounts = read_json(batch / "accounts.json")
+    policy = objective(initial)
+    protected = policy["kind"] != "return"
+    comparison = {k: protection(trials[k], trials[initial["reference"]], policy)
+                  for k in plan["priority"]} if protected else {}
     # 正式家族的年化超额只取真实费后日账。允许另列其他纸面路径的完整复核。
     for account in accounts:
         key = account["id"]
+        account.pop("objective_pass", None)
+        if protected and key in comparison:
+            account["objective_pass"] = comparison[key]["passed"]
         if initial["arms"].get(key) != "candidate":
             continue
         annual = float((trials[key] - market).mean() * 252)
@@ -95,10 +103,10 @@ def develop(batch):
     reasons = []
     if not passed:
         reasons.append("D1_no_confirmed_candidate")
-    if audit["F2"]:
+    if audit["F2"] and not protected:
         reasons.append("F2")
         passed = []
-    if audit["plateau"]:
+    if audit["plateau"] and not protected:
         passed = [k for k in passed if k == initial["fallback_candidate"]]
         if not passed:
             reasons.append("plateau_fallback")
@@ -120,7 +128,7 @@ def develop(batch):
     if passed and not ready:
         reasons.append("D3_no_representative_or_budget")
     return {"queue": plan["queue"], "ready_ids": ready, "blockers": reasons, "pairing": pairing,
-            "overfitting_audit": audit, "selection": selection}
+            "overfitting_audit": audit, "selection": selection, "objective": policy, "protection": comparison}
 
 
 def seal(batch):
@@ -188,4 +196,7 @@ def review(batch, seal_sha256, *, forward_end=None):
                   research_eligibility=result["admission_review"]["status"],
                   research_authorization=False, registry_written=False,
                   independent_count=None, capital_applicability=None)
+    result["user_review"] = review_case(result["admission_review"])
+    result["user_review"]["seal_sha256"] = seal_sha256
+    result["user_review"]["research_card_sha256"] = read_json(batch / "seal.json")["sha256"]["research_card.json"]
     return result

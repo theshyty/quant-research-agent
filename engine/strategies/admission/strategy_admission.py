@@ -148,6 +148,8 @@ def _paired(card, selected, windows):
 
 def validate_design(card):
     """只核验开工时可知的内容。最终提名和实测值留到封存时。"""
+    from .objectives import objective
+    objective(card)
     if card.get("benchmark", "H00852") != "H00852":
         raise ValueError("v9.3 研究复核需使用 H00852，其他基准请使用 engine.strategy_eval 单独诊断")
     if card["admission_version"] != VERSION:
@@ -296,10 +298,21 @@ def assess_v93(card, selected, trials, benchmark_levels, oos, *, prediction_chec
     if ev["grade"] in ("E0", "E1"):
         blockers.append(ev["grade"])
     blockers.extend(name for name, hit in flags.items() if hit)
+    from .objectives import objective, protection
+    policy = objective(card)
+    extra = {}
+    if policy["kind"] != "return":
+        ref = card["reference"]
+        profiles = {"dev": protection(trials[selected], trials[ref], policy)}
+        for name, frame in windows.items():
+            profiles[name] = protection(frame["net_return"], frame["arm__" + ref], policy)
+        extra["objective"] = dict(policy=policy, reference=ref, windows=profiles)
+        if not all(item["passed"] for item in profiles.values()):
+            blockers.append("protection_target")
     status = "closed" if ev["grade"] == "E0" else "watch" if blockers else "eligible_for_review"
     return {
         "admission_version": VERSION, "prediction_checks": prediction_checks,
         "overfitting_audit": audit, "evidence": ev, "red_flags": flags,
         "admission_review": {"selected": selected, "status": status, "blockers": blockers,
-                             "first_blocker": blockers[0] if blockers else None, "paired": paired},
+                             "first_blocker": blockers[0] if blockers else None, "paired": paired, **extra},
     }

@@ -60,15 +60,15 @@ def overview():
                 "Start on either side. Both accept your own data and can run an offline synthetic study.", 895)
     lanes = [
         (32, TEAL, "Factor research", "engine.factors", [
-            ("01   /   DEFINE", "Freeze a testable signal", "Direction, holding horizon, trading calendar and splits"),
-            ("02   /   SCREEN", "Measure predictive power", "Formula checks, mature labels, Rank IC and review sampling"),
+            ("01   /   DEFINE", "Freeze a testable signal", "Data clock, lookback, forecast horizon and split"),
+            ("02   /   SCREEN", "Measure predictive power", "Stable, recent or event evidence on mature days"),
             ("03   /   VERIFY", "Compare against the existing pool", "Paired net gains, shared exposures and evidence by use"),
             ("04   /   KEEP", "Personal factor library", "Six usage lists, an offline dashboard and a five-sheet workbook"),
         ]),
         (576, BLUE, "Daily strategy research", "engine.strategies", [
-            ("01   /   REGISTER", "Fix the hypothesis and budget", "Candidate roles, baseline, dates and falsifiable predictions"),
-            ("02   /   SIMULATE", "Reconcile trading constraints", "Eligibility, fills, costs, unfilled orders and account returns"),
-            ("03   /   REVIEW", "Select, seal and recheck", "Excess returns, independence, holdout risk and red flags"),
+            ("01   /   REGISTER", "Choose the goal and budget", "Return, downside protection or portfolio contribution"),
+            ("02   /   SIMULATE", "Reconcile trading constraints", "Compare exits and sizing with fills, costs and blocks"),
+            ("03   /   REVIEW", "Select, seal and recheck", "Keep all flags visible in the human review queue"),
             ("04   /   KEEP", "Personal strategy library", "Account windows, an offline dashboard and CSV / Markdown"),
         ]),
     ]
@@ -112,20 +112,20 @@ def lifecycle(number, filename, title, subtitle, rows, color, footer):
 def factors():
     lifecycle(2, "factor-research", "Factor research from hypothesis to review",
               "Follow the center path when the evidence is ready. Each amber branch explains when to pause.", [
-        ("Research plan", "Decision maker", "INIT   /   REGISTRY FOLDS", "Lock direction, horizon and sample boundaries",
+        ("Research plan", "Decision maker", "INIT   /   REGISTRY FOLDS", "Lock lookback, horizon and data clocks",
          "Use a trading calendar and a versioned split plan.", "Expand rolling, expanding or explicitly dated folds.",
          "Fix the split", "Respect label maturity and", "the longest embargo."),
         ("Expression", "Candidate file", "STRUCTURE", "Inspect the formula before scoring",
-         "Check operators, windows, tree depth and node count.", "Compare the structure with supplied reference formulas.",
-         "Review similarity", "No reference set means", "duplicates are unchecked."),
+         "Check operators, windows, tree depth and node count.", "Stop exact repeats. Test near matches against peers.",
+         "Compare active peers", "No reference set means", "duplicates are unchecked."),
         ("Development", "Train and Dev", "SCREEN   /   AUDIT DRAW   /   AUDIT ESTIMATE", "Screen candidates and audit missed signals",
-         "Track data access separately from completed results.", "Sample accepted and rejected strata on reserved dates.",
-         "Keep incomplete runs", "A failed screen cannot", "justify a test request."),
+         "Lock a stable, recent or event rule before scoring.", "Sample accepted and rejected strata on reserved dates.",
+         "Hold sparse events", "Missing outcomes cannot", "justify a test request."),
         ("Validation", "Approved evidence", "PREPARE   /   DIAGNOSE", "Freeze a baseline and request review",
          "Bind candidates, fold, rules and screen fingerprints.", "Compare additions and replacements after costs.",
          "Hold for review", "A draft has no authority", "to open a test window."),
         ("Use and status", "Reviewer decision", "ADMISSION   /   FACTOR LIBRARY", "Evaluate rules for the declared purpose",
-         "Separate ranking, risk, crowding and regime evidence.", "Derive each use list from eligible, distinct members.",
+         "Separate ranking, risk, crowding and regime evidence.", "Check hard rules before counting individual soft tests.",
          "Leave gaps visible", "Missing evidence cannot", "create a recommendation."),
         ("Forward check", "Fresh observations", "REGISTRY FREEZE   /   SIGNALS   /   OPEN   /   CLOSE", "Record signals before outcomes mature",
          "Freeze the full set of arms and the intended reveal date.", "Append daily receipts and review the full window once.",
@@ -136,20 +136,20 @@ def factors():
 def strategies():
     lifecycle(4, "strategy-research", "Daily strategy research and execution",
               "The workflow checks evidence supplied by the researcher. The synthetic demo provides its own example account.", [
-        ("Registration", "Decision maker", "INIT   /   REGISTER", "Freeze one family of trials",
-         "Define the mechanism, predictions and stop conditions.", "Lock roles, priority, budget and the comparison metric.",
+        ("Registration", "Decision maker", "INIT   /   REGISTER", "Freeze the objective and comparable arms",
+         "Choose return, defense or portfolio contribution.", "Lock roles, priority, budget and the comparison metric.",
          "Complete the card", "Missing choices must be", "fixed before screening."),
         ("Account", "User inputs", "STRATEGY REPLAY OR YOUR OWN SIMULATOR", "Construct a time-consistent account",
-         "Universe, entry, exit and risk run on declared clocks.", "Record blocked orders, fees, holdings and daily returns.",
+         "Compare model scores, exit rules and position sizes.", "Record blocked orders, fees, holdings and daily returns.",
          "Check execution", "Do not infer a fill from a", "later price or quote."),
         ("Development", "Dev data only", "SCREEN   /   DEV     ·     D1 AND D2", "Sample paper results and audit actual returns",
          "Keep the candidate, baseline and diagnostic roles separate.", "Deduplicate paths and check excess returns on held-out days.",
          "Record the reason", "Distinguish untested arms", "from failed accounts."),
         ("Selection", "Before Test", "DEV   /   SEAL     ·     D3", "Check the queue and seal a nominee",
-         "New ideas face peers and incumbents on the same dates.", "Keep replacements and portfolio additions in separate queues.",
+         "Check family, timing, risk and allocation differences.", "Keep replacements and portfolio additions in separate queues.",
          "Do not open Test", "Resolve conflicts, missing", "peers or exhausted budget."),
         ("Review", "Sealed evidence", "REVIEW   /   OPTIONAL FORWARD CHECK", "Recompute the registered evidence",
-         "Verify hashes, continuous Test returns and benchmark levels.", "Check predictions, comparison, evidence grade and flags.",
+         "Verify hashes, continuous Test returns and benchmark levels.", "Report drawdown gains, cost and every return flag.",
          "Keep all blockers", "Incomplete or altered inputs", "stop the affected review."),
         ("Archive", "User decision", "STRATEGY LIBRARY   /   REPORTS", "Record results, including unsuccessful trials",
          "Separate review eligibility, registration and independence.", "Export account views, CSV and Markdown from supplied data.",
@@ -182,9 +182,9 @@ def factor_validation():
     d.edge([(715,591),(758,591)], AMBER, True)
     d.edge([(364,651),(364,687)], TEAL)
     d.node(32,689,683,117,"MECHANICAL CHECK + EXPLICIT REVIEW", "Keep rule results and approval separate",
-           ["Check the declared track against the frozen evidence.", "Eligibility for each use also depends on its role and exclusions."], TEAL)
+           ["Hard checks and evidence must be complete.", "At least 90% of soft checks can qualify for human review."], TEAL)
     d.node(761,689,327,117,"REVIEW PENDING", "Preserve the record",
-           ["A definition or partial study can", "appear in the library with gaps."], AMBER, True)
+           ["Review never approves a trade.", "Keep every failed test visible."], AMBER, True)
     d.edge([(715,748),(758,748)], AMBER, True)
     d.edge([(364,806),(364,849)], TEAL)
     d.node(32,851,1056,119,"SIX USE LISTS    /    NO FIXED SIZE", "Ranking   ·   Tree features   ·   Risk filters   ·   Crowding filters   ·   Regime controls   ·   Conditional scores",
@@ -197,9 +197,9 @@ def strategy_admission():
     d = Diagram(5, "From trial selection to a review decision",
                 "Strategy v9.3   /   The same winning path is measured against the benchmark and against zero.", 1195)
     stages = [
-        ("D1 TO D3   /   DEVELOPMENT", "Is there an eligible nominee?",
-         "Freeze roles. Deduplicate identical paths and retain aliases.",
-         "New ideas also need a same-window check against peers.",
+        ("D1 TO D3   /   DEVELOPMENT", "Which objective was registered?",
+         "For protection, compare drawdowns and annual cost.",
+         "Keep the same dates, baseline and net account records.",
          "Return to development", "Keep the failed or missing arms in the", "record. Preserve the holdout budget."),
         ("F2   /   SELECTION RISK", "Does the selected path lose its edge?",
          "Rank by excess IR on selection blocks. Check the winner",
@@ -216,11 +216,11 @@ def strategy_admission():
         ("U AND E   /   INDEPENDENT EVIDENCE", "Do both statistical checks pass?",
          "Use continuous Test and eligible historical or forward segments.",
          "Compute segmented HAC t and DSR with max(N_test, N_eff).",
-         "E0 closes the study", "E1 remains on watch. E2 requires a", "declared mechanism. E2 and E3 proceed."),
+         "E0 closes the return case", "E1 remains on watch. E2 requires a", "declared mechanism. E2 and E3 proceed."),
         ("F1 TO F3   /   RED FLAGS", "Check every remaining blocker",
          "Check extreme concentration, the development result and",
          "historical reversal. Record when an era could not be tested.",
-         "At most a watch decision", "List all flags. A missing historical test", "cannot count as a pass."),
+         "Keep flags for human review", "List all flags. A missing historical test", "cannot count as a pass."),
     ]
     for i,(tag,title,a,b,stop,c,e) in enumerate(stages):
         y=148+145*i
@@ -229,7 +229,7 @@ def strategy_admission():
         d.node(715,y,373,118,"IF BLOCKED",stop,[c,e],AMBER,True)
         d.edge([(342,y+118),(342,y+143)],BLUE)
     d.rect(32, 1018, 1056, 105, LIGHT[BLUE], 11, BLUE)
-    d.label(51, 1043, "ELIGIBLE FOR REVIEW   /   THREE FURTHER DECISIONS", 13, BLUE, 700, tracking=1)
+    d.label(51, 1043, "REVIEW QUEUE   /   NO AUTOMATIC PROMOTION OR TRADING", 13, BLUE, 700, tracking=1)
     for x, title, description in [
         (51, "R  ·  Registration", "Verify the source package."),
         (379, "I  ·  Independent count", "Check for distinct risk drivers."),
@@ -244,9 +244,9 @@ def exchange():
     d = Diagram(6, "Optional exchange of frozen predictions",
                 "Use this route only when a strategy needs a signal from another study. Each side keeps its own data.", 913)
     d.node(32,151,490,119,"PRODUCER   /   YOUR OWN RESEARCH", "Prepare point-in-time scores",
-           ["Signal date, asset or scope, horizon and oriented score.", "Include the first time each observation can be used."],TEAL)
+           ["Signal date, asset or scope, horizon and oriented score.", "Separate report availability from closing valuations."],TEAL)
     d.node(598,151,490,119,"PRODUCER   /   SUPPLIED METADATA", "Define the evidence boundary",
-           ["Specify view identity, declared purpose and seen dates.", "Record the delivery ID and its data fingerprint."],TEAL)
+           ["Specify view identity, declared purpose and seen dates.", "Separate lookback, horizon and rebalance interval."],TEAL)
     d.edge([(277,270),(277,294),(560,294),(560,317)],TEAL)
     d.edge([(843,270),(843,294),(560,294),(560,317)],TEAL)
     d.node(32,319,1056,98,"ENGINE.HANDOFF   /   PACK", "Write one portable bundle",

@@ -61,6 +61,8 @@ def registered(batch):
 
 def final_card(batch, initial, plan):
     card = read_json(batch / "research_card.json")
+    if card.get("objective") != initial.get("objective"):
+        raise ValueError("不得事后追加或修改保护目标")
     for key, value in initial.items():
         # 允许开放字段留到开发结束时填写，已指定的内容不能改。
         if value is None and key in ("nominee", "design_cutoff", "test_candidates"):

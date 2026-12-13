@@ -2,6 +2,11 @@
 
 **Two independent research systems for daily A-share data** · [中文](README.md) · [Download ZIP](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip) · [Setup](docs/08-environment.md)
 
+**Follow a rejected candidate.** In the synthetic strategy demo a paper rejection survives an account recheck, then a single holding leaves no portfolio to test after exclusion. In `review.json` the statistical grade E3, the F1 flag and the original watch decision remain visible alongside a request for human review. No registration or trade follows.
+
+[Research controls and runnable examples](docs/research-controls.en.md) cover financial data timing, information windows, recent and event signals, portfolio protection, exit rules and optional sequence models.
+
+
 Does a new signal add anything to an existing pool? Does a strategy still beat its benchmark after costs, repeated trials and a held-out review?
 
 Use **factor research** to register a hypothesis, inspect formulas, screen supplied scores and examine the evidence for each proposed use. Use **strategy research** to replay target weights or review accounts, trace how a winner was selected and see which claims survive independent checks. Start with either system. The [verified signal bundle](specs/research-handoff.md) is optional.

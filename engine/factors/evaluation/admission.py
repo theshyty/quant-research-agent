@@ -102,8 +102,8 @@ def admission_plan(spec: dict) -> dict:
     scope = _text(spec, "value_scope", ("market",) if category == "market_regime" else (
         ("stock", "industry", "market") if category == "crowding" else ("stock",)))
     horizon = spec.get("primary_horizon")
-    if type(horizon) is not int or horizon not in (1, 3, 5, 10, 20):
-        raise ValueError("primary_horizon 须为 1、3、5、10 或 20")
+    if type(horizon) is not int or horizon not in (1, 3, 5, 10, 20, 40, 60, 120):
+        raise ValueError("primary_horizon 须为 1、3、5、10、20、40、60 或 120")
     if type(spec.get("direction")) is not int or spec["direction"] not in (-1, 1):
         raise ValueError("direction 必须是 +1 或 -1")
     periods = _dates(spec)
@@ -366,6 +366,26 @@ def _observations(plan, evidence, context):
     return values
 
 
+def review_eligibility(gates: dict) -> dict:
+    """仅对事前定义的软指标容许缺一成，按逐项计数。未知数值、硬门均不可豁免。"""
+    hard, soft = [], []
+    for group, details in gates.items():
+        for check in details["checks"]:
+            metric = check["metric"]
+            name = f"{group}/{check['segment']}/{metric}"
+            if (group in {"direction", "gating", "observable"} or metric in
+                    {"on_segments", "complete_recent_months", "observed_off_weight_abs_max", "future_input_count"}
+                    or check["actual"] is None or not math.isfinite(check["actual"])):
+                if not check["passed"]:
+                    hard.append(name)
+            else:
+                soft.append((name, check["passed"]))
+    failed = [name for name, ok in soft if not ok]
+    return dict(hard_failures=hard, soft_failures=failed, soft_total=len(soft),
+                soft_passed=len(soft)-len(failed),
+                eligible=bool(soft and not hard and len(failed) * 10 <= len(soft)))
+
+
 def evaluate_admission(spec: dict) -> dict:
     """按同一规则精验。未达标与口径缺失分开处理，终审决定不覆盖机械结果。"""
     frozen = admission_plan(spec)
@@ -412,9 +432,12 @@ def evaluate_admission(spec: dict) -> dict:
         if decision.get("evidence_sha256") != evidence_hash:
             raise ValueError("终审对应的精验证据指纹不一致")
     passed = all(g["passed"] for g in gates.values())
+    review = review_eligibility(gates)
+    review["status"] = ("full_pass" if passed else "pending_user_review" if review["eligible"]
+                        and (not decision or decision["decision"] != "reject") else "failed")
     return {"rule_version": VERSION, "factor_id": spec["factor_id"], "primary_horizon": spec["primary_horizon"],
             "plan_sha256": frozen["plan_sha256"], "evidence_sha256": evidence_hash, "values": values,
-            "gates": gates, "passed": passed, "pass_count": sum(g["passed"] for g in gates.values()),
+            "gates": gates, "review": review, "passed": passed, "pass_count": sum(g["passed"] for g in gates.values()),
             "decision": deepcopy(decision),
             "benchmark_verified": spec.get("benchmark_verified") is True,
             "synthetic": spec.get("synthetic", False),
@@ -439,12 +462,16 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--plan", action="store_true", help="生成需要事前锁定的口径和指纹")
     mode.add_argument("--validate", action="store_true", help="复核登记条件及审批指纹")
+    mode.add_argument("--queue", type=Path, help="复算后另存到指定待审目录")
     parser.add_argument("--out", type=Path, help="新建输出文件。默认打印到终端")
     args = parser.parse_args(argv)
     try:
         spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
         run = admission_plan if args.plan else validate_admission if args.validate else evaluate_admission
         result = run(spec)
+        if args.queue:
+            from ...review_queue import queue_review
+            result["review_file"] = str(queue_review("factor", result, args.spec, args.queue))
         content = json.dumps(result, allow_nan=False, ensure_ascii=False, indent=2)
         if args.out:
             with args.out.open("x", encoding="utf-8") as handle:
@@ -453,7 +480,7 @@ def main(argv=None):
             print(content)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    return 0 if args.plan or result["passed"] else 1
+    return 0 if args.plan or result["passed"] or result["review"]["status"] == "pending_user_review" else 1
 
 
 if __name__ == "__main__":

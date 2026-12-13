@@ -113,4 +113,5 @@ def run_demo(batch):
     write_new(batch / "review.json", report)
     return {"synthetic_demo": True, "batch": str(batch.resolve()), "ready_ids": dev["ready_ids"],
             "registration_sha256": registered["registration_sha256"], **frozen,
-            "admission_review": report["admission_review"], "registry_written": False}
+            "admission_review": report["admission_review"], "user_review": report["user_review"],
+            "registry_written": False}

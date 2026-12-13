@@ -28,7 +28,7 @@ def screen_candidate(spec, plan, view, input_path, registry_path, out, *, fold=1
     from engine.factor_eval import evaluate_factor, read_input, write_result
     import pandas as pd
 
-    inspect_formula(spec)
+    profile = inspect_formula(spec)
     split = at_fold(plan, view["dates"], fold)
     if (spec["batch_id"] != plan["batch_id"] or plan.get("view_version") != view["version"]
             or plan.get("view_sha256") != view["sha256"] or spec["primary_horizon"] not in split["horizons"]):
@@ -46,6 +46,11 @@ def screen_candidate(spec, plan, view, input_path, registry_path, out, *, fold=1
     h = spec["primary_horizon"]
     groups = plan.get("groups", 3)
     token = formula_token(spec)
+    policy = plan.get("screen_policy")
+    route = None
+    if isinstance(policy, dict) and "route" in policy:
+        from .routes import screen_policy, screen_metrics, route_decision
+        route = screen_policy(policy)
     with closing(connect_registry(registry_path)) as db:
         record_uses(db, [dict(batch=plan["batch_id"], role=f"screen_{fold}", start=split["Train"][0], end=cutoff,
                              factor=spec["factor_id"], family=spec["family_id"], formula=token,
@@ -82,10 +87,18 @@ def screen_candidate(spec, plan, view, input_path, registry_path, out, *, fold=1
             result[part] = dict(start=start, end=end, primary={"H": h, "rank_ic": evaluated.summary["ic"]["mean"]},
                                 summary=evaluated.summary, mature_signal_end=view["dates"][last_signal])
         # A caller may freeze a simple diagnostic policy. It does not stand in for the full research screen.
-        policy = plan.get("screen_policy")
-        if policy is not None:
+        result["information"] = {k: v for k, v in profile.items() if k.startswith("information_")}
+        if route is not None:
+            metrics = screen_metrics(frame, evaluated.daily_ic, h, spec["direction"], route)
+            metrics["rank_ic"] = result["Dev"]["primary"]["rank_ic"]
+            result.update(diagnostic_policy=route, route_metrics=metrics)
+            if spec["factor_category"] == "alpha_rank":
+                result["passed"], result["distance"], result["route_reason"] = route_decision(metrics, route)
+            else:
+                result["route_reason"] = "专项用途另交风险、拥挤或状态证据，不按选股超额判胜"
+        elif policy is not None:
             if not isinstance(policy, dict) or set(policy) != {"metric", "minimum"} or policy["metric"] != "rank_ic":
-                raise ValueError("CPU 演练筛选仅支持事前声明的 rank_ic minimum；完整快筛请提供外部证据")
+                raise ValueError("请选择已登记的 route 或 rank_ic minimum")
             threshold = policy["minimum"]
             if type(threshold) not in (int, float) or not -1 <= threshold <= 1:
                 raise ValueError("rank_ic minimum 须为 [-1,1] 内有限数")

@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-HORIZONS = (1, 3, 5, 10, 20)
+HORIZONS = (1, 3, 5, 10, 20, 40, 60, 120)
 
 
 def stable_json(data):
@@ -77,10 +77,10 @@ def validate_split(split, dates, max_h):
 def expand_folds(plan, dates):
     """只展开已明确指定的日期或长度。末端不足一折时不临时缩短测试。"""
     _authority(plan)
-    horizons = plan.get("horizons", list(HORIZONS))
+    horizons = plan.get("horizons", list(HORIZONS[:5]))
     if not isinstance(horizons, list) or not horizons or any(
             type(h) is not int or h not in HORIZONS for h in horizons) or len(set(horizons)) != len(horizons):
-        raise ValueError("评价期限只能取 H1、H3、H5、H10、H20 的非空无重复子集")
+        raise ValueError("评价期限只能取 H1、H3、H5、H10、H20、H40、H60、H120 的非空无重复子集")
     h = max(horizons)
     if ("folds" in plan) == ("walk_forward" in plan):
         raise ValueError("须且只能指定一份 folds 或 walk_forward")

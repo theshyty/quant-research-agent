@@ -1,5 +1,13 @@
 # 版本记录
 
+## 2026-12-13 · Research controls
+
+- Separate lookback, forecast horizon, rebalance interval and actual holding time. Add financial data clocks, active peer comparisons, three CPU screening routes and itemized review.
+- Register a return, defense or portfolio objective. Compare exits, risk and sizing with the same account simulator. Preserve every model prediction and a fixed blend.
+- Keep original evidence grades and outstanding issues when preparing a human review. Refresh the six English diagrams, examples and [implementation guide](docs/research-controls.md).
+
+Synthetic regression checks only. No independent model review or market performance claim.
+
 ## 2026-12-12 · 两条独立研究流程与策略 v9.3
 
 - 新增 [因子工作流](docs/factor-workflow.md)和[策略工作流](docs/strategy-workflow.md)。各有 `init`、`demo` 和可单独使用的研究步骤。两端分别登记和复核，信号交接保持可选。

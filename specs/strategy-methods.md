@@ -1,5 +1,7 @@
 # 日线策略引擎 v9.3 方法手册
 
+[可运行比较](../docs/research-controls.md)支持事前指定的线性、分解、注意力、分块、多尺度与固定组合，配套名次缓冲、定期调整、止盈止损、趋势、目标波动和回撤减仓。保留原始基线，逐项记录试验和失败条件。
+
 [主规程](strategy-research.md) · [准入决策表](strategy-admission.md) · [证据附录](strategy-evidence.md)
 
 本册说明研究者如何生成对照证据。公开版提供[通用日线账户](../engine/account/simulator.py)和[证据复核](../docs/strategy-workflow.md)。专用竞价、模型训练、历史重放、额外资金档和完整归因需自行接入。各版本判定统一查[准入决策表](strategy-admission.md)。

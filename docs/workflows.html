@@ -85,13 +85,13 @@ const views = {
   ],
   "factor-research": [
     "Prepare a factor study",
-    "Inspect the synthetic example before editing a fresh template. Define the prediction horizon, direction and sample boundaries first.",
+    "Inspect the synthetic example before editing a fresh template. Separate lookback and horizon. Register a stable, recent or event screen before seeing the outcomes.",
     "python -m engine.factors init --out runs/my-factor-study",
     "Use your own calendar and matured observations. A screen receipt only records completion. An approval must be supplied separately.",
     "factor-workflow.md"
   ],
   "factor-validation": [
-    "See the six use lists",
+    "Check eligibility before using the six lists",
     "The reporting example below contains the additional monthly, decay and correlation inputs. A short scoring summary cannot supply these measurements.",
     "python -m engine.factor_library demo-source --out runs/factor-source\npython -m engine.factor_library render --input runs/factor-source/report.json --out runs/factor-report",
     "Open runs/factor-report/dashboard.html. The same directory contains the five-sheet workbook. Review the role, horizon and evidence on each row.",
@@ -99,7 +99,7 @@ const views = {
   ],
   "strategy-research": [
     "Register a strategy family",
-    "Inspect the synthetic example first. In your own batch, edit the initial card, plan and participants before registration.",
+    "Inspect the synthetic example first. In your own batch, freeze a return, defense or portfolio objective with a baseline and a budget.",
     "python -m engine.strategies init --out runs/my-strategy-study",
     "Supply the account ledger and benchmark before the development review. Save the seal fingerprint outside the study folder before opening Test.",
     "strategy-workflow.md"

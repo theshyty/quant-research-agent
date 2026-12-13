@@ -17,9 +17,9 @@
 <text x="36" y="100" text-anchor="start" font-size="17" font-weight="400" letter-spacing="0" fill="#d8e4f4">Strategy v9.3   /   The same winning path is measured against the benchmark and against zero.</text>
 <rect x="32" y="148" width="620" height="118" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="50" y="173" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">D1 TO D3   /   DEVELOPMENT</text>
-<text x="50" y="200" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Is there an eligible nominee?</text>
-<text x="50" y="226" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Freeze roles. Deduplicate identical paths and retain aliases.</text>
-<text x="50" y="248" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">New ideas also need a same-window check against peers.</text>
+<text x="50" y="200" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Which objective was registered?</text>
+<text x="50" y="226" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">For protection, compare drawdowns and annual cost.</text>
+<text x="50" y="248" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Keep the same dates, baseline and net account records.</text>
 <polyline points="652,207 712,207" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="715" y="148" width="373" height="118" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
 <text x="733" y="173" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">IF BLOCKED</text>
@@ -71,7 +71,7 @@
 <polyline points="652,787 712,787" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="715" y="728" width="373" height="118" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
 <text x="733" y="753" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">IF BLOCKED</text>
-<text x="733" y="780" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">E0 closes the study</text>
+<text x="733" y="780" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">E0 closes the return case</text>
 <text x="733" y="806" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">E1 remains on watch. E2 requires a</text>
 <text x="733" y="828" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">declared mechanism. E2 and E3 proceed.</text>
 <polyline points="342,846 342,871" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
@@ -83,12 +83,12 @@
 <polyline points="652,932 712,932" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="715" y="873" width="373" height="118" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
 <text x="733" y="898" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">IF BLOCKED</text>
-<text x="733" y="925" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">At most a watch decision</text>
+<text x="733" y="925" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Keep flags for human review</text>
 <text x="733" y="951" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">List all flags. A missing historical test</text>
 <text x="733" y="973" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">cannot count as a pass.</text>
 <polyline points="342,991 342,1016" fill="none" stroke="#3157b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#m3157b8)"/>
 <rect x="32" y="1018" width="1056" height="105" rx="11" fill="#e6eeff" stroke="#3157b8" stroke-width="1.4"/>
-<text x="51" y="1043" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">ELIGIBLE FOR REVIEW   /   THREE FURTHER DECISIONS</text>
+<text x="51" y="1043" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">REVIEW QUEUE   /   NO AUTOMATIC PROMOTION OR TRADING</text>
 <text x="51" y="1073" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">R  ·  Registration</text>
 <text x="51" y="1099" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Verify the source package.</text>
 <text x="379" y="1073" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">I  ·  Independent count</text>

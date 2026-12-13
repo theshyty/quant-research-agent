@@ -10,7 +10,7 @@ from scipy.stats import rankdata
 
 
 
-HORIZONS = (1, 3, 5, 10, 20)
+HORIZONS = (1, 3, 5, 10, 20, 40, 60, 120)
 ACTIVE, WATCH, DORMANT = "🟢 在役核心", "🟡 衰减观察", "🔴 休眠归档"
 ALPHA_TRACK_A = "alpha_track_a_all_weather"
 ALPHA_TRACK_B = "alpha_track_b_conditional_regime"
@@ -367,8 +367,8 @@ def strategy_bucket_for(row):
         return "辅助-风控择时"
     if row["rank_ic_mean"] <= 0 or row["half_life_days"] is None:
         return "辅助-风控择时"
-    horizon = row["best_horizon"]
-    return "选股-短线(H1-H3)" if horizon <= 3 else "选股-中短(H5-H10)" if horizon <= 10 else "选股-中频(H20)"
+    from ..report.factor_usage import usage_profile
+    return usage_profile(row)["strategy_bucket"]
 
 
 def classify_and_cluster(rows, matrix):

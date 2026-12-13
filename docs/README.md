@@ -1,5 +1,7 @@
 # 从示例换成自己的文件
 
+[先选研究目标和比较方式](research-controls.md) · [English guide](research-controls.en.md)
+
 **[因子评估](#factor) · [策略诊断](#strategy) · [可选信号交接](../specs/research-handoff.md#exchange) · [行情与交易规则](#market) · [模型包](#model) · [Agent 分工](#agent)**
 
 ## 下载后选一条路径

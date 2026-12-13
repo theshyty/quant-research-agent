@@ -1,5 +1,7 @@
 # 08 · 运行环境与验证入口
 
+[扩展示例](research-controls.md)中的 clocks、variants 只需基础依赖。models 额外需要与本机平台匹配的 PyTorch。模型目录请使用新的明确子目录，不能含上级跳转。
+
 ## 下载与安装
 
 [下载 main 的 ZIP](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip)并解压，或用 Git 克隆。进入同时包含 `engine/`、`requirements.txt` 和 `README.md` 的目录。以下命令在同一个终端中执行，保留源目录结构。已安装依赖的用户可复用独立环境。

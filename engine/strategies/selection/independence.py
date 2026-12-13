@@ -7,6 +7,9 @@ import pandas as pd
 DIMENSIONS = ("universe_domain", "signal_paradigm", "holding_horizon", "position_regime")
 
 
+EXTRA_DIMENSIONS = ("objective", "entry_clock", "exit_rule", "risk_overlay", "allocation", "model_family")
+
+
 def _daily(series):
     if series.dtype.kind not in "iuf":
         return None
@@ -23,7 +26,8 @@ def _profile(key, returns, market, taxonomy, window_errors):
         reasons.append("missing_taxonomy")
         labels = None
     else:
-        labels = {k: labels[k].strip().casefold() for k in DIMENSIONS}
+        labels = {k: labels[k].strip().casefold() for k in (*DIMENSIONS, *EXTRA_DIMENSIONS)
+                  if isinstance(labels.get(k), str) and labels[k].strip()}
     profile = {"taxonomy": labels, "reasons": reasons, "raw": None, "excess": None, "alpha": None, "beta": None}
     if key not in returns:
         reasons.append("missing_returns")
@@ -64,10 +68,10 @@ def _pair(left, right):
     x, y = left["taxonomy"], right["taxonomy"]
     different = None
     if x and y:
-        different = [k for k in DIMENSIONS if x[k] != y[k]]
+        different = [k for k in (*DIMENSIONS, *EXTRA_DIMENSIONS) if k in x and k in y and x[k] != y[k]]
         if not any(k in different for k in DIMENSIONS[:3]):
             reasons.append("same_family")
-        elif len(different) < 2:
+        elif len(set(different) - {"model_family", "objective"}) < 2:
             reasons.append("insufficient_dimensions")
     corr = {f"{k}_corr": _correlation(left[k], right[k]) for k in ("raw", "excess", "alpha")}
     # 使用有符号且未舍入的超额相关，原始和残差相关只披露。

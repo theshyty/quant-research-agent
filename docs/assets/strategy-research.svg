@@ -24,8 +24,8 @@
 <text x="49" y="268" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Decision maker</text>
 <rect x="250" y="174" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="268" y="199" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">INIT   /   REGISTER</text>
-<text x="268" y="226" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Freeze one family of trials</text>
-<text x="268" y="252" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Define the mechanism, predictions and stop conditions.</text>
+<text x="268" y="226" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Freeze the objective and comparable arms</text>
+<text x="268" y="252" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Choose return, defense or portfolio contribution.</text>
 <text x="268" y="274" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Lock roles, priority, budget and the comparison metric.</text>
 <polyline points="772,234 811,234" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="814" y="174" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
@@ -41,7 +41,7 @@
 <rect x="250" y="323" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="268" y="348" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">STRATEGY REPLAY OR YOUR OWN SIMULATOR</text>
 <text x="268" y="375" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Construct a time-consistent account</text>
-<text x="268" y="401" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Universe, entry, exit and risk run on declared clocks.</text>
+<text x="268" y="401" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Compare model scores, exit rules and position sizes.</text>
 <text x="268" y="423" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Record blocked orders, fees, holdings and daily returns.</text>
 <polyline points="772,383 811,383" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="814" y="323" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
@@ -73,7 +73,7 @@
 <rect x="250" y="621" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="268" y="646" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">DEV   /   SEAL     ·     D3</text>
 <text x="268" y="673" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Check the queue and seal a nominee</text>
-<text x="268" y="699" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">New ideas face peers and incumbents on the same dates.</text>
+<text x="268" y="699" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check family, timing, risk and allocation differences.</text>
 <text x="268" y="721" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Keep replacements and portfolio additions in separate queues.</text>
 <polyline points="772,681 811,681" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="814" y="621" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
@@ -90,7 +90,7 @@
 <text x="268" y="795" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#3157b8">REVIEW   /   OPTIONAL FORWARD CHECK</text>
 <text x="268" y="822" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Recompute the registered evidence</text>
 <text x="268" y="848" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Verify hashes, continuous Test returns and benchmark levels.</text>
-<text x="268" y="870" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check predictions, comparison, evidence grade and flags.</text>
+<text x="268" y="870" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Report drawdown gains, cost and every return flag.</text>
 <polyline points="772,830 811,830" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="814" y="770" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
 <text x="832" y="795" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>

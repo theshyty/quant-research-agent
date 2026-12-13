@@ -84,7 +84,8 @@ def _outcome(key, trial, account):
         raise ValueError(f"{key} 机制和增量结论须为布尔或 null")
     if net is None or None in checks:
         return "unverified"
-    return "passed" if net > 0 and all(checks) else "failed"
+    benefit = account.get("objective_pass", net > 0)
+    return "passed" if benefit is True and all(checks) else "failed"
 
 
 def screen_candidates(paper: list[dict], policy: dict, accounts: list[dict] | None = None) -> dict:

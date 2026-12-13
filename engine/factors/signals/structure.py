@@ -98,25 +98,41 @@ def inspect_formula(spec, peers=()):
     similarity, closest, checked = None, None, 0
     for peer in peers:
         other = _tree(peer)
+        if tree == other:
+            raise ValueError(f"与 {peer['factor_id']} 公式完全重复，结构相似度 1.00")
         score = 2 * _matches(tree, other) / (size + sum(1 for _ in walk(other)))
         if similarity is None or score > similarity:
             similarity, closest = score, peer["factor_id"]
         checked += 1
-    if similarity is not None and similarity >= .80:
-        raise ValueError(f"与 {closest} 的结构相似度 {similarity:.4f} 触及 0.80 上限")
-    return dict(factor_id=spec["factor_id"], depth=depth, nodes=count, windows=sorted(used),
-                peer_count=checked, max_similarity=similarity, closest=closest,
+    incremental = similarity is not None and similarity >= .80
+    from .periods import information_profile
+    return dict(**information_profile(spec), factor_id=spec["factor_id"], depth=depth, nodes=count, windows=sorted(used),
+                requires_incremental_comparison=incremental, peer_count=checked, max_similarity=similarity, closest=closest,
                 scope="登记式和指定对照" if checked else "仅登记式，结构去重待核")
+
+
+def research_peers(rows, category, scope):
+    """调用者提供研究时点快照。不取观察、休眠、不同类别或不同作用域的成员。"""
+    from ...report.factor_usage import ACTIVE
+
+    return [r for r in rows if r.get("lifecycle_status") == ACTIVE
+            and r.get("factor_category") == category and r.get("value_scope") == scope
+            and not r.get("_pool_blocked")]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", type=Path, required=True)
     parser.add_argument("--reference", type=Path, help="同期公式清单，JSON 对象内含 factors 数组")
+    parser.add_argument("--active-only", action="store_true", help="从同期目录筛选同类别同范围的在役对照")
     parser.add_argument("--out", type=Path, help="新建结构检查 JSON；省略时打印")
     args = parser.parse_args(argv)
     spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
     peers = json.loads(args.reference.read_text(encoding="utf-8-sig"))["factors"] if args.reference else []
+    if args.active_only:
+        if not args.reference or not spec.get("value_scope") or not spec.get("factor_category"):
+            parser.error("--active-only 需要同期目录及候选类别和作用域")
+        peers = research_peers(peers, spec["factor_category"], spec["value_scope"])
     if args.reference and not peers:
         parser.error("对照清单为空，不能据此确认结构去重")
     try:

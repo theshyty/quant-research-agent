@@ -8,6 +8,19 @@
 
 人或外部 Agent 负责提出假设、指定主判据和批准关键步骤。程序执行已定义的计算、核对证据并记录停止原因。演练无需模型密钥、作者数据库、GPU 或交易账户。
 
+## 先看看一条策略为什么会停下来
+
+合成候选 Demo 在纸面筛选时落选，抽查账户后重新获得提名。统计等级达到 E3，剔除唯一持股后却没有组合可以检验。打开 `review.json`，你会同时读到原始结论 `watch`、极值问题 `F1` 和提交人工讨论的 `pending_user_review`。这三项会同时保留。演练不授予交易权限。
+
+[新版用法与可复算示例](docs/research-controls.md) · [英文说明](docs/research-controls.en.md)
+
+| 手里的问题 | 可直接核查的结果 |
+| --- | --- |
+| 二十日信息预测三天，算短线吗？ | 最长信息窗口、事前预测期、调仓与实际持有分别记录。新公式接近旧成员时比较增配和替换 |
+| 近期才有效，或者一年只触发几次呢？ | 先选稳定、近期或事件路线。重叠触发分开计数，缺样本留观察，抽检也覆盖落选者 |
+| 保护底仓值得让出多少收益？ | 对齐账户日期，比较深度回撤、下跌日与年化代价。可选模型、离场与仓位逐组复算 |
+
+
 ![Separate factor and daily strategy workflows with optional verified signal exchange](docs/assets/pipeline.svg)
 
 [因子六阶段](docs/assets/factor-research.svg) · [因子验证与用途](docs/assets/factor-validation.svg) · [策略六阶段](docs/assets/strategy-research.svg) · [策略证据判定](docs/assets/strategy-admission.svg) · [信号交接](docs/assets/handoff.svg)

@@ -82,8 +82,10 @@ assert 'torch' not in sys.modules and 'numpy' not in sys.modules
 def test_formula_budget_reference_and_safe_dsl(study):
     spec = read(study[0] / "candidate.json")
     assert inspect_formula(spec)["max_similarity"] is None
-    with pytest.raises(ValueError, match="相似度"):
-        inspect_formula(spec, [dict(spec, factor_id="other", formula="ts_mean(close, 5)")])
+    near = inspect_formula(spec, [dict(spec, factor_id="other", formula="ts_mean(close, 5)")])
+    assert near["requires_incremental_comparison"] and near["closest"] == "other"
+    with pytest.raises(ValueError, match="完全重复"):
+        inspect_formula(spec, [dict(spec, factor_id="other")])
     for formula in ("ts_mean(close, 7)", "abs(abs(abs(abs(abs(abs(close))))))",
                     "ts_mean(close,3)+ts_mean(close,5)+ts_mean(close,10)"):
         with pytest.raises(ValueError):
@@ -289,3 +291,19 @@ def test_forward_daily_signals_and_single_reveal(monkeypatch):
         assert reg.close_final(db, plan["batch_id"], result) == "revealed"
         with pytest.raises(ValueError):
             reg.close_final(db, plan["batch_id"], result)
+
+
+def test_review_cli_preserves_failed_soft_item_and_never_admits(tmp_path):
+    from engine.factors.evaluation.admission import main
+
+    spec = alpha_evidence()
+    spec["admission_evidence"]["segments"]["Full"]["rank_ic_ir"] = 1.4
+    path = tmp_path / "candidate.json"
+    path.write_text(json.dumps(spec), encoding="utf8")
+    assert main(["--spec", str(path), "--queue", str(tmp_path / "queue")]) == 0
+    (record,) = (tmp_path / "queue").glob("*.json")
+    result = read(record)
+    assert not result["can_deploy"]
+    assert not result["evidence"]["passed"] and not result["evidence"]["standard_admission"]
+    assert result["evidence"]["review"]["status"] == "pending_user_review"
+    assert len(result["evidence"]["review"]["soft_failures"]) == 1

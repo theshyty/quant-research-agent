@@ -24,7 +24,7 @@
 <text x="49" y="268" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Decision maker</text>
 <rect x="250" y="174" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="268" y="199" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">INIT   /   REGISTRY FOLDS</text>
-<text x="268" y="226" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Lock direction, horizon and sample boundaries</text>
+<text x="268" y="226" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Lock lookback, horizon and data clocks</text>
 <text x="268" y="252" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Use a trading calendar and a versioned split plan.</text>
 <text x="268" y="274" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Expand rolling, expanding or explicitly dated folds.</text>
 <polyline points="772,234 811,234" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
@@ -42,11 +42,11 @@
 <text x="268" y="348" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">STRUCTURE</text>
 <text x="268" y="375" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Inspect the formula before scoring</text>
 <text x="268" y="401" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check operators, windows, tree depth and node count.</text>
-<text x="268" y="423" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Compare the structure with supplied reference formulas.</text>
+<text x="268" y="423" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Stop exact repeats. Test near matches against peers.</text>
 <polyline points="772,383 811,383" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="814" y="323" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
 <text x="832" y="348" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>
-<text x="832" y="375" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Review similarity</text>
+<text x="832" y="375" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Compare active peers</text>
 <text x="832" y="401" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">No reference set means</text>
 <text x="832" y="423" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">duplicates are unchecked.</text>
 <polyline points="511,444 511,470" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
@@ -57,13 +57,13 @@
 <rect x="250" y="472" width="522" height="121" rx="11" fill="white" stroke="#b6c6d5" stroke-width="1.4"/>
 <text x="268" y="497" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">SCREEN   /   AUDIT DRAW   /   AUDIT ESTIMATE</text>
 <text x="268" y="524" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Screen candidates and audit missed signals</text>
-<text x="268" y="550" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Track data access separately from completed results.</text>
+<text x="268" y="550" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Lock a stable, recent or event rule before scoring.</text>
 <text x="268" y="572" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Sample accepted and rejected strata on reserved dates.</text>
 <polyline points="772,532 811,532" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="814" y="472" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
 <text x="832" y="497" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>
-<text x="832" y="524" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Keep incomplete runs</text>
-<text x="832" y="550" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">A failed screen cannot</text>
+<text x="832" y="524" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Hold sparse events</text>
+<text x="832" y="550" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Missing outcomes cannot</text>
 <text x="832" y="572" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">justify a test request.</text>
 <polyline points="511,593 511,619" fill="none" stroke="#00766a" stroke-width="2" stroke-linejoin="round" marker-end="url(#m00766a)"/>
 <rect x="32" y="621" width="194" height="121" rx="10" fill="#def5ee" stroke="none" stroke-width="1.4"/>
@@ -90,7 +90,7 @@
 <text x="268" y="795" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#00766a">ADMISSION   /   FACTOR LIBRARY</text>
 <text x="268" y="822" text-anchor="start" font-size="20" font-weight="700" letter-spacing="0" fill="#102c43">Evaluate rules for the declared purpose</text>
 <text x="268" y="848" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Separate ranking, risk, crowding and regime evidence.</text>
-<text x="268" y="870" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Derive each use list from eligible, distinct members.</text>
+<text x="268" y="870" text-anchor="start" font-size="16" font-weight="400" letter-spacing="0" fill="#405873">Check hard rules before counting individual soft tests.</text>
 <polyline points="772,830 811,830" fill="none" stroke="#98520b" stroke-width="2" stroke-linejoin="round" marker-end="url(#m98520b)" stroke-dasharray="6 5"/>
 <rect x="814" y="770" width="274" height="121" rx="11" fill="#fff2d9" stroke="#98520b" stroke-width="1.4"/>
 <text x="832" y="795" text-anchor="start" font-size="13" font-weight="700" letter-spacing="1" fill="#98520b">CHECK</text>

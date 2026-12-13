@@ -444,7 +444,7 @@ def demo_source(directory):
                             "ic_ir_ann": .5, "rank_ic_ir_ann": .6, "g10_ret": .01, "g10_excess_h00852": value / 3,
                             "ls_ret": .02, "coverage": .9, "n_days": 20, "n_sessions": 21, "n_mature_label_sessions": 20,
                             "cumulative_rank_ic": value * k, "is_complete_month": True, "missing_reason": ""})
-        for horizon in (1, 3, 5, 10, 20):
+        for horizon in (1, 3, 5, 10, 20, 40, 60, 120):
             horizons.append({"factor_id": fid, "horizon": horizon, "rank_ic": .03 * i / math.sqrt(horizon),
                              "rank_ic_ir": .8, "ic_tstat": 1.5, "rank_ic_ir_overlap_adjusted": .8 / math.sqrt(horizon),
                              "g10_excess_h00852": .02 * i, "n_days": 480})

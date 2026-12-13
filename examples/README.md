@@ -1,5 +1,7 @@
 # 示例入口
 
+[研究对照示例](research_extensions.py)按[说明](../docs/research-controls.md)分别执行 clocks、variants 和可选 models。
+
 | 需要什么 | 从这里取 | 使用办法 |
 | --- | --- | --- |
 | 因子研究的输入与预期结果 | [空模板与合成样例](factor_research/README.md) | 按[因子演练](../docs/factor-workflow.md)重算，查看拒绝与待核验的情况 |

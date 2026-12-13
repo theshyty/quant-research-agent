@@ -1,5 +1,7 @@
 # 因子独立研究工作流
 
+[信息窗口与筛选路线](research-controls.md)说明如何增加同期限基准列，使用 stable、recent、event 和 --active-only，或用 admission --queue 保存达标候选。普通演练继续用简单 Rank IC 诊断。
+
 这条流程从本人填写的任务、交易日历和分数表开始，生成开发诊断、抽检队列、精验待审材料、用途结果及前向登记。它不要求运行策略系统，也不会自主生成市场假设、批准研究或连接作者数据库。
 
 ![Independent factor research workflow](assets/factor-research.svg)

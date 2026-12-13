@@ -3,13 +3,15 @@
 测试使用合成输入和临时目录。Windows 验证结果见[运行环境](../docs/08-environment.md)。
 
 | 文件 | 覆盖范围 |
+| --- | --- |
+| [信息时钟与筛选](test_research_routes.py) | 版本、成熟日、周期血缘、稀疏事件与软项复核 |
+| [策略扩展](test_research_upgrade.py) | 保护目标、模型重载、实际清仓与待审单 |
 | [因子研究](test_factor_workflow.py) | 交易日、结构、筛选、抽检、审批、基线和前向登记 |
 | [基准前缀](test_benchmark_prefix.py) | 请求截止日、日历核对与越界读取 |
 | [日线成交](test_execution_boundaries.py) | 缺指定价格、缺容量、缺限价和无法退出 |
 | [策略抽样](test_strategy_screening.py)与[独立性](test_strategy_independence.py) | 纸面筛选、账户配对及候选冲突 |
 | [v9.3 统计](test_strategy_statistics_v93.py)与[单一路径](test_strategy_single_path.py) | 基准、角色、试验数、相对失效、旧版快照与看板 |
 | [策略研究](test_strategy_workflow.py) | 登记、封存篡改、独立样本与分期复核 |
-| --- | --- |
 | [因子回放](test_factor_replay.py) | 冻结候选、成熟标签、因果时点、历史不足及原样重放 |
 | [策略回放](test_strategy_replay.py) | 账户和费用、角色、任务指纹、可选交接和样本冲突 |
 | [因子原版报表](test_factor_report.py) | 完整输入、月表、用途、聚类和原版页面 |
