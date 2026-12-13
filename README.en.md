@@ -2,11 +2,6 @@
 
 **Two independent research systems for daily A-share data** · [中文](README.md) · [Download ZIP](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip) · [Setup](docs/08-environment.md)
 
-**Follow a rejected candidate.** In the synthetic strategy demo a paper rejection survives an account recheck, then a single holding leaves no portfolio to test after exclusion. In `review.json` the statistical grade E3, the F1 flag and the original watch decision remain visible alongside a request for human review. No registration or trade follows.
-
-[Research controls and runnable examples](docs/research-controls.en.md) cover financial data timing, information windows, recent and event signals, portfolio protection, exit rules and optional sequence models.
-
-
 Does a new signal add anything to an existing pool? Does a strategy still beat its benchmark after costs, repeated trials and a held-out review?
 
 Use **factor research** to register a hypothesis, inspect formulas, screen supplied scores and examine the evidence for each proposed use. Use **strategy research** to replay target weights or review accounts, trace how a winner was selected and see which claims survive independent checks. Start with either system. The [verified signal bundle](specs/research-handoff.md) is optional.
@@ -16,6 +11,39 @@ A researcher or external agent chooses hypotheses, freezes decision criteria and
 ![Independent systems with separate inputs, decisions and personal libraries](docs/assets/pipeline.svg)
 
 [Factor workflow](docs/assets/factor-research.svg) · [Factor evidence](docs/assets/factor-validation.svg) · [Strategy workflow](docs/assets/strategy-research.svg) · [Strategy review](docs/assets/strategy-admission.svg) · [Optional exchange](docs/assets/handoff.svg)
+
+## Before you hand a research run to agents
+
+**For a first look**, [download the ZIP](https://github.com/theshyty/quant-research-agent/archive/refs/heads/main.zip), install the dependencies below and [run a demo](#run-a-synthetic-study). The examples provide their own data. You can try them without a paper library or model credentials.
+
+**For your own research**, pick one question and start with the inputs you already have.
+
+| Goal | Prepare first | Guide |
+| --- | --- | --- |
+| Evaluate a factor | Dated stock scores, eligibility, forward returns and their maturity dates | [Factor evaluation](docs/factor-workflow.md) |
+| Calculate factors | Trading calendar, historical universe, prices, volume, adjustment rules, trading status and any extra fields the formulas need | [Factor replay](docs/factor-replay.md) |
+| Simulate orders | Dated target weights, executable prices, trading restrictions, costs, capital and benchmark | [Account replay](docs/strategy-replay.md) |
+| Compare accounts | Aligned net daily returns, benchmark returns and the role of each account | [Strategy evaluation](docs/README.md#strategy) |
+
+For announcements or fundamentals, record when each version first became available. A quarter-end date alone cannot establish that. See [data formats](docs/07-bring-your-own-data.md) and [research controls and runnable examples](docs/research-controls.en.md).
+
+### Give each round a starting point
+
+1. **Collect evidence.** For literature-driven research, start with one paper, report or public method. Write a searchable note with its source, page or equation, market, sample, mechanism, required fields and any approximation. The scripts do not automatically ingest papers.
+2. **Bring a baseline.** Keep prior definitions, versions, uses, effective dates and test results. Compare factors over the same dates and stocks. Check whether adding or substituting a close relative improves the existing set. For strategies, use a simple alternative with the same execution rules.
+3. **Agree on the test.** Record the expected direction, time horizon, development and held-out periods, costs and stopping rules. Decide who may inspect held-out results and approve a library entry.
+4. **Assign roles.** One researcher proposes competing explanations. A second role implements formulas and checks. Return the evidence to the decision maker before the next round. Gemini and GPT or Codex are one possible pairing. You choose the models and keep the final strategy decision.
+
+After installation, choose either command below and use a new output directory.
+
+```sh
+python -m engine.factors init --out runs/my-factor-study
+python -m engine.strategies init --out runs/my-strategy-study
+```
+
+For factors, start with `candidate.json`, `view.json` and `split.json`. For strategies, start with `initial_card.json`, `plan.json` and `accounts.json`. These commands create templates. Connect your data and [assign the roles](agents/README.md) before running a study.
+
+The repository provides research tools and evidence checks. Unattended runs require your own scheduler, agent connections, usage limits and stop conditions. Keep private data, research notes, model weights and credentials outside the repository.
 
 ## Run a synthetic study
 
